@@ -303,7 +303,9 @@ scamRuleTester:
 *(Drawing for the top of the page.)* The Scam Rule Tester. On the left, your rule list. On the right, a **My detector** card:
 
 > **AI rules:** 18 of 20 right · missed 2 scams · 0 false alarms
+>
 > **Learned model:** 18 of 20 right · missed 1 scam · 1 false alarm
+>
 > **Try a message:** "Y0u w0n a fr33 ph0ne" → **SCAM**, score 9 (blocks at 3)
 
 These are the numbers at the end of step 9 if you use the sample AI replies and fix the bad lines. Your numbers will be different. That's fine. What matters is that you can explain them.
