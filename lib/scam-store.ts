@@ -2,6 +2,7 @@
 // Learner's work on the Scam Rule Tester, saved in this browser only (localStorage).
 // Nothing is sent anywhere. Shared by the step buttons and the tester via useSyncExternalStore.
 import * as React from "react";
+import { CLEARED_EVENT } from "./age-client";
 
 export type ScamState = {
   rulesText: string;
@@ -73,4 +74,13 @@ export function useScam(d: ScamState): ScamState {
   const get = React.useCallback(() => current(d), [d]);
   const getServer = React.useCallback(() => d, [d]);
   return React.useSyncExternalStore(subscribe, get, getServer);
+}
+
+// "Clear my progress on this device" (privacy page): forget the in-memory copy too.
+if (typeof window !== "undefined") {
+  window.addEventListener(CLEARED_EVENT, () => {
+    if (!defaults) return;
+    state = defaults;
+    listeners.forEach((l) => l());
+  });
 }

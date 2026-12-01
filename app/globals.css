@@ -82,3 +82,6 @@
 .prose-lesson th, .prose-lesson td { border-bottom: 1px solid var(--border); padding: 0.35em 0.75em 0.35em 0; text-align: left; vertical-align: top; }
 .prose-lesson blockquote { border-left: 4px solid var(--progress); padding-left: 1em; }
 .prose-lesson h3 { font-size: var(--text-lg); font-weight: 700; }
+
+/* First-visit age check: hide the page until it's answered (see app/layout.tsx). */
+html[data-age="ask"] #site-content { display: none; }

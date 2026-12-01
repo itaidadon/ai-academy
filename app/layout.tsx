@@ -1,6 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
+import { AgeGate } from "@/components/age/age-gate";
+import { FooterAge } from "@/components/age/footer-age";
+import { AGE_KEY } from "@/lib/age-gate";
+
+// Runs before the page shows: if this device hasn't answered the age question, hide the content
+// so it doesn't flash before the question appears. /privacy can always be read.
+const ageScript = `try{var a=localStorage.getItem(${JSON.stringify(AGE_KEY)}),p=location.pathname;if(["13-15","16-17","18+"].indexOf(a)<0&&p!=="/privacy"&&p.indexOf("/privacy/")!==0)document.documentElement.dataset.age="ask"}catch(e){}`;
 
 export const metadata: Metadata = {
   title: { default: "AI Academy", template: "%s · AI Academy" },
@@ -18,7 +26,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: ageScript }} />
+      </head>
       <body className="min-h-dvh antialiased">
         <a
           href="#main"
@@ -27,12 +38,19 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         <SiteHeader />
-        <main id="main" className="mx-auto max-w-5xl px-[var(--space-page)] pb-20 pt-8 sm:px-8 sm:pt-12">
-          {children}
-        </main>
-        <footer className="border-t py-6 text-center text-sm text-muted-foreground">
-          AI Academy · beta preview
-        </footer>
+        <AgeGate />
+        <div id="site-content">
+          <main id="main" className="mx-auto max-w-5xl px-[var(--space-page)] pb-20 pt-8 sm:px-8 sm:pt-12">
+            {children}
+          </main>
+          <footer className="border-t px-[var(--space-page)] py-6 text-center text-sm text-muted-foreground">
+            AI Academy · beta preview ·{" "}
+            <Link href="/privacy" className="inline-flex min-h-11 items-center rounded-sm px-1 font-semibold text-primary underline underline-offset-4 hover:no-underline">
+              Privacy
+            </Link>
+            <FooterAge />
+          </footer>
+        </div>
       </body>
     </html>
   );

@@ -1,0 +1,60 @@
+"use client";
+// Browser side of the age check: one shared value that every component can follow.
+import * as React from "react";
+import { AGE_KEY, clearAppData, forgetAge, readSavedAge, saveAge, type AgeDecision, type AgeRange } from "./age-gate";
+
+export type AgeStatus = "unknown" | "ask" | AgeRange;
+
+/** Fired on window after "Clear my progress on this device", so in-memory stores (e.g. project 1) reload. */
+export const CLEARED_EVENT = "ai-academy:cleared";
+
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((l) => l());
+
+function storage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function subscribe(l: () => void) {
+  listeners.add(l);
+  // Another tab changed or cleared it.
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === null || e.key === AGE_KEY) l();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(l);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+export function useAgeStatus(): AgeStatus {
+  return React.useSyncExternalStore(
+    subscribe,
+    () => readSavedAge(storage()) ?? "ask",
+    () => "unknown"
+  );
+}
+
+/** Saves a 13+ answer. Under 13 stores nothing. */
+export function answerAge(choice: string): AgeDecision {
+  const d = saveAge(storage(), choice);
+  if (d.ok) notify();
+  return d;
+}
+
+export function changeAge() {
+  forgetAge(storage());
+  notify();
+}
+
+export function clearThisDevice(): number {
+  const n = clearAppData(storage());
+  window.dispatchEvent(new Event(CLEARED_EVENT));
+  notify();
+  return n;
+}

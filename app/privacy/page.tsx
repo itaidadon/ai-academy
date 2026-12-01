@@ -1,0 +1,66 @@
+import type { Metadata } from "next";
+import { ClearDeviceButton } from "@/components/age/clear-device-button";
+
+export const metadata: Metadata = {
+  title: "Privacy",
+  description: "What AI Academy keeps about you during the beta (almost nothing), and how to clear it.",
+};
+
+// Contact address: replace [contact email] before the beta opens.
+const CONTACT = "[contact email]";
+
+export default function PrivacyPage() {
+  return (
+    <article className="prose-lesson mx-auto max-w-[var(--measure)]">
+      <h1 className="text-2xl font-extrabold sm:text-3xl">Privacy</h1>
+      <p className="text-lg text-muted-foreground">The short version: during the beta, everything stays on your device.</p>
+
+      <h2 className="mt-8 text-xl font-bold">No account, no name, no email</h2>
+      <p>
+        You don&apos;t sign up for anything. The app never asks for your name or email address, and there&apos;s no
+        account to make.
+      </p>
+
+      <h2 className="mt-8 text-xl font-bold">What&apos;s saved, and where</h2>
+      <ul>
+        <li>
+          <strong>Your age range</strong> (13 to 15, 16 to 17, or 18 or older), so we don&apos;t ask every time.
+        </li>
+        <li>
+          <strong>Your progress</strong>, such as your work in a project.
+        </li>
+      </ul>
+      <p>
+        Both are saved only in this browser, on this device. They are not sent to us, and we can&apos;t see them. If you
+        use another device or browser, it starts fresh.
+      </p>
+      <p>If you&apos;re under 13, we don&apos;t save your answer or anything else.</p>
+
+      <h2 className="mt-8 text-xl font-bold">How to clear it</h2>
+      <p>Press this button. It removes your progress and your age choice from this device.</p>
+      <div>
+        <ClearDeviceButton />
+      </div>
+      <p>Clearing your browser&apos;s data for this website does the same.</p>
+
+      <h2 className="mt-8 text-xl font-bold">What we never do</h2>
+      <ul>
+        <li>No ads.</li>
+        <li>We never sell your data.</li>
+      </ul>
+
+      <h2 className="mt-8 text-xl font-bold">Projects that use an AI assistant</h2>
+      <p>
+        Some projects suggest asking an outside AI assistant for help, such as ChatGPT or Gemini. That&apos;s optional. Those
+        are separate services with their own privacy rules, and what you type there goes to them, not to us.
+      </p>
+      <p>
+        <strong>Never paste personal details into an AI assistant</strong>: no names, addresses, phone numbers, passwords, or
+        real messages from other people.
+      </p>
+
+      <h2 className="mt-8 text-xl font-bold">Questions</h2>
+      <p>Email us at {CONTACT}.</p>
+    </article>
+  );
+}
