@@ -358,6 +358,121 @@ learned model's score do not add to the final-test run counter.
 
 ---
 
+## Units (Itai, Dec 1)
+
+Lessons are grouped into **units**. Each lesson shows a **Unit.Lesson** label, like **3.2**.
+
+**Lesson numbers inside the files don't change.** Every lesson keeps one running number as its
+id: the file name and `order:` (1–12 today, unit 3 = 13–19, unit 4 = 20–25). `requires:`, saved
+progress and web addresses all use that running number. The "3.2" label is worked out by the app
+from the lesson's unit and its place in that unit. So:
+
+- `requires:` takes **running numbers**: lesson 2.1 is `9`, lesson 3.1 is `13`.
+  Don't write `requires: [2.1]`: YAML reads that as the decimal 2.1, and 2.10 would be the same.
+- Text in a lesson ("like in lesson 3") is plain text. The app doesn't change it.
+
+### In a lesson file
+
+```yaml
+unit: 3          # which unit (must have a unit file, below)
+premium: true    # optional; a premium badge. Leave out to use the unit's setting
+```
+
+`unit:` can be left out if the unit file lists the lesson in `lessons:` (lessons 1–12 work like this
+today, so their files don't need to change). If both are given, they must agree.
+
+### A unit file: `content/units/unit-3.md`
+
+One file per unit. It sets the unit's title on the home page, and the **unit summary page** that
+comes after the unit's last lesson (address `/units/3`).
+
+```markdown
+---
+unit: 3
+title: "Scam message detector"
+lessons: [13, 19]          # optional: first and last running number in this unit
+premium: true              # premium badge on the unit and its lessons (open to everyone in the beta)
+blurb: "One line under the unit title on the home page."
+suggestedFirst: []         # e.g. unit 4 has [3]: shows "Suggested first: Unit 3". Nothing is locked by it.
+words:                     # "Words you know": 3–5 terms
+  - term: "False alarm"
+    meaning: "A real message the detector blocked."
+recap:                     # "Recap check": 3 questions, same format as a lesson quiz.
+  - question: "..."        # They don't lock anything and don't count as finishing a lesson.
+    type: choice
+    options:
+      - { text: "...", correct: true, why: "..." }
+      - { text: "...", correct: false, why: "..." }
+---
+
+## What you learned
+
+- Three bullets.
+
+## What you built
+
+AI rules: {rulesRight} of {rulesTotal} right, {rulesMissed} scams missed, {rulesBlocked} real messages blocked.
+
+## What's next
+
+Try this away from the screen: ...
+```
+
+Every section and field after `title` is optional: a unit with no summary text still gets a short
+summary page ("You finished unit 1") and the Next button. The **Next** button always goes from a
+unit's last lesson to its summary page, then to the next unit's first lesson. The app writes the
+button, so "What's next" only needs the words.
+
+**Numbers in "What you built"** come from the learner's own device. They are filled in where you
+write these words in curly brackets:
+
+| Word | Shows |
+|---|---|
+| `{lessonsDone}` / `{lessonsTotal}` | lessons finished in this unit / lessons in this unit |
+| `{rulesRight}` / `{rulesTotal}` | the AI rules on the final test: right / out of (the test messages) |
+| `{rulesMissed}` / `{rulesBlocked}` | the AI rules on the final test: scams missed / real messages blocked |
+| `{learnedRight}` / `{learnedMissed}` / `{learnedBlocked}` | the learned model, same test |
+| `{finalRuns}` | how many times the final test was run |
+
+If the learner hasn't done that part yet, the number shows as "not yet".
+
+## The Scam Rule Tester inside a lesson — key `scamTester:` (unit 3)
+
+The tester from project 1 can sit inside any lesson. Every lesson shares **the same saved work**
+(the same save key as project 1), so work carries over from lesson to lesson.
+
+The tester's settings, the 60 messages, prompts and sample replies stay in one place: the
+`scamRuleTester:` block (and the `done:` checklist) in the unit file. While the project 1 file is
+still in `content/projects/`, they are read from there.
+
+```yaml
+scamTester:
+  panel: rules             # the tab this lesson opens on and highlights:
+                           #   messages | rules | learn | try | card
+  steps: [prompt]          # optional: show "Copy prompt" and "Use a sample AI reply" for these
+                           #   prompts (keys from scamRuleTester: prompts)
+  checklist: [1]           # optional: the Done checklist items this lesson is about (numbers)
+  catchUp:                 # the starting point "Catch me up" loads for this lesson
+    rules: [sample:prompt]       # a list: sample:<key> = that sample AI reply's rules,
+                                 #   or plain lines like "gift card = 4"
+    examples: [sample:fix]       # same, for the "Add training examples" box
+    blockAt: 3                   # the slider
+    runTraining: true            # as if "Run on training messages" was pressed
+    finalRuns: 1                 # final-test runs done (1 or more = final test run on these rules)
+    learned: true                # as if "Learn from examples" was pressed
+    checklist: [1, 3]            # Done checklist boxes ticked
+```
+
+Put it in the lesson with a marker line, where it should appear:
+
+```
+<!-- widget: scamTester -->
+```
+
+**Catch me up** is for someone who skipped ahead or lost their work. If there is already saved work,
+it **asks first** ("Replace your work with the starting point for lesson 3.4?") and changes nothing
+unless they say yes. Everything in `catchUp:` is optional: leave it all out for "start empty".
+
 ## Age check and privacy (beta: no accounts)
 
 - **First visit:** the app asks "How old are you?" (Under 13 / 13 to 15 / 16 to 17 / 18 or older) before showing anything
