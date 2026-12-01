@@ -50,7 +50,8 @@ function imageHtml(name, alt, file) {
   need(buf.length <= IMAGE_MAX, file, `image "${name}" is ${Math.round(buf.length / 1024)} KB; keep pictures at 150 KB or under`);
   const size = pngSize(buf);
   if (!need(size, file, `image "${name}" isn't a PNG file`)) return "";
-  return `<figure class="lesson-image"><img src="/lessons/images/${name}" alt="${escAttr(alt)}" width="${size.w}" height="${size.h}" loading="lazy" decoding="async"></figure>`;
+  // Pictures are saved at 2x (sharp on phones and retina screens); they show at half that size, or narrower on small screens.
+  return `<figure class="lesson-image"><img src="/lessons/images/${name}" alt="${escAttr(alt)}" width="${Math.round(size.w / 2)}" height="${Math.round(size.h / 2)}" loading="lazy" decoding="async"></figure>`;
 }
 
 const markerName = (id) => ({ "sort-try": "tryIt", "sort-breaks": "breaksSort" })[id] ?? id.replace(/-1$/, "").replace(/-(\d+)$/, " $1");

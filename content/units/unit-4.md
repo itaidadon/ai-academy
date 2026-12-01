@@ -1,7 +1,6 @@
 ---
-# Source: curriculum/chatgpt-track-outline.md §11. Lessons 20-25 (4.1-4.6).
+# Source: curriculum/chatgpt-track-outline.md §11. Lessons 21-26 (4.1-4.6).
 unit: 4
-draft: true
 title: "Build with ChatGPT"
 lessons: [21, 26]
 premium: true

@@ -360,8 +360,10 @@ learned model's score do not add to the final-test run counter.
 
 ## Pictures in a lesson — a picture line
 
-Put the picture file in `public/lessons/images/` (PNG, lowercase name with dashes, 150 KB or under,
-about 640 px wide). Then add this line on its own in the lesson body, where the picture should go:
+Put the picture file in `public/lessons/images/` (PNG, lowercase name with dashes, 150 KB or under).
+Save it at **2x**: a picture that should show 360 px wide is a 720 px file. It shows at half its
+file width, or narrower on small screens. Keep text in it readable on a phone: at least 14 px when
+the picture is shown about 295 px wide (its size inside a "How it breaks" box on a 375 px phone). Then add this line on its own in the lesson body, where the picture should go:
 
 ```
 <!-- image: poll-before.png — a working poll with one question and two buttons -->
@@ -372,8 +374,11 @@ shows if the picture can't load. Describe what's in the picture. The build stops
 the file is missing, too big, or the line isn't written right. Pictures are served as plain files,
 so they don't count toward the Cloudflare Worker size limit.
 
-The unit 4 poll pictures are made from a real page: `tools/poll-images/poll.html`. To remake them:
-`python3 tools/poll-images/make.py`.
+**The unit 4 poll pictures** are made from a real page, not drawn by hand: `tools/poll-images/`
+holds the plain poll page (`poll.html`, one state per picture, no outside services or brands) and
+`make.py`, which saves all 8 pictures at 2x and stops if any is over 150 KB or has text smaller
+than 14 px on a 375 px phone, even inside a "How it breaks" box. To remake them: `python3 tools/poll-images/make.py` (needs Python
+Playwright, Pillow and Chrome; not part of the app's build).
 
 ## Units (Itai, Dec 1)
 

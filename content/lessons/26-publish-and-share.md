@@ -80,7 +80,7 @@ Then turn on Pages:
 1. Click the repository's **Settings** tab.
 2. In the left menu, under **Code, planning, and automation**, click **Pages**.
 3. Under **Build and deployment**, check that **Source** says **Deploy from a branch**.
-4. Under **Branch**, change **None** to your `main` branch. Click **Save**.
+4. Under **Branch**, change **None** to your branch, usually called `main`. Click **Save**.
 5. Your poll's web address should appear on this page after a short wait.
 
 GitHub changes its screens often. If yours look different, check GitHub's current help page.

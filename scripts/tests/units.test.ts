@@ -59,7 +59,7 @@ eq("normal build works", build(false), "");
     ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "2.1", "2.2", "2.3", "2.4", "3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "3.7", "3.8"]
   );
   eq("normal: running numbers 1-20 (then 21-26 if unit 4 is published)", lessons.filter((l) => !l.draft && l.order <= 20).map((l) => l.order), Array.from({ length: 20 }, (_, i) => i + 1));
-  eq("normal: units 1-2 free, 3 premium", units.map((u) => u.premium), [false, false, true]);
+  eq("normal: units 1-2 free, 3 (and 4) premium", units.map((u) => u.premium), [false, false, true, ...(u4Draft ? [] : [true])]);
   eq("normal: lessons 1-12 free, 13-20 premium", lessons.filter((l) => !l.draft && l.order <= 20).map((l) => l.premium), [...Array(12).fill(false), ...Array(8).fill(true)]);
   eq("normal: no placeholder anywhere", JSON.stringify(lessons).includes("PLACEHOLDER") || JSON.stringify(units).includes("PLACEHOLDER"), false);
   eq("unit 3 has the tester settings (60 messages) and 5 checklist items", [units[2].tester?.messages.length, units[2].done.length], [60, 5]);
