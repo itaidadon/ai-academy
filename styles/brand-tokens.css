@@ -1,0 +1,98 @@
+/* ==========================================================================
+   AI ACADEMY — BRAND TOKENS (PLACEHOLDER)
+   --------------------------------------------------------------------------
+   The ONE file to change colours, fonts, sizes, spacing and corner rounding.
+   Every component reads from these variables, so a change here updates the
+   whole app. Colours are checked for readable contrast (WCAG AA or better)
+   against the background they sit on.
+   ========================================================================== */
+
+:root {
+  /* ---- Colours: light mode (default) ---- */
+  --background: #f7f5f0;          /* warm paper */
+  --foreground: #172033;          /* deep ink — 15:1 on background */
+  --card: #ffffff;
+  --card-foreground: #172033;
+  --muted: #ece8df;
+  --muted-foreground: #4a5468;    /* secondary text — 7:1 on background */
+  --border: #dcd6c8;
+  --input: #c9c2b2;
+
+  --primary: #1f5f8b;             /* calm "deep lake" blue — buttons, links */
+  --primary-foreground: #ffffff;  /* 6.8:1 on primary */
+  --secondary: #e3eef6;
+  --secondary-foreground: #163f5c;
+  --ring: #1f5f8b;                /* keyboard focus outline */
+
+  /* Friendly "progress" accent — progress bars, streaks, "you did it" moments */
+  --progress: #f4b740;            /* marigold */
+  --progress-foreground: #3d2a00; /* text on marigold — 7.6:1 */
+  --progress-soft: #fdf1d6;
+
+  /* Feedback. "Retry" is deliberately soft plum, not alarm red:
+     a wrong answer is part of learning, not a punishment. */
+  --success: #1e7a4c;
+  --success-soft: #e2f3e9;
+  --retry: #7a4a8c;
+  --retry-soft: #f3e9f6;
+
+  /* ---- Typography ---- */
+  --font-body: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale (ratio ~1.25). Body is 18px: easier reading for all ages. */
+  --text-xs: 0.8125rem;   /* 13px — small labels */
+  --text-sm: 0.9375rem;   /* 15px */
+  --text-base: 1.125rem;  /* 18px — body */
+  --text-lg: 1.3125rem;   /* 21px */
+  --text-xl: 1.625rem;    /* 26px — section titles */
+  --text-2xl: 2rem;       /* 32px — page titles (mobile) */
+  --text-3xl: 2.625rem;   /* 42px — page titles (laptop) */
+  --leading-body: 1.6;
+  --measure: 66ch;        /* comfortable line length */
+
+  /* ---- Spacing (base unit 4px; Tailwind classes like p-4 = 16px) ---- */
+  --spacing: 0.25rem;
+  --space-section: 3rem;  /* gap between lesson sections */
+  --space-page: 1.25rem;  /* page side padding on phones */
+
+  /* ---- Corner rounding ---- */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
+
+  /* ---- Depth ---- */
+  --shadow-card: 0 1px 2px rgb(23 32 51 / 0.06), 0 4px 16px rgb(23 32 51 / 0.05);
+}
+
+/* ---- Colours: dark mode (follows the device setting) ---- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #11161f;
+    --foreground: #eef1f6;
+    --card: #19202c;
+    --card-foreground: #eef1f6;
+    --muted: #222a37;
+    --muted-foreground: #b3bccb;
+    --border: #2e3747;
+    --input: #3d4759;
+
+    --primary: #7cb8e4;
+    --primary-foreground: #0b1a28;
+    --secondary: #1d3346;
+    --secondary-foreground: #d6e8f5;
+    --ring: #7cb8e4;
+
+    --progress: #f6c25c;
+    --progress-foreground: #2b1d00;
+    --progress-soft: #3a2f17;
+
+    --success: #6fd3a0;
+    --success-soft: #16382a;
+    --retry: #d4a5e6;
+    --retry-soft: #34233d;
+
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+  }
+}

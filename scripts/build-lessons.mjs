@@ -1,0 +1,75 @@
+// Turns every markdown file in content/lessons into lib/lessons.generated.json.
+// Runs automatically before `npm run dev`, `npm run build` and `npm run lint`.
+// If a lesson file is missing something, the build stops with a plain-English message.
+import fs from "node:fs";
+import path from "node:path";
+import matter from "gray-matter";
+import { marked } from "marked";
+
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const lessonsDir = path.join(root, "content", "lessons");
+const outFile = path.join(root, "lib", "lessons.generated.json");
+
+const SECTIONS = { "core idea": "coreIdea", "how it breaks": "howItBreaks", "go deeper": "goDeeper" };
+
+const problems = [];
+const need = (cond, file, msg) => { if (!cond) problems.push(`${file}: ${msg}`); return cond; };
+
+function splitSections(body) {
+  const out = { intro: "", coreIdea: "", howItBreaks: "", goDeeper: "" };
+  let current = "intro";
+  for (const line of body.split("\n")) {
+    const m = line.match(/^##\s+(.+?)\s*$/);
+    if (m && SECTIONS[m[1].toLowerCase()]) { current = SECTIONS[m[1].toLowerCase()]; continue; }
+    out[current] += line + "\n";
+  }
+  for (const k of Object.keys(out)) out[k] = out[k].trim() ? marked.parse(out[k].trim()) : "";
+  return out;
+}
+
+const files = fs.readdirSync(lessonsDir).filter((f) => f.endsWith(".md")).sort();
+const lessons = [];
+
+for (const file of files) {
+  const { data, content } = matter(fs.readFileSync(path.join(lessonsDir, file), "utf8"));
+  const slug = file.replace(/\.md$/, "");
+  need(typeof data.title === "string" && data.title, file, 'needs a "title"');
+  need(Number.isFinite(data.minutes), file, 'needs "minutes" (a number)');
+  need(Number.isFinite(data.order), file, 'needs "order" (a number)');
+
+  let tryIt = null;
+  if (data.tryIt) {
+    const t = data.tryIt;
+    const binKeys = Object.keys(t.bins ?? {});
+    need(binKeys.length === 2, file, 'tryIt needs exactly 2 "bins"');
+    need(Array.isArray(t.items) && t.items.length > 0, file, 'tryIt needs "items"');
+    (t.items ?? []).forEach((it, i) =>
+      need(binKeys.includes(it.answer), file, `tryIt item ${i + 1} has answer "${it.answer}", which isn't one of the bins (${binKeys.join(", ")})`)
+    );
+    tryIt = { prompt: t.prompt ?? "", bins: binKeys.map((key) => ({ key, label: t.bins[key] })), items: (t.items ?? []).map((it, i) => ({ id: String(i), text: it.text, answer: it.answer, why: it.why ?? "" })) };
+  }
+
+  const quiz = (data.quiz ?? []).map((q, i) => {
+    const n = i + 1;
+    need(q.question, file, `quiz question ${n} needs "question"`);
+    if (q.type === "text") {
+      need(Array.isArray(q.answers) && q.answers.length > 0, file, `quiz question ${n} (text) needs "answers"`);
+      need(q.explanation, file, `quiz question ${n} (text) needs "explanation"`);
+      return { id: String(i), type: "text", question: q.question, answers: (q.answers ?? []).map(String), explanation: q.explanation ?? "" };
+    }
+    need(Array.isArray(q.options) && q.options.some((o) => o.correct), file, `quiz question ${n} needs options with at least one "correct: true"`);
+    (q.options ?? []).forEach((o, j) => need(o.why, file, `quiz question ${n}, option ${j + 1} needs a "why" (every answer shows an explanation)`));
+    return { id: String(i), type: "choice", question: q.question, options: (q.options ?? []).map((o, j) => ({ id: String(j), text: o.text, correct: !!o.correct, why: o.why ?? "" })) };
+  });
+
+  lessons.push({ slug, title: data.title, minutes: data.minutes, order: data.order, summary: data.summary ?? "", tryIt, quiz, ...splitSections(content) });
+}
+
+if (problems.length) {
+  console.error("\nLesson files need fixing:\n  - " + problems.join("\n  - ") + "\n");
+  process.exit(1);
+}
+
+lessons.sort((a, b) => a.order - b.order);
+fs.writeFileSync(outFile, JSON.stringify(lessons, null, 2));
+console.log(`Built ${lessons.length} lesson(s) -> lib/lessons.generated.json`);

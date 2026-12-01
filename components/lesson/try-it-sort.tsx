@@ -1,0 +1,98 @@
+"use client";
+
+import * as React from "react";
+import { Check, RotateCcw, Sparkles } from "lucide-react";
+import type { TryIt } from "@/lib/lessons";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
+
+/**
+ * "Try it" sorting game. Tap a bin button on each card.
+ * Feedback appears straight away; learners can change any answer at any time.
+ */
+export function TryItSort({ tryIt }: { tryIt: TryIt }) {
+  const [choices, setChoices] = React.useState<Record<string, string>>({});
+  const sorted = Object.keys(choices).length;
+  const total = tryIt.items.length;
+  const right = tryIt.items.filter((it) => choices[it.id] === it.answer).length;
+  const done = sorted === total;
+  const binLabel = (key: string) => tryIt.bins.find((b) => b.key === key)?.label ?? key;
+
+  return (
+    <section aria-labelledby="try-it-title" className="rounded-lg border-2 border-progress bg-progress-soft p-4 sm:p-6">
+      <div className="flex items-center gap-2">
+        <Sparkles aria-hidden="true" className="size-5 text-progress-foreground dark:text-progress" />
+        <h2 id="try-it-title" className="text-xl font-bold">Try it</h2>
+      </div>
+      <p className="mt-2 max-w-[var(--measure)]">{tryIt.prompt}</p>
+
+      <div className="mt-4 flex items-center gap-3">
+        <Progress value={(sorted / total) * 100} label="Cards sorted" className="bg-card" />
+        <span className="shrink-0 text-sm font-semibold tabular-nums">
+          {sorted}/{total} sorted
+        </span>
+      </div>
+
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {tryIt.items.map((item) => {
+          const chosen = choices[item.id];
+          const isRight = chosen === item.answer;
+          return (
+            <li
+              key={item.id}
+              className={cn(
+                "flex flex-col rounded-md border-2 bg-card p-3 transition-colors",
+                chosen && (isRight ? "border-success" : "border-retry")
+              )}
+            >
+              <p className="font-semibold">{item.text}</p>
+              <div role="group" aria-label={`Sort: ${item.text}`} className="mt-3 grid grid-cols-2 gap-2">
+                {tryIt.bins.map((bin) => {
+                  const selected = chosen === bin.key;
+                  return (
+                    <Button
+                      key={bin.key}
+                      type="button"
+                      size="sm"
+                      variant={selected ? "default" : "outline"}
+                      aria-pressed={selected}
+                      onClick={() => setChoices((c) => ({ ...c, [item.id]: bin.key }))}
+                      className="h-auto whitespace-normal px-3 py-1.5 text-center leading-tight"
+                    >
+                      {bin.label}
+                    </Button>
+                  );
+                })}
+              </div>
+              <div aria-live="polite">
+                {chosen && (
+                  <p className={cn("mt-3 rounded-sm p-2 text-sm", isRight ? "bg-success-soft" : "bg-retry-soft")}>
+                    <strong className={isRight ? "text-success" : "text-retry"}>
+                      {isRight ? "Nice — " : `Hmm, it's more "${binLabel(item.answer)}". `}
+                    </strong>
+                    {item.why}
+                  </p>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div aria-live="polite" className="mt-4 flex flex-wrap items-center gap-3">
+        {done && (
+          <p className="flex items-center gap-2 font-semibold">
+            <Check aria-hidden="true" className="size-5 text-success" />
+            You sorted all {total}: {right} matched. {right < total && "Change any card to explore why."}
+          </p>
+        )}
+        {sorted > 0 && (
+          <Button type="button" variant="ghost" size="sm" onClick={() => setChoices({})}>
+            <RotateCcw aria-hidden="true" /> Start over
+          </Button>
+        )}
+      </div>
+    </section>
+  );
+}

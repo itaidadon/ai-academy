@@ -1,0 +1,201 @@
+"use client";
+
+import * as React from "react";
+import { CheckCircle2, RotateCcw, Lightbulb } from "lucide-react";
+import type { ChoiceQuestion, QuizQuestion, TextQuestion } from "@/lib/lessons";
+import { isTextAnswerCorrect } from "@/lib/quiz";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
+
+/*
+ * Quiz rules (approved by Itai):
+ * - every answer, right or wrong, shows a short explanation
+ * - unlimited retries
+ * - no hearts, timers, waits or lock-outs
+ * - typed answers ignore capitals and extra spaces; any listed equivalent counts
+ */
+
+type Result = { correct: boolean; explanation: string };
+
+function Feedback({ result }: { result: Result | null }) {
+  return (
+    <div aria-live="polite">
+      {result && (
+        <div
+          className={cn(
+            "mt-3 flex gap-2 rounded-md p-3 text-base",
+            result.correct ? "bg-success-soft" : "bg-retry-soft"
+          )}
+        >
+          {result.correct ? (
+            <CheckCircle2 aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-success" />
+          ) : (
+            <Lightbulb aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-retry" />
+          )}
+          <p>
+            <strong className={result.correct ? "text-success" : "text-retry"}>
+              {result.correct ? "Correct! " : "Not quite — try again anytime. "}
+            </strong>
+            {result.explanation}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ChoiceQ({ q, onResult }: { q: ChoiceQuestion; onResult: (r: Result | null) => void }) {
+  const [picked, setPicked] = React.useState<string | null>(null);
+  const option = q.options.find((o) => o.id === picked);
+  const result = option ? { correct: option.correct, explanation: option.why } : null;
+
+  return (
+    <>
+      <div role="group" aria-label="Answer options" className="mt-3 grid gap-2">
+        {q.options.map((o) => {
+          const selected = picked === o.id;
+          return (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => {
+                setPicked(o.id);
+                onResult({ correct: o.correct, explanation: o.why });
+              }}
+              className={cn(
+                "min-h-11 rounded-md border-2 bg-card px-4 py-2 text-left transition-colors hover:bg-muted",
+                selected && (o.correct ? "border-success bg-success-soft" : "border-retry bg-retry-soft")
+              )}
+            >
+              {o.text}
+            </button>
+          );
+        })}
+      </div>
+      <Feedback result={result} />
+      {result && !result.correct && (
+        <p className="mt-2 text-sm text-muted-foreground">Pick another option whenever you like.</p>
+      )}
+    </>
+  );
+}
+
+function TextQ({ q, onResult }: { q: TextQuestion; onResult: (r: Result | null) => void }) {
+  const [value, setValue] = React.useState("");
+  const [result, setResult] = React.useState<Result | null>(null);
+  const inputId = React.useId();
+
+  function check(e: React.FormEvent) {
+    e.preventDefault();
+    if (!value.trim()) return;
+    const r = { correct: isTextAnswerCorrect(value, q.answers), explanation: q.explanation };
+    setResult(r);
+    onResult(r);
+  }
+
+  return (
+    <form onSubmit={check} className="mt-3">
+      <label htmlFor={inputId} className="sr-only">
+        Your answer
+      </label>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Input
+          id={inputId}
+          value={value}
+          autoComplete="off"
+          placeholder="Type your answer"
+          onChange={(e) => setValue(e.target.value)}
+        />
+        <Button type="submit" disabled={!value.trim()}>
+          Check
+        </Button>
+      </div>
+      <Feedback result={result} />
+      {result && !result.correct && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="mt-2"
+          onClick={() => {
+            setValue("");
+            setResult(null);
+            onResult(null);
+          }}
+        >
+          <RotateCcw aria-hidden="true" /> Try again
+        </Button>
+      )}
+    </form>
+  );
+}
+
+export function Quiz({ questions }: { questions: QuizQuestion[] }) {
+  const [results, setResults] = React.useState<Record<string, boolean>>({});
+  const [round, setRound] = React.useState(0); // bump to reset everything
+  const correct = Object.values(results).filter(Boolean).length;
+  const total = questions.length;
+
+  const record = (id: string) => (r: Result | null) =>
+    setResults((prev) => {
+      const next = { ...prev };
+      if (r) next[id] = r.correct;
+      else delete next[id];
+      return next;
+    });
+
+  return (
+    <section aria-labelledby="quiz-title">
+      <h2 id="quiz-title" className="text-xl font-bold">Quick check</h2>
+      <p className="mt-1 text-muted-foreground">
+        {total} questions. No timer, no lives — retry as often as you like.
+      </p>
+      <div className="mt-3 flex items-center gap-3">
+        <Progress value={(correct / total) * 100} label="Questions answered correctly" />
+        <span className="shrink-0 text-sm font-semibold tabular-nums">
+          {correct}/{total} right
+        </span>
+      </div>
+
+      <ol key={round} className="mt-5 grid gap-4">
+        {questions.map((q, i) => (
+          <li key={q.id} className="rounded-lg border bg-card p-4 shadow-card sm:p-5">
+            <p className="font-semibold">
+              <span className="text-muted-foreground">{i + 1}. </span>
+              {q.question}
+            </p>
+            {q.type === "choice" ? (
+              <ChoiceQ q={q} onResult={record(q.id)} />
+            ) : (
+              <TextQ q={q} onResult={record(q.id)} />
+            )}
+          </li>
+        ))}
+      </ol>
+
+      <div aria-live="polite" className="mt-4 flex flex-wrap items-center gap-3">
+        {correct === total && total > 0 && (
+          <p className="rounded-pill bg-progress px-4 py-2 font-semibold text-progress-foreground">
+            All {total} right — lesson complete!
+          </p>
+        )}
+        {Object.keys(results).length > 0 && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setResults({});
+              setRound((r) => r + 1);
+            }}
+          >
+            <RotateCcw aria-hidden="true" /> Reset quiz
+          </Button>
+        )}
+      </div>
+    </section>
+  );
+}
