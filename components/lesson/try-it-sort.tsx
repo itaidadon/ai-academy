@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, RotateCcw, Sparkles } from "lucide-react";
+import { Check, FlaskConical, RotateCcw, Sparkles } from "lucide-react";
 import type { TryIt } from "@/lib/lessons";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -11,7 +11,10 @@ import { cn } from "@/lib/utils";
  * "Try it" sorting game. Tap a bin button on each card.
  * Feedback appears straight away; learners can change any answer at any time.
  */
-export function TryItSort({ tryIt }: { tryIt: TryIt }) {
+export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try" | "breaks" }) {
+  const titleId = React.useId();
+  const title = tryIt.title || (place === "try" ? "Try it" : "Break it");
+  const Icon = place === "try" ? Sparkles : FlaskConical;
   const [choices, setChoices] = React.useState<Record<string, string>>({});
   const sorted = Object.keys(choices).length;
   const total = tryIt.items.length;
@@ -20,10 +23,13 @@ export function TryItSort({ tryIt }: { tryIt: TryIt }) {
   const binLabel = (key: string) => tryIt.bins.find((b) => b.key === key)?.label ?? key;
 
   return (
-    <section aria-labelledby="try-it-title" className="rounded-lg border-2 border-progress bg-progress-soft p-4 sm:p-6">
+    <section
+      aria-labelledby={titleId}
+      className={cn("rounded-lg border-2 p-4 sm:p-6", place === "try" ? "border-progress bg-progress-soft" : "border-retry bg-retry-soft")}
+    >
       <div className="flex items-center gap-2">
-        <Sparkles aria-hidden="true" className="size-5 text-progress-foreground dark:text-progress" />
-        <h2 id="try-it-title" className="text-xl font-bold">Try it</h2>
+        <Icon aria-hidden="true" className={cn("size-5", place === "try" ? "text-progress-foreground dark:text-progress" : "text-retry")} />
+        <h2 id={titleId} className="text-xl font-bold">{title}</h2>
       </div>
       <p className="mt-2 max-w-[var(--measure)]">{tryIt.prompt}</p>
 
@@ -47,7 +53,7 @@ export function TryItSort({ tryIt }: { tryIt: TryIt }) {
               )}
             >
               <p className="font-semibold">{item.text}</p>
-              <div role="group" aria-label={`Sort: ${item.text}`} className="mt-3 grid grid-cols-2 gap-2">
+              <div role="group" aria-label={`Sort: ${item.text}`} className={cn("mt-3 grid gap-2", tryIt.bins.length === 2 ? "grid-cols-2" : "grid-cols-1")}>
                 {tryIt.bins.map((bin) => {
                   const selected = chosen === bin.key;
                   return (

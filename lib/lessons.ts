@@ -6,7 +6,7 @@ import type { WidgetData } from "./widgets";
 
 export type TryItBin = { key: string; label: string };
 export type TryItItem = { id: string; text: string; answer: string; why: string };
-export type TryIt = { prompt: string; bins: TryItBin[]; items: TryItItem[] };
+export type TryIt = { title: string; prompt: string; bins: TryItBin[]; items: TryItItem[] };
 
 export type ChoiceOption = { id: string; text: string; correct: boolean; why: string };
 export type ChoiceQuestion = { id: string; type: "choice"; question: string; options: ChoiceOption[] };
@@ -22,6 +22,8 @@ export type Lesson = {
   /** Drafts are hidden from the home page but their address still works (for QA). */
   draft: boolean;
   tryIt: TryIt | null;
+  /** Second sort, shown after "How it breaks". Same shape as tryIt. */
+  breaksSort: TryIt | null;
   /** Train & Test, Threshold Slider and Next-Word Picker blocks, in frontmatter order. */
   widgets: WidgetData[];
   quiz: QuizQuestion[];

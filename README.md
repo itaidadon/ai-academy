@@ -54,7 +54,7 @@ Lessons are plain text files. You don't need to touch any code.
    - `minutes` – roughly how long it takes
    - `order` – its place in the list (1, 2, 3…)
    - `summary` – one line for the home page
-   - `tryIt` – the prompt, the two groups (`bins`) and the cards (`items`). Each card says which group is right (`answer`) and `why`.
+   - `tryIt` – an optional `title`, the prompt, the groups (`bins`, 2 to 4) and the cards (`items`). Each card says which group is right (`answer`) and `why`.
    - `quiz` – three questions. A `choice` question lists options; mark the right one with `correct: true` and give every option a `why`. Write the `why` as the reason only (no "Correct" or "Not quite" at the start): the app adds those words itself. A `text` question lists every accepted answer under `answers` plus one `explanation`.
 3. Below the second `---`, write the three text sections under these exact headings:
    `## Core idea`, `## How it breaks`, `## Go deeper`. Normal markdown works (**bold**, *italic*, lists, links).
@@ -70,6 +70,27 @@ prints a plain message saying which file and what to fix.
 Add `draft: true` at the top of a lesson file to keep it **off the home page**. Its address still
 works (for example `/lessons/90-demo-train-test`), it shows a "Draft" badge, and search engines are
 asked not to list it. The three `9x-demo-*.md` files are drafts that show every widget feature for QA.
+
+---
+
+## A second sort after "How it breaks" — key `breaksSort:`
+
+Same shape as `tryIt`, but it sits right after the "How it breaks" text, so the learner *does*
+the breaking moment (lesson 1: sort winged things by whether they really fly).
+
+```yaml
+breaksSort:
+  place: breaks          # optional; this is the only place it can go
+  title: "Test the rule" # optional; default "Break it"
+  prompt: "The rule says: if it has wings, it flies. Sort each one by what's really true."
+  bins:                  # 2, 3 or 4 groups (tryIt also accepts 2–4 now)
+    flies: "Flies"
+    noFly: "Doesn't fly"
+  items:
+    - text: "🐧 Penguin"
+      answer: noFly      # must be one of the bin keys
+      why: "It has wings but can't fly."   # required: every card explains itself
+```
 
 ---
 

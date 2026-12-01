@@ -79,7 +79,8 @@ export default async function LessonPage({ params }: Props) {
         </section>
       )}
 
-      {/* Widgets placed with "place: breaks" sit right after the How it breaks text */}
+      {/* breaksSort and widgets placed with "place: breaks" sit right after the How it breaks text */}
+      {lesson.breaksSort && <TryItSort tryIt={lesson.breaksSort} place="breaks" />}
       {breakWidgets.map((w) => (
         <LessonWidget key={w.id} data={w} />
       ))}

@@ -38,17 +38,27 @@ for (const file of files) {
   need(Number.isFinite(data.minutes), file, 'needs "minutes" (a number)');
   need(Number.isFinite(data.order), file, 'needs "order" (a number)');
 
-  let tryIt = null;
-  if (data.tryIt) {
-    const t = data.tryIt;
+  // Sorting games: tryIt opens the lesson; breaksSort sits after "How it breaks". Same shape.
+  const readSort = (key, t) => {
+    if (!t) return null;
     const binKeys = Object.keys(t.bins ?? {});
-    need(binKeys.length === 2, file, 'tryIt needs exactly 2 "bins"');
-    need(Array.isArray(t.items) && t.items.length > 0, file, 'tryIt needs "items"');
-    (t.items ?? []).forEach((it, i) =>
-      need(binKeys.includes(it.answer), file, `tryIt item ${i + 1} has answer "${it.answer}", which isn't one of the bins (${binKeys.join(", ")})`)
-    );
-    tryIt = { prompt: t.prompt ?? "", bins: binKeys.map((key) => ({ key, label: t.bins[key] })), items: (t.items ?? []).map((it, i) => ({ id: String(i), text: it.text, answer: it.answer, why: it.why ?? "" })) };
-  }
+    need(binKeys.length >= 2 && binKeys.length <= 4, file, `${key} needs 2, 3 or 4 "bins"`);
+    need(Array.isArray(t.items) && t.items.length > 0, file, `${key} needs "items"`);
+    (t.items ?? []).forEach((it, i) => {
+      need(it.text, file, `${key} item ${i + 1} needs "text"`);
+      need(binKeys.includes(it.answer), file, `${key} item ${i + 1} has answer "${it.answer}", which isn't one of the bins (${binKeys.join(", ")})`);
+      need(it.why, file, `${key} item ${i + 1} needs a "why" (every card shows an explanation)`);
+    });
+    return {
+      title: t.title ?? "",
+      prompt: t.prompt ?? "",
+      bins: binKeys.map((k) => ({ key: k, label: t.bins[k] })),
+      items: (t.items ?? []).map((it, i) => ({ id: String(i), text: it.text, answer: it.answer, why: it.why ?? "" })),
+    };
+  };
+  const tryIt = readSort("tryIt", data.tryIt);
+  if (data.breaksSort) need(!data.breaksSort.place || data.breaksSort.place === "breaks", file, 'breaksSort always sits after "How it breaks": use "place: breaks" or leave "place" out');
+  const breaksSort = readSort("breaksSort", data.breaksSort);
 
   const quiz = (data.quiz ?? []).map((q, i) => {
     const n = i + 1;
@@ -67,7 +77,7 @@ for (const file of files) {
   need(data.draft === undefined || typeof data.draft === "boolean", file, '"draft" must be true or false');
   const widgets = readWidgets(data, file, need);
 
-  lessons.push({ slug, title: data.title, minutes: data.minutes, order: data.order, summary: data.summary ?? "", draft: data.draft === true, tryIt, widgets, quiz, ...splitSections(content) });
+  lessons.push({ slug, title: data.title, minutes: data.minutes, order: data.order, summary: data.summary ?? "", draft: data.draft === true, tryIt, breaksSort, widgets, quiz, ...splitSections(content) });
 }
 
 if (problems.length) {
