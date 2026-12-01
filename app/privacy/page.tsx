@@ -6,8 +6,7 @@ export const metadata: Metadata = {
   description: "What AI Academy keeps about you during the beta (almost nothing), and how to clear it.",
 };
 
-// Contact address: replace [contact email] before the beta opens.
-const CONTACT = "[contact email]";
+const CONTACT = "itaidadon@gmail.com";
 
 export default function PrivacyPage() {
   return (
@@ -60,7 +59,13 @@ export default function PrivacyPage() {
       </p>
 
       <h2 className="mt-8 text-xl font-bold">Questions</h2>
-      <p>Email us at {CONTACT}.</p>
+      <p>
+        Email us at{" "}
+        <a href={`mailto:${CONTACT}`} className="font-semibold text-primary underline underline-offset-4 hover:no-underline">
+          {CONTACT}
+        </a>
+        .
+      </p>
     </article>
   );
 }

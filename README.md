@@ -342,7 +342,7 @@ learned model's score do not add to the final-test run counter.
   13 and older: the age range is saved in this browser only (`ai-academy:age-range:v1`) and isn't asked again.
 - **Footer:** "Privacy" link, and "Age: … · Change" (forgets the answer and asks again).
 - **`/privacy`:** plain-words privacy page with a **Clear my progress on this device** button
-  (removes every `ai-academy:` item from this browser). Replace `[contact email]` in `app/privacy/page.tsx` before the beta.
+  (removes every `ai-academy:` item from this browser). Contact address: `itaidadon@gmail.com` (set in `app/privacy/page.tsx`).
 - Code: `lib/age-gate.ts` (rules, tested by `npm test`), `lib/age-client.ts`, `components/age/`.
 - Nothing is sent anywhere: there are no accounts, no names and no emails in the app.
 
