@@ -41,3 +41,7 @@ Test page for sorts with more than two groups.
 ## How it breaks
 
 The four-group sort below is a `breaksSort`.
+
+## After the quiz
+
+Try this next: open a public repository and look at its commit history.

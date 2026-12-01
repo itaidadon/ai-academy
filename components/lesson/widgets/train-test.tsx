@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Brain, Check, CircleHelp, Plus, Wrench, X } from "lucide-react";
+import { Brain, Check, CircleHelp, FlaskConical, Plus, Wrench, X } from "lucide-react";
 import type { TrainTestData, TTCard } from "@/lib/widgets";
 import { clueShares, numberRanges, predict, type Example } from "@/lib/train-test-model";
 import { Button } from "@/components/ui/button";
@@ -55,11 +55,13 @@ export function TrainTest({ data }: { data: TrainTestData }) {
   const [labels, setLabels] = React.useState<Record<string, string>>({});
   const [trained, setTrained] = React.useState<Trained | null>(null);
   const [fixed, setFixed] = React.useState(false);
+  const [newShown, setNewShown] = React.useState(false);
+  const newRef = React.useRef<HTMLHeadingElement>(null);
   const resultsRef = React.useRef<HTMLHeadingElement>(null);
 
   const labelName = (key: string) => data.labels.find((l) => l.key === key)?.label ?? key;
   const ranges = React.useMemo(
-    () => numberRanges(data.features, [...data.train, ...data.test, ...(data.fix?.cards ?? [])]),
+    () => numberRanges(data.features, [...data.train, ...data.test, ...(data.fix?.cards ?? []), ...(data.newTest?.cards ?? [])]),
     [data]
   );
 
@@ -102,6 +104,7 @@ export function TrainTest({ data }: { data: TrainTestData }) {
     setLabels({});
     setTrained(null);
     setFixed(false);
+    setNewShown(false);
   }
 
   const guesses = trained
@@ -118,8 +121,54 @@ export function TrainTest({ data }: { data: TrainTestData }) {
   // With onlyIfLabelsMatch (default), they only show when the model trained on the expected labels.
   const trainedAsExpected = trained !== null && !stale && trained.examples.length === data.train.length + fixCards.length && mislabelled.length === 0;
   const showAfterText = !data.onlyIfLabelsMatch || trainedAsExpected;
-  const fill = (t: string) =>
-    t.replace(/\{correct\}/g, String(right)).replace(/\{total\}/g, String(data.test.length)).replace(/\{wrong\}/g, String(data.test.length - right));
+  const fill = (t: string, ok: number, total: number) =>
+    t.replace(/\{correct\}/g, String(ok)).replace(/\{total\}/g, String(total)).replace(/\{wrong\}/g, String(total - ok));
+
+  const guess = (c: TTCard) =>
+    predict(data.features, trained!.examples, c.clues, { k: data.k, unsureBelow: data.unsureBelow, farAway: data.farAway, ranges });
+  const newGuesses = trained && data.newTest ? data.newTest.cards.map((c) => ({ card: c, guess: guess(c) })) : [];
+  const newRight = newGuesses.filter((g) => g.guess.label === g.card.answer).length;
+  // When the "test" cards are copies of the training cards (lesson 11), say so instead of "new cards".
+  const testIsTrainingSet = data.test.every((t) =>
+    data.train.some((c) => c.name === t.name && JSON.stringify(c.clues) === JSON.stringify(t.clues))
+  );
+
+  function showNewTest() {
+    setNewShown(true);
+    requestAnimationFrame(() => newRef.current?.focus());
+  }
+
+  const renderGrid = (list: { card: TTCard; guess: ReturnType<typeof guess> }[]) => {
+    return (
+      <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        {list.map(({ card, guess: g }) => {
+          const ok = g.label === card.answer;
+          return (
+            <li key={card.id} className={cn("flex flex-col rounded-md border-2 bg-card p-2 sm:p-3", ok ? "border-success" : "border-retry")}>
+              <CardArt card={card} />
+              <p className="mt-2 text-sm font-semibold leading-snug">{card.name}</p>
+              <ClueChips card={card} data={data} />
+              <p className="mt-2 text-sm">
+                Model says: <strong>{labelName(g.label)}</strong>
+                {g.unsure && <span className="ml-1 rounded-pill bg-muted px-2 text-xs font-semibold">not sure</span>}
+              </p>
+              <p className={cn("mt-1 flex items-start gap-1 text-sm font-semibold", ok ? "text-success" : "text-retry")}>
+                {ok ? <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> : <X aria-hidden="true" className="mt-0.5 size-4 shrink-0" />}
+                {ok ? "Right" : `Wrong: it's ${labelName(card.answer)}`}
+              </p>
+              {g.unsure && (
+                <p className="mt-1 flex items-start gap-1 text-xs text-muted-foreground">
+                  <CircleHelp aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+                  {g.reasons.join(" ")}
+                </p>
+              )}
+              {card.note && <p className="mt-1 text-xs text-muted-foreground">{card.note}</p>}
+            </li>
+          );
+        })}
+      </ul>
+    );
+  };
 
   return (
     <WidgetFrame id={data.id} title={data.title || (data.place === "try" ? "Try it" : "Break it")} prompt={data.prompt} place={data.place} onReset={reset}>
@@ -202,36 +251,14 @@ export function TrainTest({ data }: { data: TrainTestData }) {
       {trained && (
         <div className="mt-6">
           <h3 ref={resultsRef} tabIndex={-1} className="text-lg font-bold">
-            2. The model guesses new cards
+            {testIsTrainingSet ? "2. The model guesses its training cards" : "2. The model guesses new cards"}
           </h3>
-          <p className="mt-1 text-sm text-muted-foreground">It has never seen these cards. It only has your training cards to go on.</p>
-          <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {guesses.map(({ card, guess }) => {
-              const ok = guess.label === card.answer;
-              return (
-                <li key={card.id} className={cn("flex flex-col rounded-md border-2 bg-card p-2 sm:p-3", ok ? "border-success" : "border-retry")}>
-                  <CardArt card={card} />
-                  <p className="mt-2 text-sm font-semibold leading-snug">{card.name}</p>
-                  <ClueChips card={card} data={data} />
-                  <p className="mt-2 text-sm">
-                    Model says: <strong>{labelName(guess.label)}</strong>
-                    {guess.unsure && <span className="ml-1 rounded-pill bg-muted px-2 text-xs font-semibold">not sure</span>}
-                  </p>
-                  <p className={cn("mt-1 flex items-start gap-1 text-sm font-semibold", ok ? "text-success" : "text-retry")}>
-                    {ok ? <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> : <X aria-hidden="true" className="mt-0.5 size-4 shrink-0" />}
-                    {ok ? "Right" : `Wrong: it's ${labelName(card.answer)}`}
-                  </p>
-                  {guess.unsure && (
-                    <p className="mt-1 flex items-start gap-1 text-xs text-muted-foreground">
-                      <CircleHelp aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-                      {guess.reasons.join(" ")}
-                    </p>
-                  )}
-                  {card.note && <p className="mt-1 text-xs text-muted-foreground">{card.note}</p>}
-                </li>
-              );
-            })}
-          </ul>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {testIsTrainingSet
+              ? "These are the same cards it trained on."
+              : "It has never seen these cards. It only has your training cards to go on."}
+          </p>
+          {renderGrid(guesses)}
 
           <div aria-live="polite" className="mt-4 rounded-md bg-card p-3 sm:p-4">
             <p className="font-bold">
@@ -250,9 +277,34 @@ export function TrainTest({ data }: { data: TrainTestData }) {
                 })}
               </ul>
             )}
-            {showAfterText && !fixed && data.afterTest && <p className="mt-2 text-sm">{fill(data.afterTest)}</p>}
-            {showAfterText && fixed && data.afterFix && <p className="mt-2 text-sm">{fill(data.afterFix)}</p>}
+            {showAfterText && !fixed && data.afterTest && <p className="mt-2 text-sm">{fill(data.afterTest, right, data.test.length)}</p>}
+            {showAfterText && fixed && data.afterFix && <p className="mt-2 text-sm">{fill(data.afterFix, right, data.test.length)}</p>}
           </div>
+
+          {/* Optional second test: same trained model, cards it never saw */}
+          {data.newTest && (
+            <div className="mt-6">
+              {!newShown ? (
+                <Button type="button" variant="progress" onClick={showNewTest}>
+                  <FlaskConical aria-hidden="true" /> {data.newTest.button}
+                </Button>
+              ) : (
+                <>
+                  <h3 ref={newRef} tabIndex={-1} className="text-lg font-bold">
+                    3. Same model, new cards
+                  </h3>
+                  <p className="mt-1 text-sm text-muted-foreground">It has never seen these cards. It only has your training cards to go on.</p>
+                  {renderGrid(newGuesses)}
+                  <div aria-live="polite" className="mt-4 rounded-md bg-card p-3 sm:p-4">
+                    <p className="font-bold">
+                      Score on new cards: {newRight} of {data.newTest.cards.length} right{stale && " (before your latest changes)"}.
+                    </p>
+                    {showAfterText && data.newTest.afterTest && <p className="mt-2 text-sm">{fill(data.newTest.afterTest, newRight, data.newTest.cards.length)}</p>}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
 
           {shares.length > 1 && (
             <div className="mt-4 rounded-md bg-card p-3 sm:p-4">

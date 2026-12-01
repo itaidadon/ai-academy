@@ -57,7 +57,7 @@ Lessons are plain text files. You don't need to touch any code.
    - `tryIt` – an optional `title`, the prompt, the groups (`bins`, 2 to 4) and the cards (`items`). Each card says which group is right (`answer`) and `why`.
    - `quiz` – three questions. A `choice` question lists options; mark the right one with `correct: true` and give every option a `why`. Write the `why` as the reason only (no "Correct" or "Not quite" at the start): the app adds those words itself. A `text` question lists every accepted answer under `answers` plus one `explanation`.
 3. Below the second `---`, write the three text sections under these exact headings:
-   `## Core idea`, `## How it breaks`, `## Go deeper`. Normal markdown works (**bold**, *italic*, lists, links).
+   `## Core idea`, `## How it breaks`, `## Go deeper` (and optionally `## After the quiz`). Normal markdown works (**bold**, *italic*, lists, links).
 4. Save. The lesson appears on the home page automatically.
 
 Published lessons (not `draft: true`) must have **exactly 3 quiz questions**, at least **one typed
@@ -102,6 +102,10 @@ breaksSort:
 Three interactive pieces a lesson can use. Each one lives in the lesson's frontmatter under its own
 key. A key can hold **one** widget or a **list** of widgets (start each with `-`).
 
+**Order:** in each place, sorts and widgets appear in the order their keys are written in the
+lesson file. For example, lesson 9 lists `nextWordCompare:` before `tryIt:`, so its compare
+widget shows before the sort.
+
 Every widget accepts these common fields:
 
 | Field | Meaning |
@@ -145,6 +149,12 @@ trainTest:
     button: "Fix it: add 2 green apples"
     note: "Give the model the examples it was missing."
     cards: [ ...same card fields... ]
+  newTest:                # optional second test of the SAME trained model (lesson 11)
+    button: "Test on new cards"
+    cards: [ ...same card fields... ]
+    afterTest: "Shown under the new score. {correct}/{total}/{wrong} work here too."
+  # If the `test` cards are copies of the `train` cards (same name and clues), the heading says
+  # "guesses its training cards" instead of "new cards".
   afterTest: "Shown under the score before the fix."    # optional
   afterFix: "Shown under the score after the fix."      # optional
   # In afterTest/afterFix, {correct}, {total} and {wrong} are filled from the live score.
@@ -233,10 +243,63 @@ nextWord:
     - text: "Unbelievable!"
       pieces: ["Un", "believ", "able", "!"]   # optional; must spell the text exactly.
     - text: "Chatbots predict tokens"         # without pieces: a rough automatic split
+  # Each example shows its token count ("11 tokens").
 ```
 
 `options` can also be a list: `- { word: jelly, p: 70 }`. Chain steps are fixed: picking a different
 word does not change the later options (it's a demo, not a live model).
+
+### 4. Next-Word Compare — key `nextWordCompare:` (lessons 9, 11)
+
+Canned prompts and answers from the lesson file. No live AI. Three modes:
+
+```yaml
+nextWordCompare:
+  - mode: pick            # tap the prompt you think works better; both answers type out; then the reveal
+    pairs:
+      - prompt: ""        # optional line above the pair
+        a: { label: "Prompt A", text: "Help me with my essay.", answer: "Of course! ..." }
+        b: { label: "Prompt B", text: "I'm 15 and writing ...", answer: "- point one\n- point two" }
+        better: b         # required in pick mode
+        reveal: "Prompt B gave the task, the context and the format."
+    after: ""             # optional: shown once every pair has been answered
+
+  - mode: vote            # read two answers to one prompt, tap the better one, see votes
+    pairs:
+      - prompt: "Explain gravity to a 10-year-old in 2 sentences."
+        a: { label: "Model A", answer: "..." }   # `text` not needed in vote mode
+        b: { label: "Model B", answer: "..." }
+        votes: { a: 62, b: 38 }                  # required in vote mode; shown as made-up example votes
+        better: a                                # optional
+        reveal: "..."
+    after: "..."
+
+  - mode: single          # send one prompt, see the answer and the reveal, then Fix it
+    place: breaks
+    note: "You meant the metal."    # optional line shown first
+    text: "Tell me about Mercury."  # the prompt
+    answer: "Mercury is the smallest planet ..."
+    reveal: "Your prompt didn't say which Mercury ..."
+    fix:                            # optional
+      button: "Fix it"
+      text: "Tell me about mercury, the metal ..."
+      answer: "Mercury is a silvery metal ..."
+      reveal: ""                    # optional, shown after the better answer
+```
+
+Answers keep line breaks (`\n`), so bullet lists show as lists. Typing can be skipped, and it is
+instant for people who turn on "reduce motion" on their device.
+
+---
+
+## A "Next step" box after the quiz
+
+For a hands-on step that should come after the quiz (not hidden in Go deeper), use either:
+
+- a body section with the heading `## After the quiz` (placed anywhere in the body), or
+- a frontmatter field `afterQuiz:` holding markdown text (use `|` for several lines).
+
+It shows as a "Next step" box between the quiz and Go deeper. If both are used, both show.
 
 ---
 

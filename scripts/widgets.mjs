@@ -88,6 +88,12 @@ export function normalizeTrainTest(w, file, n, need) {
     fix = { button: str(w.fix.button ?? w.fix.label ?? "Fix it"), note: str(w.fix.note ?? w.fix.explain ?? w.fix.why) };
     fix.cards = cards;
   }
+  let newTest = null;
+  if (w.newTest) {
+    const cards = asList(w.newTest.cards ?? w.newTest.test).map((c, i) => normCard(c, i, { ...ctx, what: "newTest" }));
+    need(cards.length >= 1, where, 'newTest needs at least 1 card under "cards"');
+    newTest = { button: str(w.newTest.button ?? "Test on new cards"), afterTest: str(w.newTest.afterTest ?? w.newTest.note), cards };
+  }
   const k = Math.round(num(w.k, 3));
   need(k >= 1, where, '"k" must be 1 or more');
   return {
@@ -104,6 +110,7 @@ export function normalizeTrainTest(w, file, n, need) {
     train,
     test,
     fix,
+    newTest,
     afterTest: str(w.afterTest ?? w.note),
     afterFix: str(w.afterFix),
     // afterTest/afterFix only show when every training card has the expected label (default on).
@@ -219,7 +226,7 @@ function autoPieces(text) {
     const lead = m.slice(0, m.length - word.length);
     for (let i = 0; i < word.length; i += 5) out.push((i === 0 ? lead : "") + word.slice(i, i + 5));
   }
-  return out;
+  return out.sort((x, y) => x.pos - y.pos);
 }
 
 export function normalizeNextWord(w, file, n, need) {
@@ -265,12 +272,60 @@ export function normalizeNextWord(w, file, n, need) {
   };
 }
 
+// ------------------------------------------------------ Next-Word Compare
+const SIDES = ["a", "b"];
+export function normalizeCompare(w, file, n, need) {
+  const where = `${file} (nextWordCompare${n})`;
+  const mode = str(w.mode ?? "pick").toLowerCase();
+  need(["pick", "vote", "single"].includes(mode), where, `"mode" must be pick, vote or single (it is "${mode}")`);
+  const base = { kind: "nextWordCompare", place: place(w, "try"), title: str(w.title), prompt: str(w.prompt), mode, after: str(w.after) };
+  if (mode === "single") {
+    need(w.text, where, 'single mode needs "text" (the prompt the learner sends)');
+    need(w.answer, where, 'single mode needs "answer"');
+    let fix = null;
+    if (w.fix) {
+      need(w.fix.text, where, 'fix needs "text" (the better prompt)');
+      need(w.fix.answer, where, 'fix needs "answer"');
+      fix = { button: str(w.fix.button ?? "Fix it"), text: str(w.fix.text), answer: str(w.fix.answer), reveal: str(w.fix.reveal) };
+    }
+    return { ...base, pairs: [], note: str(w.note), text: str(w.text), answer: str(w.answer), reveal: str(w.reveal), fix };
+  }
+  const pairs = asList(w.pairs).map((p, i) => {
+    const tag = `pair ${i + 1}`;
+    const side = (k) => {
+      const x = p[k] ?? {};
+      need(x.label, where, `${tag}, ${k} needs a "label"`);
+      need(x.answer, where, `${tag}, ${k} needs an "answer"`);
+      if (mode === "pick") need(x.text, where, `${tag}, ${k} needs "text" (the prompt the learner can pick)`);
+      return { label: str(x.label), text: str(x.text), answer: str(x.answer) };
+    };
+    const better = p.better == null ? "" : str(p.better).toLowerCase();
+    if (mode === "pick") need(SIDES.includes(better), where, `${tag} needs "better: a" or "better: b"`);
+    else need(!better || SIDES.includes(better), where, `${tag}: "better" must be a or b`);
+    let votes = null;
+    if (p.votes) {
+      const a = Number(p.votes.a);
+      const b = Number(p.votes.b);
+      need(Number.isFinite(a) && Number.isFinite(b) && a >= 0 && b >= 0 && a + b > 0, where, `${tag}: "votes" needs numbers for a and b`);
+      votes = { a: Math.round((a / (a + b)) * 100), b: 100 - Math.round((a / (a + b)) * 100) };
+    }
+    if (mode === "vote") need(votes, where, `${tag} needs "votes: { a: 60, b: 40 }" in vote mode`);
+    need(p.reveal, where, `${tag} needs "reveal" (the explanation shown after the tap)`);
+    return { id: String(i), prompt: str(p.prompt), a: side("a"), b: side("b"), better, votes, reveal: str(p.reveal) };
+  });
+  need(pairs.length >= 1, where, `${mode} mode needs at least 1 entry under "pairs"`);
+  return { ...base, pairs, note: "", text: "", answer: "", reveal: "", fix: null };
+}
+
 const WIDGETS = [
   ["trainTest", normalizeTrainTest],
   ["thresholdSlider", normalizeThreshold],
   ["nextWord", normalizeNextWord],
+  ["nextWordCompare", normalizeCompare],
 ];
-const ALIASES = { trainAndTest: "trainTest", threshold: "thresholdSlider", nextWordPicker: "nextWord" };
+const ALIASES = { trainAndTest: "trainTest", threshold: "thresholdSlider", nextWordPicker: "nextWord", compare: "nextWordCompare" };
+
+export const keyPos = (data, key) => Math.max(0, Object.keys(data).indexOf(key));
 
 /** Reads every widget in a lesson's frontmatter. Returns them in a stable order with ids. */
 export function readWidgets(data, file, need) {
@@ -281,8 +336,9 @@ export function readWidgets(data, file, need) {
     list.forEach((w, i) => {
       if (!w || typeof w !== "object") return need(false, file, `"${key}" must be a block of settings, not "${w}"`);
       const widget = fn(w, file, list.length > 1 ? ` #${i + 1}` : "", need);
-      out.push({ ...widget, id: `${key}-${i + 1}` });
+      // pos = where the key sits in the frontmatter, so blocks show in the order they were written.
+      out.push({ ...widget, id: `${key}-${i + 1}`, pos: keyPos(data, key) * 100 + i });
     });
   }
-  return out;
+  return out.sort((x, y) => x.pos - y.pos);
 }

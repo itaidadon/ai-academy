@@ -6,7 +6,7 @@ import type { WidgetData } from "./widgets";
 
 export type TryItBin = { key: string; label: string };
 export type TryItItem = { id: string; text: string; answer: string; why: string };
-export type TryIt = { title: string; prompt: string; bins: TryItBin[]; items: TryItItem[] };
+export type TryIt = { pos: number; title: string; prompt: string; bins: TryItBin[]; items: TryItItem[] };
 
 export type ChoiceOption = { id: string; text: string; correct: boolean; why: string };
 export type ChoiceQuestion = { id: string; type: "choice"; question: string; options: ChoiceOption[] };
@@ -31,6 +31,8 @@ export type Lesson = {
   intro: string;
   coreIdea: string;
   howItBreaks: string;
+  /** Optional box after the quiz (frontmatter afterQuiz or "## After the quiz"). */
+  afterQuiz: string;
   goDeeper: string;
 };
 

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Clock, TriangleAlert, Telescope } from "lucide-react";
+import type * as React from "react";
+import { ArrowLeft, Clock, Footprints, TriangleAlert, Telescope } from "lucide-react";
 import { getEveryLesson, getLesson } from "@/lib/lessons";
 import { TryItSort } from "@/components/lesson/try-it-sort";
 import { Quiz } from "@/components/lesson/quiz";
@@ -30,8 +31,16 @@ function Markdown({ html }: { html: string }) {
 export default async function LessonPage({ params }: Props) {
   const lesson = getLesson((await params).slug);
   if (!lesson) notFound();
-  const tryWidgets = lesson.widgets.filter((w) => w.place === "try");
-  const breakWidgets = lesson.widgets.filter((w) => w.place === "breaks");
+  // Sorts and widgets appear in the order their keys are written in the lesson file.
+  type Block = { pos: number; key: string; node: React.ReactNode };
+  const blocks = (place: "try" | "breaks"): Block[] => {
+    const sort = place === "try" ? lesson.tryIt : lesson.breaksSort;
+    const list: Block[] = lesson.widgets
+      .filter((w) => w.place === place)
+      .map((w) => ({ pos: w.pos, key: w.id, node: <LessonWidget key={w.id} data={w} /> }));
+    if (sort) list.push({ pos: sort.pos, key: `sort-${place}`, node: <TryItSort key={`sort-${place}`} tryIt={sort} place={place} /> });
+    return list.sort((a, b) => a.pos - b.pos);
+  };
 
   return (
     <article className="flex flex-col gap-8 sm:gap-[var(--space-section)]">
@@ -56,10 +65,7 @@ export default async function LessonPage({ params }: Props) {
       </header>
 
       {/* (a) Hands-on first */}
-      {lesson.tryIt && <TryItSort tryIt={lesson.tryIt} />}
-      {tryWidgets.map((w) => (
-        <LessonWidget key={w.id} data={w} />
-      ))}
+      {blocks("try").map((b) => b.node)}
 
       {/* (b) One core idea */}
       {lesson.coreIdea && (
@@ -80,13 +86,20 @@ export default async function LessonPage({ params }: Props) {
       )}
 
       {/* breaksSort and widgets placed with "place: breaks" sit right after the How it breaks text */}
-      {lesson.breaksSort && <TryItSort tryIt={lesson.breaksSort} place="breaks" />}
-      {breakWidgets.map((w) => (
-        <LessonWidget key={w.id} data={w} />
-      ))}
+      {blocks("breaks").map((b) => b.node)}
 
       {/* (d) Quiz */}
       {lesson.quiz.length > 0 && <Quiz questions={lesson.quiz} />}
+
+      {/* Optional box after the quiz (e.g. a hands-on next step) */}
+      {lesson.afterQuiz && (
+        <section aria-labelledby="after-quiz-title" className="max-w-[calc(var(--measure)+3rem)] rounded-lg border-2 border-primary bg-card p-5 sm:p-6">
+          <h2 id="after-quiz-title" className="flex items-center gap-2 text-xl font-bold">
+            <Footprints aria-hidden="true" className="size-5 text-primary" /> Next step
+          </h2>
+          <div className="mt-3"><Markdown html={lesson.afterQuiz} /></div>
+        </section>
+      )}
 
       {/* (e) Optional extra reading — closed by default */}
       {lesson.goDeeper && (

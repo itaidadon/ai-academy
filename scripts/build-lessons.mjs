@@ -5,19 +5,19 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { marked } from "marked";
-import { readWidgets } from "./widgets.mjs";
+import { readWidgets, keyPos } from "./widgets.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const lessonsDir = path.join(root, "content", "lessons");
 const outFile = path.join(root, "lib", "lessons.generated.json");
 
-const SECTIONS = { "core idea": "coreIdea", "how it breaks": "howItBreaks", "go deeper": "goDeeper" };
+const SECTIONS = { "core idea": "coreIdea", "how it breaks": "howItBreaks", "after the quiz": "afterQuiz", "go deeper": "goDeeper" };
 
 const problems = [];
 const need = (cond, file, msg) => { if (!cond) problems.push(`${file}: ${msg}`); return cond; };
 
 function splitSections(body) {
-  const out = { intro: "", coreIdea: "", howItBreaks: "", goDeeper: "" };
+  const out = { intro: "", coreIdea: "", howItBreaks: "", afterQuiz: "", goDeeper: "" };
   let current = "intro";
   for (const line of body.split("\n")) {
     const m = line.match(/^##\s+(.+?)\s*$/);
@@ -50,6 +50,7 @@ for (const file of files) {
       need(it.why, file, `${key} item ${i + 1} needs a "why" (every card shows an explanation)`);
     });
     return {
+      pos: keyPos(data, key) * 100,
       title: t.title ?? "",
       prompt: t.prompt ?? "",
       bins: binKeys.map((k) => ({ key: k, label: t.bins[k] })),
@@ -87,7 +88,13 @@ for (const file of files) {
   need(data.draft === undefined || typeof data.draft === "boolean", file, '"draft" must be true or false');
   const widgets = readWidgets(data, file, need);
 
-  lessons.push({ slug, title: data.title, minutes: data.minutes, order: data.order, summary: data.summary ?? "", draft: data.draft === true, tryIt, breaksSort, widgets, quiz, ...splitSections(content) });
+  // Optional box after the quiz: frontmatter `afterQuiz:` (markdown) and/or a body section "## After the quiz".
+  need(data.afterQuiz === undefined || typeof data.afterQuiz === "string", file, '"afterQuiz" must be text (markdown)');
+  const sections = splitSections(content);
+  const afterQuizParts = [data.afterQuiz ? marked.parse(String(data.afterQuiz).trim()) : "", sections.afterQuiz].filter(Boolean);
+  sections.afterQuiz = afterQuizParts.join("\n");
+
+  lessons.push({ slug, title: data.title, minutes: data.minutes, order: data.order, summary: data.summary ?? "", draft: data.draft === true, tryIt, breaksSort, widgets, quiz, ...sections });
 }
 
 if (problems.length) {

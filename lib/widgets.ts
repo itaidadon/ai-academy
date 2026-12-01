@@ -31,6 +31,8 @@ export type TrainTestData = {
   train: TTCard[];
   test: TTCard[];
   fix: { button: string; note: string; cards: TTCard[] } | null;
+  /** A second test of the same trained model, on cards it never saw. */
+  newTest: { button: string; afterTest: string; cards: TTCard[] } | null;
   afterTest: string;
   afterFix: string;
   onlyIfLabelsMatch: boolean;
@@ -86,4 +88,24 @@ export type NextWordData = {
   tokens: { id: string; text: string; pieces: string[] }[];
 };
 
-export type WidgetData = TrainTestData | ThresholdData | NextWordData;
+// ---- Next-Word Compare
+export type CompareSide = { label: string; text: string; answer: string };
+export type ComparePair = { id: string; prompt: string; a: CompareSide; b: CompareSide; better: "" | "a" | "b"; votes: { a: number; b: number } | null; reveal: string };
+export type CompareData = {
+  kind: "nextWordCompare";
+  id: string;
+  place: WidgetPlace;
+  title: string;
+  prompt: string;
+  mode: "pick" | "vote" | "single";
+  after: string;
+  pairs: ComparePair[];
+  // single mode
+  note: string;
+  text: string;
+  answer: string;
+  reveal: string;
+  fix: { button: string; text: string; answer: string; reveal: string } | null;
+};
+
+export type WidgetData = (TrainTestData | ThresholdData | NextWordData | CompareData) & { pos: number };
