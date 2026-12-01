@@ -363,7 +363,7 @@ learned model's score do not add to the final-test run counter.
 Lessons are grouped into **units**. Each lesson shows a **Unit.Lesson** label, like **3.2**.
 
 **Lesson numbers inside the files don't change.** Every lesson keeps one running number as its
-id: the file name and `order:` (1–12 today, unit 3 = 13–19, unit 4 = 20–25). `requires:`, saved
+id: the file name and `order:` (1–12 today, unit 3 = 13–20, unit 4 = 21–26). `requires:`, saved
 progress and web addresses all use that running number. The "3.2" label is worked out by the app
 from the lesson's unit and its place in that unit. So:
 
@@ -390,7 +390,7 @@ comes after the unit's last lesson (address `/units/3`).
 ---
 unit: 3
 title: "Scam message detector"
-lessons: [13, 19]          # optional: first and last running number in this unit
+lessons: [13, 20]          # optional: first and last running number in this unit
 premium: true              # premium badge on the unit and its lessons (open to everyone in the beta)
 draft: true                # optional: hide the whole unit (see below)
 blurb: "One line under the unit title on the home page."
