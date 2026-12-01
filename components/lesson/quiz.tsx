@@ -36,7 +36,7 @@ function Feedback({ result }: { result: Result | null }) {
           )}
           <p>
             <strong className={result.correct ? "text-success" : "text-retry"}>
-              {result.correct ? "Correct! " : "Not quite — try again anytime. "}
+              {result.correct ? "Correct! " : "Not quite. "}
             </strong>
             {result.explanation}
           </p>
@@ -77,7 +77,7 @@ function ChoiceQ({ q, onResult }: { q: ChoiceQuestion; onResult: (r: Result | nu
       </div>
       <Feedback result={result} />
       {result && !result.correct && (
-        <p className="mt-2 text-sm text-muted-foreground">Pick another option whenever you like.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Try again: pick another option whenever you like.</p>
       )}
     </>
   );
@@ -87,6 +87,7 @@ function TextQ({ q, onResult }: { q: TextQuestion; onResult: (r: Result | null) 
   const [value, setValue] = React.useState("");
   const [result, setResult] = React.useState<Result | null>(null);
   const inputId = React.useId();
+  const inputRef = React.useRef<HTMLInputElement>(null);
 
   function check(e: React.FormEvent) {
     e.preventDefault();
@@ -104,6 +105,7 @@ function TextQ({ q, onResult }: { q: TextQuestion; onResult: (r: Result | null) 
       <div className="flex flex-col gap-2 sm:flex-row">
         <Input
           id={inputId}
+          ref={inputRef}
           value={value}
           autoComplete="off"
           placeholder="Type your answer"
@@ -124,6 +126,8 @@ function TextQ({ q, onResult }: { q: TextQuestion; onResult: (r: Result | null) 
             setValue("");
             setResult(null);
             onResult(null);
+            // The "Try again" button disappears, so send keyboard focus back to the answer box.
+            inputRef.current?.focus();
           }}
         >
           <RotateCcw aria-hidden="true" /> Try again

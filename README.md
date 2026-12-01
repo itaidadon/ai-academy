@@ -53,7 +53,7 @@ Lessons are plain text files. You don't need to touch any code.
    - `order` – its place in the list (1, 2, 3…)
    - `summary` – one line for the home page
    - `tryIt` – the prompt, the two groups (`bins`) and the cards (`items`). Each card says which group is right (`answer`) and `why`.
-   - `quiz` – three questions. A `choice` question lists options; mark the right one with `correct: true` and give every option a `why`. A `text` question lists every accepted answer under `answers` plus one `explanation`.
+   - `quiz` – three questions. A `choice` question lists options; mark the right one with `correct: true` and give every option a `why`. Write the `why` as the reason only (no "Correct" or "Not quite" at the start): the app adds those words itself. A `text` question lists every accepted answer under `answers` plus one `explanation`.
 3. Below the second `---`, write the three text sections under these exact headings:
    `## Core idea`, `## How it breaks`, `## Go deeper`. Normal markdown works (**bold**, *italic*, lists, links).
 4. Save. The lesson appears on the home page automatically.
@@ -71,6 +71,7 @@ npm run dev        # live preview at http://localhost:3000
 npm run build      # check the site builds
 npm run lint       # check code style
 npm run preview    # build for Cloudflare and run it locally, like the real thing
+                   # (use this rather than plain `wrangler dev`: it loads the prebuilt pages first)
 npm run deploy     # publish to Cloudflare — needs a Cloudflare login; only with Itai's OK
 ```
 

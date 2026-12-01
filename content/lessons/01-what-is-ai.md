@@ -33,6 +33,7 @@ tryIt:
 
 # (d) Quiz — 3 questions. Every answer shows a short explanation.
 # type "choice": options list, mark the right one(s) with correct: true.
+#   Write each "why" as the reason only. The app adds "Correct!" or "Not quite." itself.
 # type "text": the learner types; "answers" lists every answer we accept
 #               (capitals and extra spaces are ignored).
 quiz:
@@ -41,11 +42,11 @@ quiz:
     options:
       - text: "Recognising faces in photos"
         correct: true
-        why: "Yes. Faces vary too much for a simple rule, so examples help."
+        why: "Faces vary too much for a simple rule, so examples help."
       - text: "Converting kilometres to miles"
-        why: "Not quite. That's one fixed formula, so a rule does it perfectly."
+        why: "That's one fixed formula, so a rule does it perfectly."
       - text: "Sorting names A to Z"
-        why: "Not quite. Alphabetical order is a clear rule."
+        why: "Alphabetical order is a clear rule."
   - question: "PLACEHOLDER — An AI learns patterns from lots of ____. (one word)"
     type: text
     answers: ["examples", "data", "example"]
@@ -55,11 +56,11 @@ quiz:
     options:
       - text: "It may get confused and guess wrong"
         correct: true
-        why: "Right. It never saw night photos, so it has no pattern for them."
+        why: "It never saw night photos, so it has no pattern for them."
       - text: "It works perfectly anyway"
-        why: "Not quite. AI only knows the patterns in what it saw."
+        why: "AI only knows the patterns in what it saw."
       - text: "It refuses to answer"
-        why: "Not quite. Most AI will still guess — it just might be wrong."
+        why: "Most AI will still guess. It just might be wrong."
 ---
 
 ## Core idea

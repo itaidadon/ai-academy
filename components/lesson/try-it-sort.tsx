@@ -69,7 +69,7 @@ export function TryItSort({ tryIt }: { tryIt: TryIt }) {
                 {chosen && (
                   <p className={cn("mt-3 rounded-sm p-2 text-sm", isRight ? "bg-success-soft" : "bg-retry-soft")}>
                     <strong className={isRight ? "text-success" : "text-retry"}>
-                      {isRight ? "Nice — " : `Hmm, it's more "${binLabel(item.answer)}". `}
+                      {isRight ? "Nice! " : `Hmm, it's more "${binLabel(item.answer)}". `}
                     </strong>
                     {item.why}
                   </p>
