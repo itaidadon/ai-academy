@@ -7,6 +7,8 @@ import type { TesterConfig } from "./projects";
 export type Unit = {
   unit: number;
   title: string;
+  /** Release date (YYYY-MM-DD, Pacific time) if the unit has one. Unreleased units aren't built at all. */
+  releaseOn: string | null;
   premium: boolean;
   blurb: string;
   /** Units shown as "Suggested first" (nothing is locked by this). */

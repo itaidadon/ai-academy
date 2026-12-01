@@ -1,0 +1,37 @@
+# Daily rebuild, so units with a `releaseOn` date go live on that day with nobody clicking anything.
+# It asks Cloudflare (Workers Builds "Deploy Hook") to rebuild and redeploy `main`. Each build only
+# includes units whose release date has come (Pacific time); see scripts/release.mjs.
+#
+# Needs one GitHub secret, CF_DEPLOY_HOOK_URL (Itai adds it: repo Settings > Secrets and variables >
+# Actions). Until it exists, this job does nothing and says why. If a build fails, the last good
+# version stays live.
+name: Daily release check
+
+on:
+  schedule:
+    - cron: "15 8 * * *"   # 00:15 Pacific in winter (01:15 in summer): right after the date changes
+    - cron: "15 15 * * *"  # 07:15 Pacific in winter: a second try in case the first was late or failed
+  workflow_dispatch: {}     # "Run workflow" button, for a manual rebuild
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask Cloudflare to rebuild main
+        env:
+          HOOK: ${{ secrets.CF_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::notice title=Skipped::CF_DEPLOY_HOOK_URL isn't set yet, so nothing was rebuilt. Add it under Settings > Secrets and variables > Actions."
+            exit 0
+          fi
+          code=$(curl -sS -o /tmp/reply.json -w "%{http_code}" -X POST "$HOOK" || true)  # 000 if Cloudflare cannot be reached
+          echo "Cloudflare answered HTTP $code"
+          if [ "$code" -lt 200 ] || [ "$code" -ge 300 ]; then
+            echo "::error title=Rebuild not started::Cloudflare said HTTP $code. Check the deploy hook in the Cloudflare dashboard (it may have been deleted)."
+            exit 1
+          fi
+          echo "::notice title=Rebuild started::Cloudflare is rebuilding main. Units whose date has come will appear when it finishes."

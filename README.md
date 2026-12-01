@@ -453,6 +453,19 @@ unit may `require` each other; a published lesson can't require a draft one. Rem
 publish the unit. (Unit 4 is a draft until the Dec 5 checkpoint.) While a unit is hidden, the
 previous unit's summary page ends with "All lessons" instead of a Next button.
 
+**Releasing a unit on a date — `releaseOn: 2026-12-08`.** Until that date (Pacific time) the
+unit is left out of the build completely: no home-page section, no lesson pages, no vault words, so
+none of its text is in the public files. A scheduled GitHub Action
+(`.github/workflows/daily-release.yml`) asks Cloudflare to rebuild `main` twice a day, so the unit
+appears on its date without anyone clicking. For 7 days from that date the home page shows a
+"New this week" banner and a "New" tag on the unit (worked out in the browser from the date). If a
+unit has both `draft: true` and `releaseOn`, it stays hidden until `draft` is removed.
+
+The daily rebuild needs one secret that Itai adds himself (never share it in chat): a Cloudflare
+**Deploy Hook** URL for `main` (Cloudflare dashboard → the Worker → Settings → Builds → Deploy
+Hooks), saved in GitHub as the Actions secret `CF_DEPLOY_HOOK_URL`. Until it exists, the Action skips
+with a note. Tests fake the date with `AI_ACADEMY_TODAY=YYYY-MM-DD`.
+
 **Numbers in "What you built"** come from the learner's own device. They are filled in where you
 write these words in curly brackets:
 

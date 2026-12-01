@@ -7,8 +7,9 @@ import { marked } from "marked";
 import { contentFiles, root } from "./content-dirs.mjs";
 import { readQuiz } from "./quiz.mjs";
 import { readTester } from "./tester.mjs";
+import { isReleased, pacificToday, readReleaseOn } from "./release.mjs";
 
-const UNIT_KEYS = new Set("unit title lessons premium draft blurb suggestedFirst words recap scamRuleTester done".split(" "));
+const UNIT_KEYS = new Set("unit title lessons premium draft releaseOn blurb suggestedFirst words recap scamRuleTester done".split(" "));
 const UNIT_SECTIONS = { "what you learned": "learned", "what you built": "built", "what's next": "next", "what’s next": "next" };
 /** Words the summary page fills in from the learner's device. */
 export const BUILT_WORDS = "lessonsDone lessonsTotal rulesRight rulesTotal rulesMissed rulesBlocked learnedRight learnedMissed learnedBlocked finalRuns".split(" ");
@@ -20,6 +21,8 @@ function readUnitFile(full, file, need) {
   need(typeof data.title === "string" && data.title, file, 'needs a "title"');
   need(data.premium === undefined || typeof data.premium === "boolean", file, '"premium" must be true or false');
   need(data.draft === undefined || typeof data.draft === "boolean", file, '"draft" must be true or false');
+  const releaseOn = readReleaseOn(data.releaseOn);
+  need(releaseOn !== undefined, file, '"releaseOn" must be a date like 2026-12-08 (year-month-day, Pacific time)');
   const range = data.lessons;
   if (range !== undefined)
     need(Array.isArray(range) && range.length === 2 && range.every(Number.isInteger) && range[0] <= range[1], file, '"lessons" must be the first and last running lesson number, like [1, 8]');
@@ -53,6 +56,8 @@ function readUnitFile(full, file, need) {
     premium: data.premium === true,
     // draft: true hides the unit and its lessons from the home page and Next; addresses still work (QA).
     draft: data.draft === true,
+    // releaseOn: the unit stays out of the build until this date (Pacific time). See release.mjs.
+    releaseOn: releaseOn ?? null,
     blurb: String(data.blurb ?? ""),
     range: Array.isArray(range) ? range : null,
     suggestedFirst: sf,
@@ -75,6 +80,11 @@ function p1Tester() {
   return data.scamRuleTester ? { raw: data.scamRuleTester, done: data.done ?? [], file: "p1-scam-message-detector.md" } : null;
 }
 
+/** Units not released yet: number -> releaseOn (filled by buildUnits). */
+export const unreleased = new Map();
+/** Running ids of lessons left out because their unit isn't released yet. */
+export const hiddenLessons = new Set();
+
 /** Units hidden with "draft: true" (filled by buildUnits). */
 export const draftUnitNumbers = new Set();
 
@@ -90,6 +100,21 @@ export function buildUnits(lessons, need) {
     if (byNumber.has(u.unit) && !fixture) need(false, file, `unit ${u.unit} has two files`);
     byNumber.set(u.unit, { ...u, file });
   }
+
+  // Units not released yet (releaseOn after today, Pacific time) are left out of the build entirely:
+  // their lessons get no pages, so none of their text is in the public files. A draft unit stays a draft.
+  const today = pacificToday();
+  unreleased.clear();
+  for (const u of byNumber.values()) if (!u.draft && !isReleased(u.releaseOn, today)) unreleased.set(u.unit, u.releaseOn);
+  const unitOf = (l) => (l.unitField !== undefined ? l.unitField : [...byNumber.values()].find((u) => u.range && l.order >= u.range[0] && l.order <= u.range[1])?.unit);
+  for (let i = lessons.length - 1; i >= 0; i--) {
+    const u = unitOf(lessons[i]);
+    if (unreleased.has(u)) {
+      hiddenLessons.add(lessons[i].order);
+      lessons.splice(i, 1);
+    }
+  }
+  for (const n of unreleased.keys()) byNumber.delete(n);
 
   const published = lessons.filter((l) => !l.draft).sort((a, b) => a.order - b.order);
   for (const l of lessons) {
@@ -148,6 +173,7 @@ export function buildUnits(lessons, need) {
       return {
         unit: u.unit,
         title: u.title,
+        releaseOn: u.releaseOn,
         premium: u.premium,
         blurb: u.blurb,
         suggestedFirst: u.suggestedFirst,

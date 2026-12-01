@@ -9,7 +9,7 @@ import { marked } from "marked";
 import { readWidgets, keyPos, checkUnknownKeys } from "./widgets.mjs";
 import { readRequires } from "./requires.mjs";
 import { readQuiz } from "./quiz.mjs";
-import { buildUnits, draftUnitNumbers } from "./units.mjs";
+import { buildUnits, draftUnitNumbers, hiddenLessons, unreleased } from "./units.mjs";
 import { buildGlossary } from "./glossary.mjs";
 import { contentFiles, root, useFixtures } from "./content-dirs.mjs";
 
@@ -185,6 +185,7 @@ need(byOrder.size === lessons.length, "content/lessons", 'two lessons share the 
 for (const l of lessons) {
   for (const n of l.requires) {
     const r = byOrder.get(n);
+    if (!need(!hiddenLessons.has(n), l.file, `"requires" lists lesson ${n}, whose unit isn't released yet`)) continue;
     if (!need(r, l.file, `"requires" lists lesson ${n}, but there is no lesson ${n}`)) continue;
     // A published lesson can't need a hidden one. Drafts (e.g. a draft unit's lessons) may need each other.
     need(!r.draft || l.draft, l.file, `"requires" lists lesson ${n}, which is a draft (not on the home page)`);
@@ -228,7 +229,7 @@ for (const l of lessons) {
   }
 }
 // The Word vault (content/glossary.md).
-const glossary = buildGlossary(lessons, draftUnitNumbers, need);
+const glossary = buildGlossary(lessons, draftUnitNumbers, need, hiddenLessons);
 
 for (const l of lessons) delete l.file;
 
@@ -242,4 +243,5 @@ fs.writeFileSync(outFile, JSON.stringify(lessons, null, 2));
 fs.writeFileSync(unitsFile, JSON.stringify(units, null, 2));
 fs.writeFileSync(glossaryFile, JSON.stringify(glossary, null, 2));
 const drafts = lessons.filter((l) => l.draft).length;
+for (const [n, d] of unreleased) console.log(`Unit ${n} isn't released yet (releaseOn ${d}, Pacific time): left out of this build.`);
 console.log(`Built ${lessons.length} lesson(s)${drafts ? ` (${drafts} draft)` : ""} in ${units.length} unit(s), ${glossary.length} vault word(s)${useFixtures ? " WITH TEST OVERRIDES from content-fixtures/" : ""} -> lib/lessons.generated.json, lib/units.generated.json`);

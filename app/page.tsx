@@ -4,6 +4,7 @@ import { getAllProjects } from "@/lib/projects";
 import { Badge } from "@/components/ui/badge";
 import { CardCheck, CardStatus, ProgressSummary, UnitProgress } from "@/components/progress/lock";
 import { ContinueButton, type CourseLesson } from "@/components/progress/continue";
+import { NewTag, NewThisWeekBanner } from "@/components/progress/new-this-week";
 import { getVaultWords } from "@/lib/glossary";
 import { BookOpen } from "lucide-react";
 import { getUnit, getUnits, p1Redirect, unitHref } from "@/lib/units";
@@ -35,6 +36,7 @@ export default function HomePage() {
         <p className="mt-4 text-lg text-muted-foreground">
           Short lessons that start with something to do, not a wall of text. About 5 minutes each.
         </p>
+        <NewThisWeekBanner units={units.map((u) => ({ unit: u.unit, title: u.title, releaseOn: u.releaseOn, href: `#unit-${u.unit}-title` }))} />
         <ContinueButton course={course} />
         <ProgressSummary
           lessons={lessons.map((l) => l.order)}
@@ -55,6 +57,7 @@ export default function HomePage() {
           <section key={u.unit} aria-labelledby={`unit-${u.unit}-title`} className="mt-12">
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Unit {u.unit}</p>
+              <NewTag releaseOn={u.releaseOn} />
               {u.premium && (
                 <Badge variant="progress">
                   <Crown aria-hidden="true" className="size-3.5" /> Premium · free in beta

@@ -11,7 +11,7 @@ const TERM = new Set(["term", "lesson", "short", "example"]);
 const slugify = (s) => s.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-");
 
 /** lessons: the built lessons (with order, label, unit, draft, slug, title). draftUnits: unit numbers hidden by draft: true. */
-export function buildGlossary(lessons, draftUnits, need) {
+export function buildGlossary(lessons, draftUnits, need, hiddenLessons = new Set()) {
   const file = "glossary.md";
   // Tests can swap in content-fixtures/glossary.md (only with AI_ACADEMY_FIXTURES=1).
   const fx = path.join(root, "content-fixtures", file);
@@ -34,6 +34,7 @@ export function buildGlossary(lessons, draftUnits, need) {
     need(!seen.has(key), where, `"${t.term}" is listed twice`);
     seen.add(key);
     if (!need(Number.isInteger(t.lesson), where, '"lesson" must be a running lesson number, like 9 for lesson 2.1')) return;
+    if (hiddenLessons.has(t.lesson)) return; // its unit isn't released yet
     const l = lessons.find((x) => x.order === t.lesson);
     if (!need(l, where, `"lesson: ${t.lesson}" doesn't exist`)) return;
     if (draftUnits.has(l.unit)) return; // a hidden unit: its words wait with it
