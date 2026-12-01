@@ -125,7 +125,7 @@ In lesson 3.7 you fixed one sneaky message. But did the fix help the whole detec
 **Do:**
 
 1. Press **Run final test**. Read the pop-up, then confirm.
-2. Tap the **Learn** tab. Compare the learned model with lesson 3.6. Before the fix it scored **18 of 20, 0 scams missed, 2 real messages blocked**.
+2. Tap the **Learn from examples** tab. Compare the learned model with lesson 3.6. Before the fix it scored **18 of 20, 0 scams missed, 2 real messages blocked**.
 3. Tap the scam it now misses.
 
 **You should see:** the learned model scores **18 of 20, 1 scam missed, 1 false alarm**. Your rules stay at **18 of 20**. The final test counter says **2**. That's fine: you made a real change and tested once.

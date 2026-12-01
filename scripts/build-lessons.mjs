@@ -29,6 +29,30 @@ const MARKER = /^\s*<!--\s*widget:\s*([A-Za-z]+)(?:\s+(\d+))?\s*-->\s*$/;
 const placedTag = (id) => `<!--placed:${id}-->`;
 const SORT_IDS = { tryIt: "sort-try", breaksSort: "sort-breaks" };
 
+// A line like <!-- image: poll-before.png — a working poll with one question --> shows that picture
+// from public/lessons/images/, with the words after the dash as its alt text (what screen readers say).
+const IMAGE = /^\s*<!--\s*image:\s*(\S+)\s+[—–-]\s+(.+?)\s*-->\s*$/;
+const IMAGE_DIR = path.join(root, "public", "lessons", "images");
+const IMAGE_MAX = 150 * 1024;
+const escAttr = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** Width and height of a PNG, from its header (so the page doesn't jump when it loads). */
+function pngSize(buf) {
+  if (buf.length < 24 || buf.toString("ascii", 1, 4) !== "PNG") return null;
+  return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+}
+
+function imageHtml(name, alt, file) {
+  if (!need(/^[a-z0-9-]+\.png$/.test(name), file, `image "${name}": use a .png name with lowercase letters, numbers and dashes`)) return "";
+  const full = path.join(IMAGE_DIR, name);
+  if (!need(fs.existsSync(full), file, `image "${name}" isn't in public/lessons/images/`)) return "";
+  const buf = fs.readFileSync(full);
+  need(buf.length <= IMAGE_MAX, file, `image "${name}" is ${Math.round(buf.length / 1024)} KB; keep pictures at 150 KB or under`);
+  const size = pngSize(buf);
+  if (!need(size, file, `image "${name}" isn't a PNG file`)) return "";
+  return `<figure class="lesson-image"><img src="/lessons/images/${name}" alt="${escAttr(alt)}" width="${size.w}" height="${size.h}" loading="lazy" decoding="async"></figure>`;
+}
+
 const markerName = (id) => ({ "sort-try": "tryIt", "sort-breaks": "breaksSort" })[id] ?? id.replace(/-1$/, "").replace(/-(\d+)$/, " $1");
 
 function splitSections(body, file, ids) {
@@ -46,6 +70,15 @@ function splitSections(body, file, ids) {
         placed[id] = current;
       }
       out[current] += `\n\u0000${id}\u0000\n`;
+      continue;
+    }
+    const img = line.match(IMAGE);
+    if (img) {
+      out[current] += `\n${imageHtml(img[1], img[2], file)}\n\n`;
+      continue;
+    }
+    if (/<!--\s*image/i.test(line)) {
+      need(false, file, `"${line.trim()}" looks like a picture line but isn't written right. Use <!-- image: name.png — what the picture shows --> (on its own line)`);
       continue;
     }
     if (/<!--\s*widget/i.test(line)) need(false, file, `"${line.trim()}" looks like a widget marker but isn't written right. Use <!-- widget: thresholdSlider --> (on its own line)`);

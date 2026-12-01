@@ -148,6 +148,43 @@ const withUnit4 = (draft: boolean) => {
   eq(`the real unit-4.md (${u4 ? 'with "draft: true"' : "published"}) validates`, build(false), "");
 }
 
+// --- Pictures in lessons: <!-- image: name.png — alt text -->
+{
+  eq("pictures: normal build works", build(false), "");
+  const lessons: (L & Record<string, unknown>)[] = read("lessons.generated.json");
+  const html = (n: number) => ["intro", "coreIdea", "howItBreaks", "afterQuiz", "goDeeper"].map((k) => String(lessons.find((l) => l.order === n)![k] ?? "")).join("");
+  const imgs = [21, 22, 23, 24].flatMap((n) => [...html(n).matchAll(/<img src="\/lessons\/images\/([^"]+)" alt="([^"]*)" width="(\d+)" height="(\d+)"/g)].map((m) => [n, m[1], m[2].length > 10, Number(m[3]) > 0]));
+  eq(
+    "pictures: unit 4's 8 pictures, each with alt text and a size",
+    imgs,
+    [
+      [21, "poll-one-question.png", true, true],
+      [21, "poll-fun-app-guess.png", true, true],
+      [22, "poll-before.png", true, true],
+      [22, "poll-after.png", true, true],
+      [22, "poll-broken.png", true, true],
+      [23, "poll-laptop-12-votes.png", true, true],
+      [23, "poll-phone-0-votes.png", true, true],
+      [24, "poll-three-bugs.png", true, true],
+    ]
+  );
+  const dir = `${root}public/lessons/images`;
+  const big = fs.readdirSync(dir).filter((f) => fs.statSync(`${dir}/${f}`).size > 150 * 1024);
+  eq("pictures: every file is 150 KB or under", big, []);
+  eq("pictures: no placeholder line left as a hidden comment", lessons.some((l) => /<!--\s*image/.test(JSON.stringify(l))), false);
+
+  const lessonFx = `${root}content-fixtures/lessons`;
+  fs.mkdirSync(lessonFx, { recursive: true });
+  fs.writeFileSync(
+    `${lessonFx}/95-bad-pictures.md`,
+    '---\ntitle: "x"\nminutes: 1\norder: 95\ndraft: true\n---\n<!-- image: missing.png — not there -->\n\n<!-- image: Bad Name.png — bad name -->\n\n<!-- image poll-before.png -->\n'
+  );
+  const err = build(true);
+  fs.rmSync(`${root}content-fixtures`, { recursive: true, force: true });
+  eq("pictures: a missing file stops the build", err.includes('image "missing.png" isn\'t in public/lessons/images/'), true);
+  eq("pictures: a badly written line stops the build", err.includes("looks like a picture line but isn't written right"), true);
+}
+
 // Leave the normal build in place.
 eq("normal build again", build(false), "");
 console.log(fails ? `\n${fails} failed` : "\nAll unit tests passed");

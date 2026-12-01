@@ -1,0 +1,105 @@
+<!doctype html>
+<!-- A plain "Would you rather" poll, like a beginner might get from an AI chat tool's canvas.
+     ?s=<state> shows one of the lesson pictures. Made by tools/poll-images/make.py. No outside services. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Would You Rather?</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "DejaVu Sans", Arial, sans-serif; background: #f2f4f8; color: #222; }
+  .stage { padding: 28px; display: inline-block; }
+  .page { width: 560px; background: #f2f4f8; padding: 28px 20px; }
+  .card { background: #fff; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,.08); padding: 28px 24px; text-align: center; }
+  .card + .card { margin-top: 18px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  .sub { color: #666; margin: 0 0 20px; font-size: 15px; }
+  h2 { font-size: 20px; margin: 0 0 16px; }
+  .btns { display: flex; gap: 14px; justify-content: center; }
+  button { font: inherit; font-size: 20px; font-weight: bold; border: 0; border-radius: 12px; padding: 18px 10px; flex: 1; max-width: 220px; color: #fff; cursor: pointer; }
+  .a { background: #4f7cff; } .b { background: #ff7a45; }
+  .count { margin-top: 8px; font-size: 15px; color: #555; }
+  .opt { flex: 1; max-width: 220px; display: flex; flex-direction: column; }
+  .opt button { max-width: none; }
+  .total { margin-top: 18px; font-weight: bold; font-size: 16px; }
+  .thanks { margin-top: 18px; background: #e7f8ec; color: #1d6b35; padding: 10px; border-radius: 10px; font-weight: bold; }
+  .muted { color: #777; font-size: 14px; margin-top: 14px; }
+  /* "after one big change": new colours */
+  .neon body, body.neon { background: #1b1033; }
+  body.neon .page { background: #1b1033; }
+  body.neon .card { background: #2a1850; color: #fff; box-shadow: 0 0 0 3px #ff3df2; }
+  body.neon .sub { color: #d8c8ff; }
+  body.neon h1 { color: #39ffb6; font-family: "Comic Relief", "DejaVu Sans", sans-serif; letter-spacing: 1px; }
+  body.neon .a { background: #ff3df2; } body.neon .b { background: #00d0ff; color: #1b1033; } body.neon .c { background: #ffe14d; color: #1b1033; }
+  body.neon .count { color: #ffb3b3; font-weight: bold; }
+  body.neon .muted { color: #d8c8ff; }
+  /* labels pointing at bugs */
+  .pin { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #d62828; color: #fff; font-weight: bold; font-size: 15px; vertical-align: middle; margin-left: 6px; box-shadow: 0 0 0 3px #fff; }
+  .legend { margin-top: 16px; background: #fff3f3; border: 2px solid #d62828; border-radius: 12px; padding: 12px 16px; text-align: left; font-size: 15px; }
+  .legend p { margin: 6px 0; display: flex; gap: 8px; align-items: center; }
+  .legend .pin { margin: 0; flex: none; }
+  body.neon .legend { background: #fff3f3; color: #222; }
+  .results { margin: 18px auto 0; max-width: 320px; text-align: left; font-size: 16px; }
+  .results div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #eee; }
+  .empty-label { color: #aaa; font-style: italic; }
+  .other { display: flex; gap: 8px; margin: 16px auto 0; max-width: 320px; }
+  .other input { flex: 1; font: inherit; padding: 10px; border: 2px solid #ccc; border-radius: 10px; }
+  .other button { flex: none; font-size: 16px; padding: 10px 16px; background: #6a6a6a; }
+  /* mood colour picker (a "fun app" that isn't a poll) */
+  .mood { text-align: center; }
+  .blob { width: 190px; height: 190px; border-radius: 50%; margin: 10px auto 16px; background: radial-gradient(circle at 35% 35%, #fff6a8, #ffc928 60%, #f29d00); box-shadow: 0 8px 24px rgba(242,157,0,.4); }
+  .spin { background: #8a5cff; max-width: 260px; width: 100%; }
+  .swatches { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+  .swatches span { width: 34px; height: 34px; border-radius: 50%; display: inline-block; }
+  /* device frames */
+  .laptop { display: inline-block; margin: 0 44px; }
+  .laptop .screen { background: #111; padding: 18px 18px 22px; border-radius: 18px 18px 0 0; }
+  .laptop .bar { background: #e4e6eb; height: 30px; border-radius: 6px 6px 0 0; display: flex; align-items: center; gap: 7px; padding: 0 12px; }
+  .laptop .bar i { width: 11px; height: 11px; border-radius: 50%; background: #c3c6cc; display: inline-block; }
+  .laptop .bar b { margin-left: 14px; flex: 1; height: 16px; background: #fff; border-radius: 8px; }
+  .laptop .view { width: 700px; height: 400px; background: #f2f4f8; display: flex; align-items: center; justify-content: center; }
+  .laptop .base { height: 22px; background: linear-gradient(#cfd2d8, #a9adb5); border-radius: 0 0 22px 22px; margin: 0 -44px; }
+  .laptop .view .page { width: 520px; padding: 0; }
+  .phone { display: inline-block; background: #111; padding: 14px 12px 26px; border-radius: 40px; }
+  .phone .view { width: 340px; height: 500px; background: #f2f4f8; border-radius: 26px; overflow: hidden; padding-top: 18px; }
+  .phone .view .page { width: 340px; padding: 12px 14px; }
+  .phone h1 { font-size: 22px; }
+  .phone button { font-size: 18px; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+<script>
+const s = new URLSearchParams(location.search).get("s") || "before";
+const opt = (cls, label, count) => `<div class="opt"><button class="${cls}">${label}</button>${count === null ? "" : `<div class="count">${count} ${count === 1 ? "vote" : "votes"}</div>`}</div>`;
+const q = (title, a, b, ca, cb) => `<div class="card"><h2>${title}</h2><div class="btns">${opt("a", a, ca)}${opt("b", b, cb)}</div></div>`;
+const head = (sub = "Tap a button to vote!") => `<div class="card"><h1>Would You Rather? 🤔</h1><p class="sub">${sub}</p>`;
+const pizza = (ca, cb, extra = "") => `${head()}<h2>Pizza or tacos?</h2><div class="btns">${opt("a", "🍕 Pizza", ca)}${opt("b", "🌮 Tacos", cb)}</div>${extra}</div>`;
+const page = (inner) => `<div class="page">${inner}</div>`;
+const total = (n) => `<p class="total">Total votes: ${n}</p>`;
+const S = {
+  "one-question": () => page(`${head()}<h2>Pizza or tacos?</h2><div class="btns">${opt("a", "🍕 Pizza", null)}${opt("b", "🌮 Tacos", null)}</div><div class="thanks">Thanks for voting! 🎉</div></div>`),
+  "fun-app-guess": () => page(`<div class="card mood"><h1>✨ Mood Color Picker ✨</h1><p class="sub">Spin to find today's mood color!</p><div class="blob"></div><h2>Today you're feeling: Sunny Yellow</h2><button class="spin">🎨 Spin again</button><div class="swatches"><span style="background:#ff6b6b"></span><span style="background:#ffc928"></span><span style="background:#4fd1a5"></span><span style="background:#4f7cff"></span><span style="background:#b06bff"></span></div></div>`),
+  "before": () => page(pizza(3, 2, total(5))),
+  "after": () => page(pizza(3, 2, total(5)) + q("Beach or mountains?", "🏖️ Beach", "⛰️ Mountains", 4, 1) + `<p class="muted" style="text-align:center">Both questions work. Tap any button to vote.</p>`),
+  "broken": () => {
+    document.body.classList.add("neon");
+    const nan = (cls, l) => `<div class="opt"><button class="${cls}">${l}</button><div class="count">NaN votes</div></div>`;
+    return page(`<div class="card"><h1>WOULD YOU RATHER?!</h1><p class="sub">Now with MORE questions and cooler colors!</p><h2>Pizza or tacos? <span class="pin">!</span></h2><div class="btns">${nan("a", "🍕 Pizza")}${nan("b", "🌮 Tacos")}</div></div>`
+      + `<div class="card"><h2>Beach or mountains?</h2><div class="btns">${nan("a", "🏖️ Beach")}${nan("b", "⛰️ Mountains")}</div></div>`
+      + `<div class="card"><h2>Cats, dogs or fish?</h2><div class="btns">${nan("a", "🐱 Cats")}${nan("b", "🐶 Dogs")}${nan("c", "🐟 Fish")}</div><p class="muted">Total votes: NaN</p></div>`
+      + `<div class="legend"><p><span class="pin">!</span> Tapping a button does nothing. Every count says "NaN" (not a number).</p></div>`);
+  },
+  "laptop-12-votes": () => `<div class="laptop"><div class="screen"><div class="bar"><i></i><i></i><i></i><b></b></div><div class="view">${page(pizza(7, 5, total(12)))}</div></div><div class="base"></div></div>`,
+  "phone-0-votes": () => `<div class="phone"><div class="view">${page(pizza(0, 0, total(0)))}</div></div>`,
+  "three-bugs": () => page(`${head()}<h2>Pizza or tacos?</h2><div class="btns">${opt("a", "🍕 Pizza", null)}<div class="opt"><button class="b">🌮 Tacos <span class="pin">2</span></button></div></div>
+      <div class="other"><input placeholder="Or type your own..."><button>Vote</button></div>
+      <div class="results"><div><span>🍕 Pizza</span><b>4</b></div><div><span>🌮 Tacos</span><b>3</b></div><div><span class="empty-label">(empty) <span class="pin">1</span></span><b>1</b></div></div>
+      <p class="total">Total votes: 9 <span class="pin">3</span></p></div>
+      <div class="legend"><p><span class="pin">1</span> An empty answer was counted as a vote.</p><p><span class="pin">2</span> Tapping Tacos does nothing: its count never goes up.</p><p><span class="pin">3</span> The total is wrong: 4 + 3 + 1 = 8, not 9.</p></div>`),
+};
+document.getElementById("stage").innerHTML = (S[s] || S.before)();
+</script>
+</body>
+</html>

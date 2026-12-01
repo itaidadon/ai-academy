@@ -65,9 +65,9 @@ Right now your poll forgets every vote when you reload the page. Let's give it a
 
 **Predict:** you ask ChatGPT to save votes in this browser. You vote 12 times on your laptop. Then you open the same poll on your phone. What number will the phone show?
 
-<!-- screenshot needed: laptop showing the poll with 12 votes -->
+<!-- image: poll-laptop-12-votes.png — the poll on a laptop screen, showing 12 votes in total -->
 
-<!-- screenshot needed: phone showing the same poll with 0 votes -->
+<!-- image: poll-phone-0-votes.png — the same poll on a phone screen, showing 0 votes -->
 
 The laptop shows 12 votes. The phone shows **0**. The votes were saved in the laptop's browser, and only there.
 

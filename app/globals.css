@@ -85,3 +85,7 @@
 
 /* First-visit age check: hide the page until it's answered (see app/layout.tsx). */
 html[data-age="ask"] #site-content { display: none; }
+
+/* Pictures in lessons (<!-- image: ... --> lines) */
+.lesson-image { margin: 0.5rem 0 1.25rem; }
+.lesson-image img { display: block; max-width: 100%; height: auto; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--card); }

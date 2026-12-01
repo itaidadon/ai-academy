@@ -66,7 +66,7 @@ You know how your poll is supposed to work, so you use it the "right" way. A str
 
 Imagine a poll with 3 planted bugs: it accepts an empty answer, one button does nothing, and the total is wrong. Which test steps would find them?
 
-<!-- screenshot needed: poll with 3 planted bugs (empty answer accepted, one button does nothing, total wrong) -->
+<!-- image: poll-three-bugs.png — a poll with 3 planted bugs: an empty vote counted, one button that does nothing, and a total that doesn't add up -->
 
 <!-- widget: breaksSort -->
 

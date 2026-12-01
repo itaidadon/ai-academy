@@ -64,18 +64,26 @@ Your poll works on your device. Publishing puts it online with a web address. Be
 
 **Why not just share from Canvas?** Canvas may offer a share link, but it may not run your poll or save votes for other people. So we publish with **GitHub Pages** instead. GitHub's terms say you must be 13 or older.
 
-**How publishing works, step by step:**
+**How publishing works, step by step.** First, put your code on GitHub:
 
 1. Copy your poll's code from Canvas.
-2. On github.com, make a new repository. Add a file, name it `index.html`, paste your code in, and commit it. A **commit** is a saved version with a short note: a save point (lesson 2.4).
-3. In the repository's settings, find **Pages** and publish from the `main` branch.
-4. The Pages section should then show your poll's web address.
+2. On github.com, make a new repository.
+3. On the repository's main page, click **Add file**, then **Create new file**.
+4. In the **Name your file...** box, type `index.html`.
+5. Paste your code into the big box below it.
+6. Click **Commit changes...**. GitHub then asks you to confirm. Follow what it says.
 
-<!-- screenshot needed: GitHub, creating a new file named index.html in a repository -->
+A **commit** is a saved version with a short note: a save point (lesson 2.4).
 
-<!-- screenshot needed: GitHub repository settings, Pages section -->
+Then turn on Pages:
 
-Button names on GitHub change from time to time. If yours look different, check GitHub's current help page.
+1. Click the repository's **Settings** tab.
+2. In the left menu, under **Code, planning, and automation**, click **Pages**.
+3. Under **Build and deployment**, check that **Source** says **Deploy from a branch**.
+4. Under **Branch**, change **None** to your `main` branch. Click **Save**.
+5. Your poll's web address should appear on this page after a short wait.
+
+GitHub changes its screens often. If yours look different, check GitHub's current help page.
 
 ## How it breaks
 
@@ -90,11 +98,11 @@ Button names on GitHub change from time to time. If yours look different, check 
 
 1. Save a working copy of your poll (lesson 4.2), and run your test list from lesson 4.4.
 2. Check it once more: no comment box, no names, no secret keys (lesson 4.5).
-3. Follow the four publishing steps above.
+3. Follow the publishing steps above.
 4. Open the web address yourself. Run your test list again on the live page.
 5. Share the link with **one** trusted person. Ask them to try to break it.
 
-**Taking it down:** check GitHub's current help page for how to turn off Pages or delete the repository. Remember that old versions may stay in the repository's history.
+**Taking it down:** one likely way is to set **Branch** back to **None** and click **Save**. There may also be a button to unpublish the site once it's live. Check GitHub's current help page to be sure. Remember that old versions may stay in the repository's history.
 
 ## Go deeper
 

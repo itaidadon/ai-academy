@@ -358,6 +358,23 @@ learned model's score do not add to the final-test run counter.
 
 ---
 
+## Pictures in a lesson — a picture line
+
+Put the picture file in `public/lessons/images/` (PNG, lowercase name with dashes, 150 KB or under,
+about 640 px wide). Then add this line on its own in the lesson body, where the picture should go:
+
+```
+<!-- image: poll-before.png — a working poll with one question and two buttons -->
+```
+
+The words after the dash become the picture's **alt text**: what a screen reader says, and what
+shows if the picture can't load. Describe what's in the picture. The build stops with a message if
+the file is missing, too big, or the line isn't written right. Pictures are served as plain files,
+so they don't count toward the Cloudflare Worker size limit.
+
+The unit 4 poll pictures are made from a real page: `tools/poll-images/poll.html`. To remake them:
+`python3 tools/poll-images/make.py`.
+
 ## Units (Itai, Dec 1)
 
 Lessons are grouped into **units**. Each lesson shows a **Unit.Lesson** label, like **3.2**.

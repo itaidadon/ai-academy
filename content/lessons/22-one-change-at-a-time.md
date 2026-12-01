@@ -72,17 +72,17 @@ Two habits keep your app working:
 
 Before: a one-question poll that works.
 
-<!-- screenshot needed: before — working 1-question poll in Canvas -->
+<!-- image: poll-before.png — a working poll with one question and two buttons -->
 
 After one small prompt ("Add a second question: beach or mountains?"): two questions, both buttons still work.
 
-<!-- screenshot needed: after — the same poll with a second question added -->
+<!-- image: poll-after.png — the same poll with a second question (beach or mountains?) added, all buttons working -->
 
 ## How it breaks
 
 One big prompt changes many things at once. Something that worked stops working, and you can't tell which change did it.
 
-<!-- screenshot needed: poll broken after one big change prompt (buttons no longer work) -->
+<!-- image: poll-broken.png — the poll after one big change prompt: new colors and extra questions, but the buttons no longer work -->
 
 The fix: go back to your saved working copy, start again from there, and ask for one change at a time.
 
