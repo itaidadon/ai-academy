@@ -65,7 +65,7 @@ eq("normal build works", build(false), "");
   eq("unit 3 has the tester settings (60 messages) and 5 checklist items", [units[2].tester?.messages.length, units[2].done.length], [60, 5]);
   eq("unit 3 is ids 13-20", units[2].lessons, [13, 14, 15, 16, 17, 18, 19, 20]);
   eq("every unit 3 lesson has the tester", [13, 14, 15, 16, 17, 18, 19, 20].every((n) => by(n).widgets.some((w) => w.kind === "scamTester")), true);
-  eq("panels", [13, 14, 15, 16, 17, 18, 19, 20].map((n) => by(n).widgets.find((w) => w.kind === "scamTester")!.panel), ["messages", "rules", "rules", "rules", "rules", "learn", "try", "learn"]);
+  eq("panels", [13, 14, 15, 16, 17, 18, 19, 20].map((n) => by(n).widgets.find((w) => w.kind === "scamTester")!.panel), ["messages", "rules", "rules", "rules", "rules", "learn", "try", "rules"]);
 
   // "Catch me up" starting points reproduce the numbers the Writer noted for each lesson.
   const T = units[2].tester!;

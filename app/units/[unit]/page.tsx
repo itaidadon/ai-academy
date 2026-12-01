@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, BookOpen, Crown, Hammer, Lightbulb, MoveRight } from "lucide-react";
 import { getUnit, getUnits } from "@/lib/units";
+import { getAllLessons } from "@/lib/lessons";
 import { nextAfterUnit } from "@/lib/locks";
 import { Quiz } from "@/components/lesson/quiz";
 import { NextNav, UnitProgress } from "@/components/progress/lock";
@@ -32,6 +33,8 @@ export default async function UnitSummaryPage({ params }: Props) {
   const u = getUnit(Number((await params).unit));
   if (!u) notFound();
   const next = nextAfterUnit(u.unit);
+  const first = getAllLessons().find((l) => l.order === u.lessons[0])!;
+  const start = { href: `/lessons/${first.slug}`, label: first.label };
 
   return (
     <article className="flex flex-col gap-8 sm:gap-[var(--space-section)]">
@@ -70,7 +73,7 @@ export default async function UnitSummaryPage({ params }: Props) {
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">Your own numbers, from this device.</p>
           <div className="mt-3">
-            <BuiltText html={u.built} lessons={u.lessons} tester={u.tester} doneCount={u.done.length} />
+            <BuiltText html={u.built} lessons={u.lessons} tester={u.tester} doneCount={u.done.length} start={start} />
           </div>
         </section>
       )}

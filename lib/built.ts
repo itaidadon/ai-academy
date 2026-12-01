@@ -1,9 +1,14 @@
 // "What you built" numbers on a unit summary page, from this device's saved work.
 import type { TesterConfig } from "./projects";
 import type { ScamState } from "./scam-store";
+import { NOT_YET } from "./built-text";
 import { learn, parseExamples, parseRules, scamPercent, scoreSet, scoreWithRules, type Message } from "./scam";
 
-const NOT_YET = "not yet";
+
+/** True once the learner has done anything in the tester that the summary can show. */
+export function usedTester(state: ScamState | null): boolean {
+  return !!state && (state.final !== null || state.learnedFrom !== null || state.finalRuns > 0);
+}
 
 export function builtNumbers({ lessons, done, tester, state }: { lessons: number[]; done: readonly number[] | null; tester: TesterConfig | null; state: ScamState | null }): Record<string, string> {
   const out: Record<string, string> = {
@@ -34,9 +39,4 @@ export function builtNumbers({ lessons, done, tester, state }: { lessons: number
     Object.assign(out, { learnedRight: String(sc.right), learnedMissed: String(sc.missed), learnedBlocked: String(sc.falseAlarms) });
   }
   return out;
-}
-
-/** Puts the numbers into the built HTML's <span data-built="word">…</span> slots. */
-export function fillBuilt(html: string, values: Record<string, string>): string {
-  return html.replace(/<span data-built="(\w+)">…<\/span>/g, (_, w: string) => `<strong data-built="${w}">${values[w] ?? NOT_YET}</strong>`);
 }
