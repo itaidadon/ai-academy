@@ -285,8 +285,9 @@ function Chat({ data }: { data: NextWordData }) {
 
 const TOKEN_COLOURS = ["bg-[#dbeafe] text-[#102a4c]", "bg-[#fde7c7] text-[#3d2600]", "bg-[#dcf3e5] text-[#0f3b24]", "bg-[#efe1f6] text-[#3a1d47]"];
 
+/** Starts hidden: the lesson asks the learner to tap "Show tokens" to see the split and count. */
 function Tokens({ data }: { data: NextWordData }) {
-  const [on, setOn] = React.useState(true);
+  const [on, setOn] = React.useState(false);
   return (
     <div className="grid gap-3">
       <Button type="button" variant={on ? "default" : "outline"} size="sm" aria-pressed={on} onClick={() => setOn(!on)} className="min-h-11 justify-self-start">
@@ -310,10 +311,11 @@ function Tokens({ data }: { data: NextWordData }) {
           ) : (
             <p className="text-base">{t.text}</p>
           )}
-          <p className="mt-1 text-xs text-muted-foreground">
-            <strong>{t.pieces.length} tokens</strong>
-            {on && " (· marks a space)"}
-          </p>
+          {on && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              <strong>{t.pieces.length} tokens</strong> (· marks a space)
+            </p>
+          )}
         </div>
       ))}
     </div>

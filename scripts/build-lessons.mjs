@@ -6,6 +6,7 @@ import path from "node:path";
 import matter from "gray-matter";
 import { marked } from "marked";
 import { readWidgets, keyPos, checkUnknownKeys } from "./widgets.mjs";
+import { readRequires } from "./requires.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const lessonsDir = path.join(root, "content", "lessons");
@@ -95,8 +96,24 @@ for (const file of files) {
   const afterQuizParts = [data.afterQuiz ? marked.parse(String(data.afterQuiz).trim()) : "", sections.afterQuiz].filter(Boolean);
   sections.afterQuiz = afterQuizParts.join("\n");
 
-  lessons.push({ slug, title: data.title, minutes: data.minutes, order: data.order, summary: data.summary ?? "", draft: data.draft === true, tryIt, breaksSort, widgets, quiz, ...sections });
+  // requires: [lesson numbers] this lesson needs first. Checked against the other lessons below.
+  const requires = readRequires(data.requires, file, need);
+
+  lessons.push({ slug, file, title: data.title, minutes: data.minutes, order: data.order, summary: data.summary ?? "", draft: data.draft === true, requires, tryIt, breaksSort, widgets, quiz, ...sections });
 }
+
+// Every lesson a lesson needs must exist, be published and come earlier.
+const byOrder = new Map(lessons.map((l) => [l.order, l]));
+need(byOrder.size === lessons.length, "content/lessons", 'two lessons share the same "order" number');
+for (const l of lessons) {
+  for (const n of l.requires) {
+    const r = byOrder.get(n);
+    if (!need(r, l.file, `"requires" lists lesson ${n}, but there is no lesson ${n}`)) continue;
+    need(!r.draft, l.file, `"requires" lists lesson ${n}, which is a draft (not on the home page)`);
+    need(n < l.order, l.file, `"requires" lists lesson ${n}, which isn't earlier than this lesson (${l.order})`);
+  }
+}
+for (const l of lessons) delete l.file;
 
 if (problems.length) {
   console.error("\nLesson files need fixing:\n  - " + problems.join("\n  - ") + "\n");

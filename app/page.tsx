@@ -1,12 +1,16 @@
 import Link from "next/link";
-import { ArrowRight, Clock, Crown } from "lucide-react";
-import { getAllLessons } from "@/lib/lessons";
+import { Clock, Crown } from "lucide-react";
 import { getAllProjects } from "@/lib/projects";
 import { Badge } from "@/components/ui/badge";
+import { CardCheck, CardStatus, ProgressSummary } from "@/components/progress/lock";
+import { getAllLessons, getRequiresMap } from "@/lib/lessons";
+import { P1_KEY, fullChain } from "@/lib/progress";
 
 export default function HomePage() {
   const lessons = getAllLessons();
   const projects = getAllProjects();
+  const map = getRequiresMap();
+  const p1 = projects.find((p) => p.slug.startsWith("p1-") && p.tester);
 
   return (
     <>
@@ -18,6 +22,10 @@ export default function HomePage() {
         <p className="mt-4 text-lg text-muted-foreground">
           Short lessons that start with something to do, not a wall of text. About 5 minutes each.
         </p>
+        <ProgressSummary
+          lessons={lessons.map((l) => l.order)}
+          project={p1 ? { label: `Project ${p1.order}`, storageKey: P1_KEY, doneCount: p1.done.length } : undefined}
+        />
       </section>
 
       <section aria-labelledby="lessons-title" className="mt-12">
@@ -37,12 +45,11 @@ export default function HomePage() {
                     <Clock aria-hidden="true" className="size-4" />
                     {lesson.minutes} min
                   </span>
+                  <CardCheck lesson={lesson.order} />
                 </span>
                 <span className="mt-3 font-display text-lg font-bold">{lesson.title}</span>
                 {lesson.summary && <span className="mt-1 text-muted-foreground">{lesson.summary}</span>}
-                <span className="mt-4 flex items-center gap-1 font-semibold text-primary">
-                  Start lesson <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" />
-                </span>
+                <CardStatus lesson={lesson.order} chain={fullChain(lesson.requires, map)} cta="Start lesson" doneCta="Redo lesson" />
               </Link>
             </li>
           ))}
@@ -73,9 +80,7 @@ export default function HomePage() {
                   </span>
                   <span className="mt-3 font-display text-lg font-bold">{p.title}</span>
                   <span className="mt-1 text-muted-foreground">{p.summary}</span>
-                  <span className="mt-4 flex items-center gap-1 font-semibold text-primary">
-                    Start project <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" />
-                  </span>
+                  <CardStatus chain={fullChain(p.requires, map)} cta="Start project" />
                 </Link>
               </li>
             ))}

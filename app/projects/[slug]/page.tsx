@@ -6,6 +6,8 @@ import { getEveryProject, getProject } from "@/lib/projects";
 import { getEveryLesson } from "@/lib/lessons";
 import { DoneChecklist, ScamTester, StepActions } from "@/components/project/scam-tester";
 import { Badge } from "@/components/ui/badge";
+import { LockGate } from "@/components/progress/lock";
+import { chainFor } from "@/lib/locks";
 
 export const dynamicParams = false;
 
@@ -32,41 +34,11 @@ export default async function ProjectPage({ params }: Props) {
   const p = getProject((await params).slug);
   if (!p) notFound();
   const lessons = getEveryLesson();
-  const prereq = p.prerequisites.map((n) => lessons.find((l) => l.order === n)).filter(Boolean);
+  const prereq = p.requires.map((n) => lessons.find((l) => l.order === n)).filter(Boolean);
+  const chain = chainFor(p.requires);
 
-  return (
-    <article className="flex flex-col gap-8 sm:gap-10">
-      <header>
-        <Link href="/" className="inline-flex items-center gap-1 rounded-sm text-sm font-semibold text-primary hover:underline">
-          <ArrowLeft aria-hidden="true" className="size-4" /> Home
-        </Link>
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          {p.premium && (
-            <Badge variant="progress">
-              <Crown aria-hidden="true" className="size-3.5" /> Premium project · free during the beta
-            </Badge>
-          )}
-          <span className="flex items-center gap-1">
-            <Clock aria-hidden="true" className="size-4" /> about {p.minutesLabel} min
-          </span>
-        </div>
-        <h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">{p.title}</h1>
-        <p className="mt-2 max-w-[var(--measure)] text-lg">{p.summary}</p>
-        {prereq.length > 0 && (
-          <p className="mt-3 max-w-[var(--measure)] text-sm">
-            Helps to do first:{" "}
-            {prereq.map((l, i) => (
-              <span key={l!.slug}>
-                {i > 0 && ", "}
-                <Link href={`/lessons/${l!.slug}`} className="font-semibold text-primary underline underline-offset-2">
-                  {l!.order}. {l!.title}
-                </Link>
-              </span>
-            ))}
-            .
-          </p>
-        )}
-      </header>
+  const content = (
+    <>
 
       {p.before.map((s) => (
         <section key={s.title} aria-label={s.title}>
@@ -135,6 +107,50 @@ export default async function ProjectPage({ params }: Props) {
             </div>
           </section>
         )
+      )}
+    </>
+  );
+
+  return (
+    <article className="flex flex-col gap-8 sm:gap-10">
+      <header>
+        <Link href="/" className="inline-flex items-center gap-1 rounded-sm text-sm font-semibold text-primary hover:underline">
+          <ArrowLeft aria-hidden="true" className="size-4" /> Home
+        </Link>
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          {p.premium && (
+            <Badge variant="progress">
+              <Crown aria-hidden="true" className="size-3.5" /> Premium project · free during the beta
+            </Badge>
+          )}
+          <span className="flex items-center gap-1">
+            <Clock aria-hidden="true" className="size-4" /> about {p.minutesLabel} min
+          </span>
+        </div>
+        <h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">{p.title}</h1>
+        <p className="mt-2 max-w-[var(--measure)] text-lg">{p.summary}</p>
+        {prereq.length > 0 && (
+          <p className="mt-3 max-w-[var(--measure)] text-sm">
+            Builds on:{" "}
+            {prereq.map((l, i) => (
+              <span key={l!.slug}>
+                {i > 0 && ", "}
+                <Link href={`/lessons/${l!.slug}`} className="font-semibold text-primary underline underline-offset-2">
+                  {l!.order}. {l!.title}
+                </Link>
+              </span>
+            ))}
+            .
+          </p>
+        )}
+      </header>
+
+      {chain.length > 0 ? (
+        <LockGate chain={chain} kind="project">
+          {content}
+        </LockGate>
+      ) : (
+        content
       )}
     </article>
   );

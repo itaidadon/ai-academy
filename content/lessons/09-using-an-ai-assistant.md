@@ -2,6 +2,7 @@
 title: "Using an AI assistant"
 minutes: 8
 order: 9
+requires: [6]
 summary: "Your prompt is all the AI gets. Learn the four parts of a clear prompt, see how the AI reads text as tokens, and set up an assistant safely."
 
 # NOT YET BUILT: Next-Word Picker "Compare" mode. Data shape is documented in

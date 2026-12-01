@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { marked } from "marked";
+import { lessonNumbers, readRequires } from "./requires.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const dir = path.join(root, "content", "projects");
@@ -14,7 +15,7 @@ const problems = [];
 const need = (cond, file, msg) => { if (!cond) problems.push(`${file}: ${msg}`); return cond; };
 const str = (v) => (v == null ? "" : String(v));
 
-const TOP = new Set("title minutes minutesLabel premium order summary prerequisites done steps scamRuleTester draft".split(" "));
+const TOP = new Set("title minutes minutesLabel premium order summary requires done steps scamRuleTester draft".split(" "));
 const STEP = new Set("id title minutes action expect sample checklist".split(" "));
 const TESTER = new Set("rules examples learner slider finalTest tryMessages prompts messages sampleReplies".split(" "));
 // Sections only for the team, never shown to learners.
@@ -70,6 +71,7 @@ function tester(t, file) {
   };
 }
 
+const lessonsByNumber = lessonNumbers(path.join(root, "content", "lessons"));
 const projects = [];
 const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".md")).sort() : [];
 for (const file of files) {
@@ -78,6 +80,12 @@ for (const file of files) {
   need(data.title, file, 'needs a "title"');
   need(Number.isFinite(data.minutes), file, 'needs "minutes" (a number)');
   need(Number.isFinite(data.order), file, 'needs "order" (a number)');
+  // requires: [lesson numbers] to finish before the project opens. Must be published lessons.
+  const requires = readRequires(data.requires, file, need);
+  for (const n of requires) {
+    const l = lessonsByNumber.get(n);
+    if (need(l, file, `"requires" lists lesson ${n}, but there is no lesson ${n}`)) need(!l.draft, file, `"requires" lists lesson ${n}, which is a draft (not on the home page)`);
+  }
   const steps = (data.steps ?? []).map((s, i) => {
     for (const k of Object.keys(s)) need(STEP.has(k), file, `step ${i + 1}: unknown setting "${k}"`);
     need(s.id && s.title, file, `step ${i + 1} needs "id" and "title"`);
@@ -113,7 +121,7 @@ for (const file of files) {
     draft: data.draft === true,
     order: data.order,
     summary: str(data.summary),
-    prerequisites: (data.prerequisites ?? []).map(Number),
+    requires,
     done: (data.done ?? []).map(str),
     before,
     steps: stepSecs,

@@ -2,6 +2,7 @@
 title: "How chatbots write"
 minutes: 6
 order: 6
+requires: []
 summary: "A chatbot writes one likely word at a time. Play the guessing game, then catch it picking a likely word that's wrong."
 
 # Next-Word Picker widget (Builder's schema, scripts/widgets.mjs).

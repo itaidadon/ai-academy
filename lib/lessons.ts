@@ -21,6 +21,8 @@ export type Lesson = {
   summary: string;
   /** Drafts are hidden from the home page but their address still works (for QA). */
   draft: boolean;
+  /** Lesson numbers to finish first (direct only; see lib/progress.ts for the full chain). */
+  requires: number[];
   tryIt: TryIt | null;
   /** Second sort, shown after "How it breaks". Same shape as tryIt. */
   breaksSort: TryIt | null;
@@ -50,4 +52,9 @@ export function getEveryLesson(): Lesson[] {
 
 export function getLesson(slug: string): Lesson | undefined {
   return lessons.find((l) => l.slug === slug);
+}
+
+/** Which lessons each lesson needs, by lesson number. */
+export function getRequiresMap(): Record<number, number[]> {
+  return Object.fromEntries(lessons.map((l) => [l.order, l.requires]));
 }

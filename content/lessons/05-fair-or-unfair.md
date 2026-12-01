@@ -2,6 +2,7 @@
 title: "Fair or unfair?"
 minutes: 7
 order: 5
+requires: []
 summary: "If some groups are missing from the data, AI works worse for them. Train a pet door and see who gets locked out."
 
 # Train & Test widget (Builder's schema, scripts/widgets.mjs).

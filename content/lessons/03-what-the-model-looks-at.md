@@ -2,6 +2,7 @@
 title: "What the model looks at"
 minutes: 7
 order: 3
+requires: [2]
 summary: "A model picks its own clues, and sometimes it picks the wrong one. Train a wolf-or-dog sorter and catch it cheating."
 
 # Train & Test widget (Builder's schema). The background is a big, bright part

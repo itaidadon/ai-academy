@@ -2,6 +2,7 @@
 title: "AI with a body: sense, decide, act"
 minutes: 7
 order: 8
+requires: []
 summary: "Physical AI senses the world, decides, then acts. Take apart a robot vacuum, then try to stop a night-light from being fooled."
 
 # Sort that opens the lesson: 3 bins, as in the spec.
@@ -107,7 +108,7 @@ Here's the weak spot. The decide step only knows what the sensors tell it. And *
 
 ## How it breaks
 
-Try the night-light above. It has one light sensor, and one rule: "turn on when the reading drops below the line".
+Try the night-light below. It has one light sensor, and one rule: "turn on when the reading drops below the line".
 
 Did you find a line that got every hour right? There isn't one.
 

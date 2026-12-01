@@ -8,6 +8,8 @@ import { TryItSort } from "@/components/lesson/try-it-sort";
 import { Quiz } from "@/components/lesson/quiz";
 import { LessonWidget } from "@/components/lesson/widgets/lesson-widget";
 import { Badge } from "@/components/ui/badge";
+import { DoneMark, LockGate, NextNav, OnlyWhenOpen } from "@/components/progress/lock";
+import { chainFor, nextAfter } from "@/lib/locks";
 
 // Every lesson page is built ahead of time. Unknown lesson addresses show "not found".
 export const dynamicParams = false;
@@ -42,28 +44,12 @@ export default async function LessonPage({ params }: Props) {
     return list.sort((a, b) => a.pos - b.pos);
   };
 
-  return (
-    <article className="flex flex-col gap-8 sm:gap-[var(--space-section)]">
-      {/* Compact header so the "Try it" activity is on the first screen */}
-      <header>
-        <Link href="/" className="inline-flex items-center gap-1 rounded-sm text-sm font-semibold text-primary hover:underline">
-          <ArrowLeft aria-hidden="true" className="size-4" /> All lessons
-        </Link>
-        <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-          <span>Lesson {lesson.order}</span>
-          <span aria-hidden="true">·</span>
-          <Clock aria-hidden="true" className="size-4" />
-          <span>{lesson.minutes} min</span>
-        </p>
-        {lesson.draft && (
-          <Badge variant="placeholder" className="mt-2">
-            Draft: test page, not on the home page
-          </Badge>
-        )}
-        <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">{lesson.title}</h1>
-        {lesson.intro && <div className="mt-3"><Markdown html={lesson.intro} /></div>}
-      </header>
+  const chain = chainFor(lesson.requires);
+  // Drafts (test pages) aren't part of the lesson order, so they get no "Next" button.
+  const next = lesson.draft ? null : nextAfter(lesson.order);
 
+  const content = (
+    <>
       {/* (a) Hands-on first */}
       {blocks("try").map((b) => b.node)}
 
@@ -89,7 +75,7 @@ export default async function LessonPage({ params }: Props) {
       {blocks("breaks").map((b) => b.node)}
 
       {/* (d) Quiz */}
-      {lesson.quiz.length > 0 && <Quiz questions={lesson.quiz} />}
+      {lesson.quiz.length > 0 && <Quiz questions={lesson.quiz} lesson={lesson.order} />}
 
       {/* Optional box after the quiz (e.g. a hands-on next step) */}
       {lesson.afterQuiz && (
@@ -111,6 +97,49 @@ export default async function LessonPage({ params }: Props) {
           </summary>
           <div className="mt-3"><Markdown html={lesson.goDeeper} /></div>
         </details>
+      )}
+
+      {/* Next lesson in order (or project 1 after the last lesson) */}
+      {next && <NextNav {...next} />}
+    </>
+  );
+
+  return (
+    <article className="flex flex-col gap-8 sm:gap-[var(--space-section)]">
+      {/* Compact header so the "Try it" activity is on the first screen */}
+      <header>
+        <Link href="/" className="inline-flex items-center gap-1 rounded-sm text-sm font-semibold text-primary hover:underline">
+          <ArrowLeft aria-hidden="true" className="size-4" /> All lessons
+        </Link>
+        <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+          <span>Lesson {lesson.order}</span>
+          <span aria-hidden="true">·</span>
+          <Clock aria-hidden="true" className="size-4" />
+          <span>{lesson.minutes} min</span>
+        </p>
+        {lesson.draft && (
+          <Badge variant="placeholder" className="mt-2">
+            Draft: test page, not on the home page
+          </Badge>
+        )}
+        <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">{lesson.title}</h1>
+        <DoneMark lesson={lesson.order} className="mt-2" />
+        {lesson.intro &&
+          (chain.length > 0 ? (
+            <OnlyWhenOpen chain={chain.map((c) => c.n)}>
+              <div className="mt-3"><Markdown html={lesson.intro} /></div>
+            </OnlyWhenOpen>
+          ) : (
+            <div className="mt-3"><Markdown html={lesson.intro} /></div>
+          ))}
+      </header>
+
+      {chain.length > 0 ? (
+        <LockGate chain={chain} kind="lesson">
+          {content}
+        </LockGate>
+      ) : (
+        content
       )}
     </article>
   );

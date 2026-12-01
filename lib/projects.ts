@@ -25,7 +25,8 @@ export type Project = {
   draft: boolean;
   order: number;
   summary: string;
-  prerequisites: number[];
+  /** Lesson numbers to finish first (direct only). */
+  requires: number[];
   done: string[];
   before: ProjectSection[];
   steps: ProjectStep[];

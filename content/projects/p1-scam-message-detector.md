@@ -5,7 +5,7 @@ minutesLabel: "75–90"   # show this range until timed with a first-time learne
 premium: true
 order: 1
 summary: "Ask an AI assistant to write scam-spotting rules, test them on made-up messages, fix the bad ones, then race them against a model that learns from examples. No code."
-prerequisites: [1, 2, 3, 4, 7, 9]
+requires: [1, 4, 9]
 
 done:
   - "My rule list runs in the tester with no skipped lines (or I fixed the skipped ones)."
@@ -97,7 +97,7 @@ scamRuleTester:
     max: 10
     start: 3                 # or the learner's "block at" line, if they gave one
   finalTest:
-    warning: "Use this when you're done improving, like a real exam. If you keep tweaking until the test score goes up, you're tuning on the test. That's the leaked-test problem from lesson 11."
+    warning: "Use this when you're done improving, like a real exam. If you keep tweaking until the test score goes up, you're tuning on the test."
     runCounterNote: "Final test runs: {runs}. One or two is normal. Lots of runs with small tweaks in between means the test is turning into training."
   tryMessages:
     - "Y0u w0n a fr33 ph0ne"
@@ -310,7 +310,7 @@ scamRuleTester:
 
 These are the numbers at the end of step 9 if you use the sample AI replies and fix the bad lines. Your numbers will be different. That's fine. What matters is that you can explain them.
 
-You'll build this without writing code. You ask an AI assistant to write the rules. You test them, find the bad ones, and fix them. Then you race your rules against a detector that learns from examples, like the ones in lessons 1–4.
+You'll build this without writing code. You ask an AI assistant to write the rules. You test them, find the bad ones, and fix them. Then you race your rules against a detector that learns from examples, like the ones in the free lessons.
 
 **Time:** about 75–90 minutes. You can stop after any step. The tester saves your progress in this browser.
 
@@ -449,7 +449,7 @@ Up to now you've tested on messages you could see. A real filter gets new messag
 2. Press **Run final test**. Read the pop-up, then confirm.
 3. Write down your three numbers: **right**, **scams missed**, **real messages blocked**. *(Checklist 2.)*
 
-> "Use this when you're done improving, like a real exam. If you keep tweaking until the test score goes up, you're tuning on the test. That's the leaked-test problem from lesson 11."
+> "Use this when you're done improving, like a real exam. If you keep tweaking until the test score goes up, you're tuning on the test."
 
 **You should see:** your score on 20 messages you've never seen, and a counter: **Final test runs: 1**.
 
@@ -479,7 +479,7 @@ The learned model's top clue words are: *card, gift, now, account, claim, detail
 **Think about it:**
 
 - **Which did better?** Here, both got 18 right. But they made **different mistakes**. Your rules let 2 scams through. The learned model caught every scam but blocked 2 real messages. Which mistake is worse? That's a real choice filter makers face (lesson 4).
-- **Tap the learned model's false alarms.** It blocked "Your package was delivered to the front door." Why? In its training messages, words like "your" and "package" showed up mostly in scams. It learned a shortcut, like the snowy wolves in lesson 3.
+- **Tap the learned model's false alarms.** It blocked "Your package was delivered to the front door." Why? In its training messages, words like "your" and "package" showed up mostly in scams. It learned a shortcut: a clue that matched by chance.
 - **Why did it catch the "Mom, my phone broke" scam that your rules missed?** Nobody wrote a rule for it. The model had seen messages like "I lost my phone... new number" and learned from them.
 
 **Checklist 4:** write one sentence. For example: "Same score, but the learned model caught every scam because it learned from examples nobody wrote a rule for. It blocked 2 real messages because it only had 40 examples."
@@ -566,7 +566,7 @@ That's why real spam filters moved from hand-written rules to learning from mill
 - **Rules in the wrong format.** The AI adds chat, headings or explanations, and the tester skips those lines. Fix: see Troubleshooting.
 - **Rules that are too broad.** `you = 2` fires on almost every message. Fix: check every rule and delete the broad ones.
 - **Bad examples.** One mislabeled example teaches the learned model the wrong thing. Fix: check every line before you add it.
-- **Tuning on the test.** If you run the final test over and over, tweaking each time, your score goes up but means less. The run counter shows this. A fair test uses messages you didn't tune on (lesson 11).
+- **Tuning on the test.** If you run the final test over and over, tweaking each time, your score goes up but means less. The run counter shows this. A fair test uses messages you didn't tune on.
 
 ## Troubleshooting
 

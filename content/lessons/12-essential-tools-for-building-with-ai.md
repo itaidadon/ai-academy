@@ -2,6 +2,7 @@
 title: "Essential tools for building with AI"
 minutes: 7
 order: 12
+requires: []
 summary: "An AI can write code, but an online app needs three more things: a repository, hosting and a database. Plus one rule about secrets."
 
 # Sort that opens the lesson: 3 bins.

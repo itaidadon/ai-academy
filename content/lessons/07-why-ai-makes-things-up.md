@@ -2,6 +2,7 @@
 title: "Why AI makes things up"
 minutes: 7
 order: 7
+requires: [6]
 summary: "Sounding sure is not the same as being right. Ask a chatbot a trick question and learn two habits for checking its answers."
 
 # Sort that opens the lesson: 3 bins, as in the spec.

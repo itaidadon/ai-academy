@@ -2,6 +2,7 @@
 title: "Rules vs. learning"
 minutes: 7
 order: 1
+requires: []
 summary: "Some jobs need a fixed rule. Others are easier to learn from examples. Find out which is which."
 
 # Hands-on sort that opens the lesson (existing "tryIt" widget).

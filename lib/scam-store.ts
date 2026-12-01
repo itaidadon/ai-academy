@@ -3,6 +3,7 @@
 // Nothing is sent anywhere. Shared by the step buttons and the tester via useSyncExternalStore.
 import * as React from "react";
 import { CLEARED_EVENT } from "./age-client";
+import { P1_KEY } from "./progress";
 
 export type ScamState = {
   rulesText: string;
@@ -20,7 +21,7 @@ export type ScamState = {
   tryText: string;
 };
 
-const KEY = "ai-academy:p1-scam-tester:v1";
+const KEY = P1_KEY;
 const listeners = new Set<() => void>();
 let state: ScamState | null = null;
 let defaults: ScamState | null = null;

@@ -2,6 +2,7 @@
 title: "How AI models are tested and scored"
 minutes: 7
 order: 11
+requires: [4]
 summary: "Benchmarks, leaderboards and human votes compare AI models. Vote like a rater, then see how a perfect score can mean very little."
 
 # NOT YET BUILT: Next-Word Picker "Compare" mode, "vote" setting. Data shape is
@@ -136,7 +137,7 @@ The best check is your own. Try a model on your actual task, and test it the way
 
 First, you tested your model on the same 8 cards it trained on. A great score, and "Top of the leaderboard!"
 
-Then you tested it on new cards. Look at the two scores side by side. On cards it had never seen, it did much worse. It never really learned wolves and dogs. It learned snow and grass, like in lesson 3. The first test just couldn't show that.
+Then you tested it on new cards. Look at the two scores side by side. On cards it had never seen, it did much worse. It never really learned wolves and dogs. It learned snow and grass. It used the background as a shortcut. The first test just couldn't show that.
 
 Big AI models can fall into the same trap. Benchmarks are often posted online. If the test questions end up in a model's training text, it can score high just by remembering them.
 

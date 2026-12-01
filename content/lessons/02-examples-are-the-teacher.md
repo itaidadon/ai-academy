@@ -2,6 +2,7 @@
 title: "Examples are the teacher"
 minutes: 7
 order: 2
+requires: []
 summary: "A model only knows what its examples showed it. Train one on fruit and watch what it misses."
 
 # Train & Test widget (Builder's schema, scripts/widgets.mjs).

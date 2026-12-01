@@ -1,0 +1,74 @@
+"use client";
+// Browser side of lesson progress: one shared list of done lessons that every component can follow.
+import * as React from "react";
+import { CLEARED_EVENT } from "./age-client";
+import { LESSONS_DONE_KEY, markDone, projectStatus, readDone, type ProjectStatus } from "./progress";
+
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((l) => l());
+
+function storage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function subscribe(l: () => void) {
+  listeners.add(l);
+  // Another tab changed or cleared it.
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === null || e.key?.startsWith("ai-academy:")) l();
+  };
+  window.addEventListener("storage", onStorage);
+  // "Clear my progress on this device" or an under-13 answer.
+  window.addEventListener(CLEARED_EVENT, l);
+  return () => {
+    listeners.delete(l);
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener(CLEARED_EVENT, l);
+  };
+}
+
+// useSyncExternalStore needs the same array back while nothing changed.
+let cacheRaw: string | null | undefined;
+let cache: number[] = [];
+function snapshot(): number[] {
+  let raw: string | null = null;
+  try {
+    raw = storage()?.getItem(LESSONS_DONE_KEY) ?? null;
+  } catch {
+    raw = null;
+  }
+  if (raw !== cacheRaw) {
+    cacheRaw = raw;
+    cache = readDone(storage());
+  }
+  return cache;
+}
+
+/** Done lesson numbers, or null before the page knows (server render / first paint). */
+export function useDoneLessons(): number[] | null {
+  return React.useSyncExternalStore(subscribe, snapshot, () => null);
+}
+
+export function markLessonDone(lesson: number) {
+  markDone(storage(), lesson);
+  notify();
+}
+
+/** Status of a project from its saved work on this device, or null before the page knows. */
+export function useProjectStatus(key: string, doneCount: number): ProjectStatus | null {
+  return React.useSyncExternalStore(
+    subscribe,
+    () => {
+      try {
+        return projectStatus(storage()?.getItem(key) ?? null, doneCount);
+      } catch {
+        return "not started";
+      }
+    },
+    () => null
+  );
+}

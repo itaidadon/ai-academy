@@ -63,6 +63,13 @@ Lessons are plain text files. You don't need to touch any code.
 Published lessons (not `draft: true`) must have **exactly 3 quiz questions**, at least **one typed
 question with 2 or more accepted answers**, and a `why` on every option.
 
+**Lesson locks — `requires: [lesson numbers]`** (lessons and projects). The lessons to finish
+first, e.g. `requires: [2]` or `requires: [1, 4, 9]`; `[]` or leaving it out means none. Each number
+must be an existing, published lesson, and for a lesson it must be earlier than the lesson itself.
+A lesson counts as finished when all its quiz questions are right; that is saved on the device only
+(`ai-academy:lessons-done:v1`). A locked page lists every missing lesson in order, including
+indirect ones (project 1 needs 9, and 9 needs 6, so it asks for 6 too).
+
 Unknown settings also stop the build (for example `lockd:` instead of `locked:`), at every level:
 top of the file, widgets, cards, items and quiz. The only extra keys allowed are the Writer's
 QA notes `expect` and `expectAfterFix` on Train & Test cards; the app ignores them.

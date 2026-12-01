@@ -26,17 +26,21 @@ export default function PrivacyPage() {
           <strong>Your age range</strong> (13 to 15, 16 to 17, or 18 or older), so we don&apos;t ask every time.
         </li>
         <li>
+          <strong>Which lessons you&apos;ve finished</strong> (a lesson is finished when you get all its quiz questions
+          right), so we can show &ldquo;Done&rdquo; and open the lessons and projects that build on it.
+        </li>
+        <li>
           <strong>Your progress</strong>, such as your work in a project.
         </li>
       </ul>
       <p>
-        Both are saved only in this browser, on this device. They are not sent to us, and we can&apos;t see them. If you
+        All of this is saved only in this browser, on this device. They are not sent to us, and we can&apos;t see them. If you
         use another device or browser, it starts fresh.
       </p>
       <p>If you&apos;re under 13, we don&apos;t save your answer or anything else.</p>
 
       <h2 className="mt-8 text-xl font-bold">How to clear it</h2>
-      <p>Press this button. It removes your progress and your age choice from this device.</p>
+      <p>Press this button. It removes your finished lessons, your progress and your age choice from this device.</p>
       <div>
         <ClearDeviceButton />
       </div>

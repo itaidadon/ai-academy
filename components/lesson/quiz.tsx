@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { markLessonDone } from "@/lib/progress-client";
 
 /*
  * Quiz rules (approved by Itai):
@@ -137,11 +138,17 @@ function TextQ({ q, onResult }: { q: TextQuestion; onResult: (r: Result | null) 
   );
 }
 
-export function Quiz({ questions }: { questions: QuizQuestion[] }) {
+/** lesson: the lesson number. Getting every question right marks it done on this device. */
+export function Quiz({ questions, lesson }: { questions: QuizQuestion[]; lesson?: number }) {
   const [results, setResults] = React.useState<Record<string, boolean>>({});
   const [round, setRound] = React.useState(0); // bump to reset everything
   const correct = Object.values(results).filter(Boolean).length;
   const total = questions.length;
+  const allRight = total > 0 && correct === total;
+
+  React.useEffect(() => {
+    if (allRight && lesson !== undefined) markLessonDone(lesson);
+  }, [allRight, lesson]);
 
   const record = (id: string) => (r: Result | null) =>
     setResults((prev) => {

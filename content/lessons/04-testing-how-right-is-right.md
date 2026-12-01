@@ -2,6 +2,7 @@
 title: "Testing: how right is \"right\"?"
 minutes: 7
 order: 4
+requires: []
 summary: "A high score can hide a bad model. Tune a spam filter and see which mistakes it makes."
 
 # Threshold Slider widget (Builder's schema). A message is blocked when its
