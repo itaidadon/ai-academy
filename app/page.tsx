@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { ArrowRight, Clock } from "lucide-react";
+import { ArrowRight, Clock, Crown } from "lucide-react";
 import { getAllLessons } from "@/lib/lessons";
+import { getAllProjects } from "@/lib/projects";
 import { Badge } from "@/components/ui/badge";
 
 export default function HomePage() {
   const lessons = getAllLessons();
+  const projects = getAllProjects();
 
   return (
     <>
@@ -47,6 +49,39 @@ export default function HomePage() {
         </ol>
         {lessons.length === 0 && <p className="mt-4 text-muted-foreground">No lessons yet.</p>}
       </section>
+
+      {projects.length > 0 && (
+        <section aria-labelledby="projects-title" className="mt-12">
+          <h2 id="projects-title" className="text-xl font-bold">Projects</h2>
+          <p className="mt-1 text-muted-foreground">Longer, hands-on builds. Premium projects are free during the beta.</p>
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+            {projects.map((p) => (
+              <li key={p.slug}>
+                <Link
+                  href={`/projects/${p.slug}`}
+                  className="group flex h-full flex-col rounded-lg border-2 border-progress bg-card p-5 shadow-card transition-colors hover:border-primary sm:p-6"
+                >
+                  <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                    {p.premium && (
+                      <Badge variant="progress">
+                        <Crown aria-hidden="true" className="size-3.5" /> Premium · free in beta
+                      </Badge>
+                    )}
+                    <span className="flex items-center gap-1">
+                      <Clock aria-hidden="true" className="size-4" /> {p.minutesLabel} min
+                    </span>
+                  </span>
+                  <span className="mt-3 font-display text-lg font-bold">{p.title}</span>
+                  <span className="mt-1 text-muted-foreground">{p.summary}</span>
+                  <span className="mt-4 flex items-center gap-1 font-semibold text-primary">
+                    Start project <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }

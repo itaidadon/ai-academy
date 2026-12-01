@@ -307,6 +307,33 @@ It shows as a "Next step" box between the quiz and Go deeper. If both are used, 
 
 ---
 
+## Projects (premium)
+
+Projects live in `content/projects/` (one markdown file each) and show at `/projects/<file-name>`
+and in a "Projects" list on the home page. `premium: true` shows a "Premium · free during the beta"
+badge. There are no payments yet (Stripe test mode comes later).
+
+- Frontmatter: `title`, `minutes`, `minutesLabel`, `premium`, `order`, `summary`, `prerequisites`
+  (lesson numbers), `done` (the checklist), `steps` (one per `## Step N` heading in the body:
+  `id`, `title`, `minutes`, `action`, `expect`, optional `sample` and `checklist`), and the tool's
+  settings (`scamRuleTester:` for project 1). Unknown settings stop the build.
+- A step with `sample: <name>` gets **Copy prompt** (from `prompts.<name>`) and **Use a sample AI
+  reply** (from `sampleReplies.<name>`). Step 5 also gets **Copy missed scams**.
+- A `## Test log` section is for the team and is never shown to learners.
+- The learner's work is saved in their browser only (localStorage). Nothing is sent anywhere.
+
+**Scam Rule Tester rules (project 1):** one rule per line, `phrase = points` (`→` also works).
+Bullets, numbering, quote marks, `**bold**` and backticks are ignored; `+3`, `−3` and `–3` work.
+`block at = N` (any capitals) sets the slider and is never a rule. Matching uses the same word
+splitter as the learned model: lower case, letters and digits only, apostrophes removed, other
+punctuation splits words, so `sign-up fee` matches "sign up fee". Example lines must start with
+`scam:` or `ok:`; lines with `@`, `http`, `www.` or 7+ digits are refused. Learning and viewing the
+learned model's score do not add to the final-test run counter.
+
+`npm test` checks that the tester reproduces every number the project guide promises.
+
+---
+
 ## Running it on a computer (for the builder)
 
 ```bash
@@ -314,6 +341,7 @@ npm install        # once
 npm run dev        # live preview at http://localhost:3000
 npm run build      # check the site builds
 npm run lint       # check code style
+npm test           # check the project 1 tester reproduces the guide's numbers
 npm run preview    # build for Cloudflare and run it locally, like the real thing
                    # (use this rather than plain `wrangler dev`: it loads the prebuilt pages first)
 npm run deploy     # publish to Cloudflare — needs a Cloudflare login; only with Itai's OK

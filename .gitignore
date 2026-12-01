@@ -25,3 +25,4 @@ lib/lessons.generated.json
 .DS_Store
 npm-debug.log*
 *.pem
+lib/projects.generated.json
