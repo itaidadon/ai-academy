@@ -1,6 +1,6 @@
 // Age check on first visit + "Clear my progress on this device".
 // Run: node --experimental-strip-types scripts/tests/age-gate.test.ts
-import { AGE_CHOICES, AGE_KEY, checkAge, clearAppData, forgetAge, isAgeRange, readSavedAge, saveAge } from "../../lib/age-gate.ts";
+import { AGE_CHOICES, AGE_KEY, checkAge, clearAppData, forgetAge, forgetEverything, isAgeRange, readSavedAge, saveAge } from "../../lib/age-gate.ts";
 
 let fails = 0;
 const eq = (name: string, got: unknown, want: unknown) => {
@@ -77,6 +77,21 @@ eq("isAgeRange: only the three ranges", ["13-15", "16-17", "18+", "under-13", "1
   eq("clear: other keys kept, age asked again", [[...s.m.keys()], readSavedAge(s)], [["other-site-thing"], null]);
   eq("clear: empty device -> 0", clearAppData(new FakeStorage()), 0);
 }
+{
+  // Used the app as 16-17, saved project 1 work, then Change -> Under 13: everything goes.
+  const local = new FakeStorage();
+  const session = new FakeStorage();
+  saveAge(local, "16-17");
+  local.setItem("ai-academy:p1-scam-tester:v1", JSON.stringify({ rulesText: "free = 3" }));
+  session.setItem("ai-academy:anything", "x");
+  local.setItem("other-site-thing", "keep");
+  forgetAge(local); // Change
+  const d = saveAge(local, "under-13");
+  const removed = d.ok ? 0 : forgetEverything(local, session);
+  eq("under 13 after Change: all AI Academy items deleted (local + session)", [removed, [...local.m.keys()], session.m.size], [2, ["other-site-thing"], 0]);
+  eq("under 13 after Change: asked again next time", readSavedAge(local), null);
+}
+eq("forgetEverything: missing stores are fine", forgetEverything(null, null), 0);
 eq("blocked storage: never crashes", [readSavedAge(blocked), saveAge(blocked, "18+").ok, clearAppData(blocked), readSavedAge(null)], [null, true, 0, null]);
 
 console.log(fails ? `\n${fails} FAILED` : "\nAll age-check tests passed.");

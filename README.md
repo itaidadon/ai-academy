@@ -337,7 +337,8 @@ learned model's score do not add to the final-test run counter.
 ## Age check and privacy (beta: no accounts)
 
 - **First visit:** the app asks "How old are you?" (Under 13 / 13 to 15 / 16 to 17 / 18 or older) before showing anything
-  except `/privacy`. Under 13 gets a kind "not yet" screen and **nothing is saved**, so a reload asks again.
+  except `/privacy`. Under 13 gets a kind "not yet" screen: everything AI Academy saved on the device is deleted
+  first (also after "Change"), and nothing is saved, so a reload asks again.
   13 and older: the age range is saved in this browser only (`ai-academy:age-range:v1`) and isn't asked again.
 - **Footer:** "Privacy" link, and "Age: … · Change" (forgets the answer and asks again).
 - **`/privacy`:** plain-words privacy page with a **Clear my progress on this device** button

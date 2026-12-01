@@ -70,7 +70,7 @@ function Question({ onUnder13 }: { onUnder13: () => void }) {
         onSubmit={(e) => {
           e.preventDefault();
           if (!choice) return setHint(true);
-          // Under 13: show the refusal. Nothing is stored — the answer lives only on this screen.
+          // Under 13: everything AI Academy saved on this device is deleted, then the refusal shows.
           const d = answerAge(choice);
           if (!d.ok) onUnder13();
         }}

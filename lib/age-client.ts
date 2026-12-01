@@ -1,7 +1,7 @@
 "use client";
 // Browser side of the age check: one shared value that every component can follow.
 import * as React from "react";
-import { AGE_KEY, clearAppData, forgetAge, readSavedAge, saveAge, type AgeDecision, type AgeRange } from "./age-gate";
+import { AGE_KEY, clearAppData, forgetAge, forgetEverything, readSavedAge, saveAge, type AgeDecision, type AgeRange } from "./age-gate";
 
 export type AgeStatus = "unknown" | "ask" | AgeRange;
 
@@ -14,6 +14,14 @@ const notify = () => listeners.forEach((l) => l());
 function storage(): Storage | null {
   try {
     return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function sessionStore(): Storage | null {
+  try {
+    return window.sessionStorage;
   } catch {
     return null;
   }
@@ -40,10 +48,15 @@ export function useAgeStatus(): AgeStatus {
   );
 }
 
-/** Saves a 13+ answer. Under 13 stores nothing. */
+/** Saves a 13+ answer. Under 13 stores nothing, and wipes anything AI Academy saved here before. */
 export function answerAge(choice: string): AgeDecision {
   const d = saveAge(storage(), choice);
   if (d.ok) notify();
+  else if (d.reason === "under-13") {
+    forgetEverything(storage(), sessionStore());
+    window.dispatchEvent(new Event(CLEARED_EVENT)); // in-memory project work goes too
+    notify();
+  }
   return d;
 }
 

@@ -83,3 +83,11 @@ export function clearAppData(s: ListableStorage | null): number {
   }
   return keys.length;
 }
+
+/**
+ * Under 13: remove everything AI Academy ever saved on this device (both browser stores), so
+ * "we didn't save anything about you" is true even if someone used the app before (e.g. after "Change").
+ */
+export function forgetEverything(local: ListableStorage | null, session: ListableStorage | null): number {
+  return clearAppData(local) + clearAppData(session);
+}
