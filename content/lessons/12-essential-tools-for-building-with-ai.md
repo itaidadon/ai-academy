@@ -127,8 +127,8 @@ The fix: keep keys in the hosting service's secret settings, never in your code 
 The free lessons need no sign-ups. Later premium build lessons use a GitHub account (13+, a parent's permission if under 18). We'll tell you when.
 
 - **No account needed:** open a public repository in your browser, for example GitHub's own sample, [octocat/Hello-World](https://github.com/octocat/Hello-World). Look at its files. Then click the commit history to see its save points. Viewing public repositories needs no sign-up.
-- **With a GitHub account** (13+, free): create your own repository with a README. `[needs account: parent permission if under 18]` Under 18? Ask a parent's permission first, or just explore without signing up, as above.
-- **Hosting and databases** are ideas only in this lesson, with no hands-on. Vercel requires users to be at least 16. You can look around Cloudflare (18+), Supabase and Firebase on their websites without signing up. Each service has its own rules and free-tier limits. Check them before you sign up.
+- **With a GitHub account** (13+, free): create your own repository with a README. Under 18? Ask a parent's permission first, or just explore without signing up, as above.
+- **Hosting and databases** are ideas only in this lesson, with no hands-on. Vercel requires users to be at least 16. You can look around Cloudflare, Supabase and Firebase on their websites without signing up. (A Cloudflare account is 18+.) Each service has its own rules and free-tier limits. Check them before you sign up.
 
 ### More to know
 
