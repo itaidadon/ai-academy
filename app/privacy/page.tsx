@@ -34,8 +34,8 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <p>
-        All of this is saved only in this browser, on this device. It is not sent to us, and we can&apos;t see them. If you
-        use another device or browser, it starts fresh.
+        All of this is saved only in this browser, on this device. It is not sent to us, and we can&apos;t see it. If you
+        use another device or browser, you start fresh there.
       </p>
       <p>If you&apos;re under 13, we don&apos;t save your answer or anything else.</p>
 

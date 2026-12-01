@@ -65,7 +65,7 @@ function ChoiceQ({ q, onResult }: { q: ChoiceQuestion; onResult: (r: Result | nu
 
   return (
     <>
-      <div role="group" aria-label="Answer options" aria-busy={!order} className={cn("mt-3 grid gap-2", !order && "invisible")}>
+      <div role="group" aria-label="Answer options" aria-busy={!order} className={cn("quiz-options mt-3 grid gap-2", !order && "invisible")}>
         {(order ?? q.options).map((o) => {
           const selected = picked === o.id;
           return (
@@ -171,6 +171,8 @@ export function Quiz({ questions, lesson }: { questions: QuizQuestion[]; lesson?
 
   return (
     <section aria-labelledby="quiz-title">
+      {/* With JavaScript off there's no shuffle, so show the options in their normal order. */}
+      <noscript dangerouslySetInnerHTML={{ __html: "<style>.quiz-options{visibility:visible!important}</style>" }} />
       <h2 id="quiz-title" className="text-xl font-bold">Quick check</h2>
       <p className="mt-1 text-muted-foreground">
         {total} questions. No timer, no lives — retry as often as you like.

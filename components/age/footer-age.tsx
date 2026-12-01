@@ -8,9 +8,13 @@ export function FooterAge() {
   const status = useAgeStatus();
   if (status === "unknown" || status === "ask") return null;
   return (
-    <>
-      {" · "}
-      {/* Keep "Age: 13 to 15" together on small screens. */}
+    // On small screens the age goes on its own line, so its "·" separator is hidden there
+    // (otherwise line 1 would end with a stray "·").
+    <span className="block sm:inline">
+      <span aria-hidden="true" className="hidden sm:inline">
+        {" · "}
+      </span>
+      {/* Keep "Age: 13 to 15" together. */}
       <span className="whitespace-nowrap">Age: {AGE_LABEL[status]}</span>{" "}
       <button
         type="button"
@@ -22,6 +26,6 @@ export function FooterAge() {
       >
         Change<span className="sr-only"> my age</span>
       </button>
-    </>
+    </span>
   );
 }
