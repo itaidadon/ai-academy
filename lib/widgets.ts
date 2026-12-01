@@ -59,6 +59,9 @@ export type ThresholdData = {
   max: number;
   step: number;
   start: number;
+  /** Line is fixed: no slider, no buttons. */
+  locked: boolean;
+  lockedNote: string;
   showAccuracy: boolean;
   banner: string;
   words: ThresholdWords;

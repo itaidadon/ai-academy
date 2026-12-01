@@ -37,7 +37,9 @@ thresholdSlider:
     title: "The lazy filter"
     prompt: "This filter never blocks anything. Check its score, then check what it missed."
     banner: "{accuracy} accurate!"
-    start: 100
+    locked: true
+    start: 101          # above every score, so it never blocks anything
+    lockedNote: "This filter's line is stuck above 100, so it never blocks anything."
     items:
       - { text: "Normal message", score: 5, positive: false, count: 99 }
       - { text: "Send your bank password now", score: 60, positive: true }

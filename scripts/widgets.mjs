@@ -153,6 +153,10 @@ export function normalizeThreshold(w, file, n, need) {
   });
   need(items.length >= 1, where, 'needs "items"');
   const start = num(w.start, Math.round((min + max) / 2));
+  // locked: the line is fixed (e.g. a filter that never blocks). A locked line may sit outside
+  // min–max, e.g. start: 101 with max: 100 means "blocks nothing, not even a score of 100".
+  const locked = w.locked === true || w.locked === "true";
+  if (!locked) need(start >= min && start <= max, where, `"start" (${start}) must be between ${min} and ${max}, unless the slider is "locked: true"`);
   return {
     kind: "thresholdSlider",
     place: place(w, "try"),
@@ -163,7 +167,9 @@ export function normalizeThreshold(w, file, n, need) {
     min,
     max,
     step: num(w.step, 1),
-    start: Math.min(max, Math.max(min, start)),
+    start,
+    locked,
+    lockedNote: str(w.lockedNote),
     showAccuracy: w.showAccuracy !== false && w.showAccuracy !== "false",
     banner: str(w.banner),
     words: { ...(view === "timeline" ? TIMELINE_WORDS : MESSAGE_WORDS), ...Object.fromEntries(Object.entries(w.words ?? w.labels ?? {}).map(([k, v]) => [k, str(v)])) },

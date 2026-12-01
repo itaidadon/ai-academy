@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Minus, Plus, Lightbulb, LightbulbOff } from "lucide-react";
+import { Lock, Minus, Plus, Lightbulb, LightbulbOff } from "lucide-react";
 import type { ThresholdData, TSItem } from "@/lib/widgets";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -55,35 +55,51 @@ export function ThresholdSlider({ data }: { data: ThresholdData }) {
         </p>
       )}
 
-      {/* The slider */}
+      {/* The slider (or, when locked, a fixed line the learner can't move) */}
       <div className="rounded-md bg-card p-3 sm:p-4">
-        <label htmlFor={sliderId} className="block font-semibold">
-          {w.line}: <span className="tabular-nums text-primary">{line}</span>
-        </label>
-        {data.view === "messages" && <ScoreStrip data={data} line={line} pct={pct} />}
-        <div className="mt-2 flex items-center gap-2">
-          <Button type="button" variant="outline" size="sm" className="size-11 shrink-0 p-0" aria-label={`Lower the line (now ${line})`} onClick={() => setLine((v) => clamp(v - data.step * 5))}>
-            <Minus aria-hidden="true" />
-          </Button>
-          <input
-            id={sliderId}
-            type="range"
-            min={data.min}
-            max={data.max}
-            step={data.step}
-            value={line}
-            aria-valuetext={`${lineText}. ${correct} correct, ${falseAlarms} ${w.falseAlarm.toLowerCase()}, ${misses} ${w.miss.toLowerCase()}.`}
-            onChange={(e) => setLine(Number(e.target.value))}
-            className="h-11 w-full cursor-pointer accent-[var(--primary)]"
-          />
-          <Button type="button" variant="outline" size="sm" className="size-11 shrink-0 p-0" aria-label={`Raise the line (now ${line})`} onClick={() => setLine((v) => clamp(v + data.step * 5))}>
-            <Plus aria-hidden="true" />
-          </Button>
-        </div>
-        <div className="flex justify-between px-12 text-xs text-muted-foreground" aria-hidden="true">
-          <span>{data.min}</span>
-          <span>{data.max}</span>
-        </div>
+        {data.locked ? (
+          <>
+            <p id={sliderId} className="flex flex-wrap items-center gap-x-2 font-semibold">
+              <Lock aria-hidden="true" className="size-4" />
+              {w.line}: <span className="tabular-nums text-primary">{line}</span>
+              <span className="rounded-pill bg-muted px-2 text-xs font-semibold">fixed</span>
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {data.lockedNote || "This line is fixed. You can't move it here: just look at what it does."}
+            </p>
+            {data.view === "messages" && <ScoreStrip data={data} line={line} pct={pct} />}
+          </>
+        ) : (
+          <>
+            <label htmlFor={sliderId} className="block font-semibold">
+              {w.line}: <span className="tabular-nums text-primary">{line}</span>
+            </label>
+            {data.view === "messages" && <ScoreStrip data={data} line={line} pct={pct} />}
+            <div className="mt-2 flex items-center gap-2">
+              <Button type="button" variant="outline" size="sm" className="size-11 shrink-0 p-0" aria-label={`Lower the line (now ${line})`} onClick={() => setLine((v) => clamp(v - data.step * 5))}>
+                <Minus aria-hidden="true" />
+              </Button>
+              <input
+                id={sliderId}
+                type="range"
+                min={data.min}
+                max={data.max}
+                step={data.step}
+                value={line}
+                aria-valuetext={`${lineText}. ${correct} correct, ${falseAlarms} ${w.falseAlarm.toLowerCase()}, ${misses} ${w.miss.toLowerCase()}.`}
+                onChange={(e) => setLine(Number(e.target.value))}
+                className="h-11 w-full cursor-pointer accent-[var(--primary)]"
+              />
+              <Button type="button" variant="outline" size="sm" className="size-11 shrink-0 p-0" aria-label={`Raise the line (now ${line})`} onClick={() => setLine((v) => clamp(v + data.step * 5))}>
+                <Plus aria-hidden="true" />
+              </Button>
+            </div>
+            <div className="flex justify-between px-12 text-xs text-muted-foreground" aria-hidden="true">
+              <span>{data.min}</span>
+              <span>{data.max}</span>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Live counters */}
@@ -114,7 +130,7 @@ function ScoreStrip({ data, line, pct }: { data: ThresholdData; line: number; pc
           style={{ left: `${pct(it.score)}%` }}
         />
       ))}
-      <span className="absolute -top-1 h-10 w-1 -translate-x-1/2 rounded-pill bg-foreground" style={{ left: `${pct(line)}%` }} />
+      <span className="absolute -top-1 h-10 w-1 -translate-x-1/2 rounded-pill bg-foreground" style={{ left: `${Math.min(100, Math.max(0, pct(line)))}%` }} />
     </div>
   );
 }
@@ -221,7 +237,7 @@ function Timeline({ data, rows, line, pct }: { data: ThresholdData; rows: Row[];
           ) : null
         )}
         {/* threshold line */}
-        <line x1={pad.l} x2={W - pad.r} y1={y(line)} y2={y(line)} stroke="currentColor" strokeWidth={2} strokeDasharray="6 4" />
+        <line x1={pad.l} x2={W - pad.r} y1={y(Math.min(data.max, Math.max(data.min, line)))} y2={y(Math.min(data.max, Math.max(data.min, line)))} stroke="currentColor" strokeWidth={2} strokeDasharray="6 4" />
         {/* readings */}
         <polyline points={points} fill="none" stroke="var(--primary)" strokeWidth={2.5} />
         {rows.map((r, i) => (

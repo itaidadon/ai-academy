@@ -144,6 +144,9 @@ The learner drags a line; live counters show correct, false alarms, misses and a
 thresholdSlider:
   view: messages          # messages (default) = two lists; timeline = a line chart over time
   start: 50               # where the line starts (also where Start over puts it)
+  locked: false           # optional: true = the line is fixed; no slider or buttons (e.g. the
+                          #   lazy filter). A locked start may sit outside min–max, e.g. 101 = never blocks
+  lockedNote: ""          # optional: text under a locked line (a plain default is shown otherwise)
   min: 0                  # optional, default 0
   max: 100                # optional, default 100
   step: 1                 # optional
