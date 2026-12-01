@@ -318,16 +318,16 @@ badge. There are no payments yet (Stripe test mode comes later).
   `id`, `title`, `minutes`, `action`, `expect`, optional `sample` and `checklist`), and the tool's
   settings (`scamRuleTester:` for project 1). Unknown settings stop the build.
 - A step with `sample: <name>` gets **Copy prompt** (from `prompts.<name>`) and **Use a sample AI
-  reply** (from `sampleReplies.<name>`). Step 5 also gets **Copy missed scams**.
+  reply** (from `sampleReplies.<name>`). Step 5 also gets **Copy missed scams** (greyed out, with a hint, until the rules have been run once).
 - A `## Test log` section is for the team and is never shown to learners.
 - The learner's work is saved in their browser only (localStorage). Nothing is sent anywhere.
 
-**Scam Rule Tester rules (project 1):** one rule per line, `phrase = points` (`→` also works).
+**Scam Rule Tester rules (project 1):** one rule per line, `phrase = points` (`phrase: points` and `→` also work; full-width characters count as normal ones).
 Bullets, numbering, quote marks, `**bold**` and backticks are ignored; `+3`, `−3` and `–3` work.
 `block at = N` (any capitals) sets the slider and is never a rule. Matching uses the same word
 splitter as the learned model: lower case, letters and digits only, apostrophes removed, other
 punctuation splits words, so `sign-up fee` matches "sign up fee". Example lines must start with
-`scam:` or `ok:`; lines with `@`, `http`, `www.` or 7+ digits are refused. Learning and viewing the
+`scam:` or `ok:`. Lines (and typed messages) that look like contact details are refused: `@`, `[at]`, `http`, `hxxp`, `h t t p`, `www`, `w w w`, anything shaped like `name.com`, or 7+ digits once spaces, dots, dashes and brackets are removed. Learning and viewing the
 learned model's score do not add to the final-test run counter.
 
 `npm test` checks that the tester reproduces every number the project guide promises.

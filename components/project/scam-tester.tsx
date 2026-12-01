@@ -729,7 +729,15 @@ export function StepActions({ c, done, sample, stepId }: { c: TesterConfig; done
     <div className="mt-4 grid gap-2 rounded-md bg-muted p-3">
       <div className="flex flex-wrap gap-2">
         {prompt && <CopyButton label={stepId === "prompt" ? "Copy prompt starter" : stepId === "improve" ? "Copy follow-up prompt" : "Copy prompt"} text={() => prompt} />}
-        {stepId === "improve" && <CopyButton label="Copy missed scams" text={() => missedScamsText(c, s)} variant="outline" />}
+        {stepId === "improve" && (
+          <CopyButton
+            label="Copy missed scams"
+            text={() => missedScamsText(c, s)}
+            variant="outline"
+            disabled={!s.lastRun}
+            hint="Run your rules on the training messages first."
+          />
+        )}
         {reply && (
           <Button type="button" variant="outline" onClick={useSample}>
             <ClipboardCopy aria-hidden="true" /> Use a sample AI reply

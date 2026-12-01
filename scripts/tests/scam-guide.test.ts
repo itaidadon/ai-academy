@@ -114,5 +114,26 @@ eq("tokenizer: apostrophes removed", tokenize("Don't share it"), ["dont", "share
 eq("privacy: @ http www 7 digits refused", ["scam: mail me@x", "ok: see http://x", "scam: go to www.x", "scam: call 5551234567", "ok: score was 3-1"].map((l) => parseExamples(l, exOpts).examples.length), [0, 0, 0, 0, 1]);
 eq("privacy: typed message guard", [looksPersonal("call 555 123 4567"), looksPersonal("Practice at 5pm")], [true, false]);
 
+// --- QA round 2: colon separator, privacy guard, full-width digits
+eq("parser: colon separator", one("free: 3").rules.map((r) => [r.phrase, r.points]), [["free", 3]]);
+eq("parser: 'Block At: 5' sets block at, not a rule", ((r) => [r.blockAt, r.rules.length])(one("Block At: 5")), [5, 0]);
+eq("parser: full-width digits and =", one("gift card ＝ ４").rules.map((r) => r.points), [4]);
+eq("parser: full-width minus digits", one("we won = −２").rules.map((r) => r.points), [-2]);
+eq("parser: scam: lines still go to the examples box", one("scam: free 3").rules.length, 0);
+const refused = [
+  "call 555.012.3456", "call (555) 012-3456", "call [555] 012 3456", "call ５５５１２３４５６７",
+  "visit bankhelp.com now", "go to secure-login.net/verify", "hxxp://x", "h t t p://x", "w w w dot x", "mail me at name[at]example", "name (at) example",
+  "https://x", "www.x.test", "me@x",
+];
+eq("privacy: refuses phones, web addresses, hxxp, [at], w w w", refused.filter((t) => !looksPersonal(t)), []);
+const allowed = [
+  "We won the game 3-1! Free pizza at my place after.", "Dinner's at 7. Don't be late.", "Reminder: dentist appointment on Tuesday at 3:30.",
+  "Meeting moved to Room 12. Coffee is free in the lobby.", "Practice at 5 p.m. today", "fish  pie tonight", "Click [link] to claim",
+];
+eq("privacy: everyday messages still allowed", allowed.filter((t) => looksPersonal(t)), []);
+eq("privacy: no training/test message is refused", P.messages.filter((m: M) => looksPersonal(m.text)).map((m: M) => m.id), []);
+eq("privacy: sample example lines all accepted", exAll.skipped.length, 0);
+eq("examples: refused line listed", parseExamples("ok: see bankhelp.com\nscam: call 555.012.3456", exOpts).skipped.map((x) => x.reason.slice(0, 14)), ["Line 1 refused", "Line 2 refused"]);
+
 console.log(fails ? `\n${fails} FAILED` : "\nAll guide numbers reproduced.");
 process.exit(fails ? 1 : 0);

@@ -39,6 +39,7 @@ const MINUS = /[−–—]/g; // Unicode minus, en dash, em dash -> "-"
 /** Removes decoration an AI often adds: **bold**, `code`, bullets, numbering, quote marks. */
 export function cleanLine(raw: string): string {
   return raw
+    .normalize("NFKC")
     .replace(/\*\*|__|`/g, "")
     .replace(/^\s*(?:[-*•·▪◦>]+|\d{1,3}[.)])\s+/, "")
     .replace(/[“”"]/g, "")
@@ -60,8 +61,8 @@ export function parseRules(text: string, s: RuleSettings): ParsedRules {
       skipped.push({ line: n, text: raw.trim(), reason: `Line ${n} skipped: this looks like an example message. Put scam:/ok: lines in Add training examples.` });
       return;
     }
-    // phrase, then "=" or an arrow, then a number like 3, +3, -3, −3 or 2.5
-    const m = line.match(/^(.*?)\s*(?:=|→|->|=>)\s*([+\-−–—]?\s*\d+(?:[.,]\d+)?)\s*(?:points?|pts?)?\s*[.!]?\s*$/i);
+    // phrase, then "=", ":" or an arrow, then a number like 3, +3, -3, −3 or 2.5
+    const m = line.match(/^(.*?)\s*(?:=|→|->|=>|:)\s*([+\-−–—]?\s*\d+(?:[.,]\d+)?)\s*(?:points?|pts?)?\s*[.!]?\s*$/i);
     if (!m) {
       skipped.push({ line: n, text: raw.trim(), reason: say(s.skippedLine, n) });
       return;
@@ -129,7 +130,7 @@ export function parseExamples(text: string, opts: { maxLines: number; maxChars: 
       return;
     }
     const body = m[2].trim();
-    if (/@|https?|www\./i.test(body) || SEVEN_DIGITS.test(body.replace(/[\s-]/g, ""))) {
+    if (looksPersonal(body)) {
       skipped.push({ line: n, text: raw.trim(), reason: `Line ${n} refused: ${opts.refuseMessage}` });
       return;
     }
@@ -146,9 +147,16 @@ export function parseExamples(text: string, opts: { maxLines: number; maxChars: 
   return { examples, skipped };
 }
 
-/** True if a single typed message looks like it holds real contact details. */
-export function looksPersonal(text: string) {
-  return /@|https?|www\./i.test(text) || SEVEN_DIGITS.test(text.replace(/[\s-]/g, ""));
+/** True if text looks like it holds real contact details: an email (@, [at], (at)), a web
+ *  address (http, hxxp, h t t p, www, w w w, or anything shaped like name.com), or a phone
+ *  number (7+ digits once spaces, dots, dashes and brackets are removed). Full-width
+ *  characters count as normal ones. */
+export function looksPersonal(raw: string) {
+  const text = raw.normalize("NFKC");
+  if (/@|[[(]\s*at\s*[\])]/i.test(text)) return true;
+  if (/\bh\s?[tx]\s?[tx]\s?p|\bw\s?w\s?w\b/i.test(text)) return true;
+  if (/\b[\p{L}\p{N}-]+\.[a-z]{2,}(?:\/|\b)/iu.test(text.replace(/\.\s+/g, " "))) return true;
+  return SEVEN_DIGITS.test(text.replace(/[\s.\-()[\]]/g, ""));
 }
 
 // ---------------------------------------------------------- learned model
