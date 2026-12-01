@@ -75,6 +75,9 @@ function p1Tester() {
   return data.scamRuleTester ? { raw: data.scamRuleTester, done: data.done ?? [], file: "p1-scam-message-detector.md" } : null;
 }
 
+/** Units hidden with "draft: true" (filled by buildUnits). */
+export const draftUnitNumbers = new Set();
+
 /**
  * Reads the unit files, gives each published lesson its unit, label and premium flag,
  * and checks units run in order. Mutates lessons. Returns the units that have lessons.
@@ -120,6 +123,8 @@ export function buildUnits(lessons, need) {
   // A draft unit: its lessons become drafts too (they keep their "4.1" labels for QA).
   for (const l of lessons) if (byNumber.get(l.unit)?.draft) l.draft = true;
 
+  draftUnitNumbers.clear();
+  for (const u of byNumber.values()) if (u.draft) draftUnitNumbers.add(u.unit);
   const units = [...byNumber.values()]
     .filter((u) => count[u.unit] && !u.draft)
     .sort((a, b) => a.unit - b.unit)

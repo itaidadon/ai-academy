@@ -3,6 +3,9 @@ import { ArrowRight, Clock, Crown } from "lucide-react";
 import { getAllProjects } from "@/lib/projects";
 import { Badge } from "@/components/ui/badge";
 import { CardCheck, CardStatus, ProgressSummary, UnitProgress } from "@/components/progress/lock";
+import { ContinueButton, type CourseLesson } from "@/components/progress/continue";
+import { getVaultWords } from "@/lib/glossary";
+import { BookOpen } from "lucide-react";
 import { getUnit, getUnits, p1Redirect, unitHref } from "@/lib/units";
 import { neededFor } from "@/lib/locks";
 import { getAllLessons } from "@/lib/lessons";
@@ -16,6 +19,11 @@ export default function HomePage() {
   const projects = getAllProjects().filter((p) => !(p1Moved && p.slug.startsWith("p1-")));
   const p1 = projects.find((p) => p.slug.startsWith("p1-") && p.tester);
   const anyPremium = units.some((u) => u.premium);
+  // Course order: visible units in order, each unit's lessons in order.
+  const course: CourseLesson[] = units.flatMap((u) =>
+    lessons.filter((l) => l.unit === u.unit).map((l) => ({ n: l.order, label: l.label, title: l.title, slug: l.slug, chain: neededFor(l.requires).map((c) => c.n) }))
+  );
+  const vaultCount = getVaultWords().length;
 
   return (
     <>
@@ -27,10 +35,18 @@ export default function HomePage() {
         <p className="mt-4 text-lg text-muted-foreground">
           Short lessons that start with something to do, not a wall of text. About 5 minutes each.
         </p>
+        <ContinueButton course={course} />
         <ProgressSummary
           lessons={lessons.map((l) => l.order)}
           project={p1 ? { label: `Project ${p1.order}`, storageKey: P1_KEY, doneCount: p1.done.length } : undefined}
         />
+        {vaultCount > 0 && (
+          <p className="mt-3">
+            <Link href="/vault" className="inline-flex min-h-11 items-center gap-2 rounded-sm font-semibold text-primary underline underline-offset-4 hover:no-underline">
+              <BookOpen aria-hidden="true" className="size-4" /> Word vault: all {vaultCount} AI words from the lessons
+            </Link>
+          </p>
+        )}
       </section>
 
       {units.map((u) => {

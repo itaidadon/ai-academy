@@ -103,3 +103,14 @@ export function projectStatus(raw: string | null, doneCount: number): ProjectSta
     (typeof v.finalRuns === "number" && v.finalRuns > 0);
   return started ? "in progress" : "not started";
 }
+
+/** A lesson in course order (visible units only), for the home page's Continue button. */
+export type CourseLesson = { n: number; label: string; title: string; slug: string; chain: number[] };
+
+/**
+ * The lesson the Continue button points to: the first lesson, in course order, that isn't done
+ * and isn't locked. null when everything is done (or nothing can be opened).
+ */
+export function nextUp(course: CourseLesson[], done: readonly number[]): CourseLesson | null {
+  return course.find((l) => !done.includes(l.n) && missingLessons(l.chain, done).length === 0) ?? null;
+}

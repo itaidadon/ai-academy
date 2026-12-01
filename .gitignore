@@ -21,6 +21,7 @@ next-env.d.ts
 # generated from content/lessons at build time
 lib/lessons.generated.json
 lib/units.generated.json
+lib/glossary.generated.json
 
 # misc
 .DS_Store

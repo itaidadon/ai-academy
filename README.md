@@ -503,6 +503,30 @@ Put it in the lesson with a marker line, where it should appear:
 it **asks first** ("Replace your work with the starting point for lesson 3.4?") and changes nothing
 unless they say yes. Everything in `catchUp:` is optional: leave it all out for "start empty".
 
+## Word vault — `content/glossary.md` (Brief #11)
+
+Every AI word from the lessons, at `/vault`. One file, frontmatter only:
+
+```yaml
+---
+terms:
+  - term: "Model"
+    lesson: 1          # running id of the lesson that teaches it (1 = lesson 1.1, 9 = 2.1)
+    short: "The pattern a computer ends up with after learning from examples."
+    example: "..."     # optional
+---
+```
+
+A word unlocks when its lesson is finished on this device. Locked words show their name and
+"Unlocks in 2.3"; their meaning stays hidden. Words from a hidden (`draft: true`) unit are left
+out. Unknown fields, a missing `short`, a word listed twice, or a lesson that doesn't exist (or is
+a draft) stop the build. The home page has a **Continue** button: the first lesson, in course
+order, that isn't done and isn't locked ("Start: 1.1 …" on a new device).
+
+**Hooks for points and badges (not built yet).** Each time a lesson is newly finished, the app
+fires `ai-academy:lesson-done` on `window` with `{ lesson, done }` (lib/progress-client.ts). Points
+or badges can listen to that later, once the Architect's plan is approved.
+
 ## Age check and privacy (beta: no accounts)
 
 - **First visit:** the app asks "How old are you?" (Under 13 / 13 to 15 / 16 to 17 / 18 or older) before showing anything

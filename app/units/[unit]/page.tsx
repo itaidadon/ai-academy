@@ -93,6 +93,11 @@ export default async function UnitSummaryPage({ params }: Props) {
               </div>
             ))}
           </dl>
+          <p className="mt-3">
+            <Link href="/vault" className="inline-flex min-h-11 items-center gap-1 rounded-sm font-semibold text-primary underline underline-offset-4 hover:no-underline">
+              See all your words in the Word vault <MoveRight aria-hidden="true" className="size-4" />
+            </Link>
+          </p>
         </section>
       )}
 

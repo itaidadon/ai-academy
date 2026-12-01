@@ -53,9 +53,18 @@ export function useDoneLessons(): number[] | null {
   return React.useSyncExternalStore(subscribe, snapshot, () => null);
 }
 
+/**
+ * Hook for points and badges (not built yet; waiting for the Architect's plan and Itai's OK):
+ * fired on window each time a lesson is newly finished on this device. detail: { lesson, done }
+ * (running id, and every finished id). Anything that adds points or badges later listens to this.
+ */
+export const LESSON_DONE_EVENT = "ai-academy:lesson-done";
+
 export function markLessonDone(lesson: number) {
-  markDone(storage(), lesson);
+  const before = readDone(storage());
+  const done = markDone(storage(), lesson);
   notify();
+  if (!before.includes(lesson)) window.dispatchEvent(new CustomEvent(LESSON_DONE_EVENT, { detail: { lesson, done } }));
 }
 
 /** Status of a project from its saved work on this device, or null before the page knows. */
