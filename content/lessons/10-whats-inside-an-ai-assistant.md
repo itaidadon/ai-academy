@@ -36,7 +36,7 @@ tryIt:
       why: "Many apps use a model built by someone else. You might be using an AI model without seeing its name at all."
     - text: "It answers one token at a time"
       answer: use
-      why: "Every time you use it, it predicts its answer token by token, just like in lesson 6."
+      why: "Every time you use it, it predicts its answer token by token, just like in lesson 1.6."
 
 # Next-Word Picker, chat mode (existing). Canned answers; the match and teams are made up.
 # Spec asks for a banner "This model's training data stops at [month, year]".
@@ -84,7 +84,7 @@ quiz:
 
 ## Core idea
 
-Remember the next-word predictor from lesson 6? Make it enormous, and you get a **large language model**, or **LLM**.
+Remember the next-word predictor from lesson 1.6? Make it enormous, and you get a **large language model**, or **LLM**.
 
 "Large" means two things. It learned from a huge amount of text. And it has billions of internal settings, called **weights** (or parameters). Training nudges those weights, again and again, until the model gets good at predicting text.
 

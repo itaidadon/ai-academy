@@ -1,7 +1,7 @@
 // "requires: [lesson numbers]" in a lesson or project file: the lessons to finish first.
 // Shared by build-lessons.mjs and build-projects.mjs.
 import fs from "node:fs";
-import path from "node:path";
+import { contentFiles } from "./content-dirs.mjs";
 import matter from "gray-matter";
 
 /** Reads and shape-checks a "requires" list. Missing means none. */
@@ -12,11 +12,11 @@ export function readRequires(v, file, need) {
   return [...new Set(v)].sort((a, b) => a - b);
 }
 
-/** Lesson number -> { draft } for every lesson file, read straight from content/lessons. */
-export function lessonNumbers(lessonsDir) {
+/** Lesson number -> { draft } for every lesson file, read straight from the lesson folders. */
+export function lessonNumbers() {
   const out = new Map();
-  for (const f of fs.readdirSync(lessonsDir).filter((f) => f.endsWith(".md"))) {
-    const { data } = matter(fs.readFileSync(path.join(lessonsDir, f), "utf8"));
+  for (const { full } of contentFiles("lessons")) {
+    const { data } = matter(fs.readFileSync(full, "utf8"));
     if (Number.isFinite(data.order)) out.set(data.order, { draft: data.draft === true });
   }
   return out;

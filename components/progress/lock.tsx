@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Check, CheckCircle2, Lock } from "lucide-react";
 import { useDoneLessons, useProjectStatus } from "@/lib/progress-client";
 import { Progress } from "@/components/ui/progress";
 import { missingLessons, needsLabel, thenList, type ProjectStatus } from "@/lib/progress";
-import type { ChainLesson } from "@/lib/locks";
+import type { ChainLesson, Needed } from "@/lib/locks";
 
 
 /**
@@ -29,13 +29,14 @@ export function LockGate({ chain, kind, children }: { chain: ChainLesson[]; kind
   if (missing.length === 0) return <>{children}</>;
 
   const todo = missing.map((n) => chain.find((c) => c.n === n)!).filter(Boolean);
+  const labels = todo.map((l) => l.label);
   return (
     <section aria-labelledby="locked-title" className="max-w-[calc(var(--measure)+3rem)] rounded-lg border-2 border-primary bg-card p-5 shadow-card sm:p-6">
       <p className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
         <Lock aria-hidden="true" className="size-4" /> Locked for now
       </p>
       <h2 id="locked-title" className="mt-2 text-xl font-bold">
-        Finish {thenList(missing)} first
+        Finish {thenList(labels)} first
       </h2>
       <p className="mt-2">
         This {kind} builds on {missing.length === 1 ? "that lesson" : "those lessons"}. A lesson counts as finished when you get all its
@@ -50,7 +51,7 @@ export function LockGate({ chain, kind, children }: { chain: ChainLesson[]; kind
             >
               <span className="text-sm text-muted-foreground">{i === 0 ? "Start with" : "Then"}</span>
               <span>
-                Lesson {l.n}: {l.title}
+                Lesson {l.label}: {l.title}
               </span>
               <ArrowRight aria-hidden="true" className="ml-auto size-4 shrink-0 transition-transform group-hover:translate-x-1" />
             </Link>
@@ -86,9 +87,16 @@ export function DoneMark({ lesson, className }: { lesson: number; className?: st
 }
 
 /** Home list: a lock and "Needs lesson X", or the call to action ("Redo lesson" once done). */
-export function CardStatus({ lesson, chain, cta, doneCta }: { lesson?: number; chain: number[]; cta: string; doneCta?: string }) {
+/** Labels of the lessons in a chain that aren't done yet ("1.6", "2.1"). */
+function missingLabels(chain: Needed[], done: readonly number[] | null): string[] {
+  if (!done) return [];
+  const m = missingLessons(chain.map((c) => c.n), done);
+  return chain.filter((c) => m.includes(c.n)).map((c) => c.label);
+}
+
+export function CardStatus({ lesson, chain, cta, doneCta }: { lesson?: number; chain: Needed[]; cta: string; doneCta?: string }) {
   const done = useDoneLessons();
-  const missing = done ? missingLessons(chain, done) : [];
+  const missing = missingLabels(chain, done);
   if (missing.length > 0) {
     return (
       <span className="mt-4 flex items-center gap-1 font-semibold text-muted-foreground">
@@ -145,14 +153,27 @@ export function ProgressSummary({ lessons, project }: { lessons: number[]; proje
   );
 }
 
+/** Under a unit's title on the home page: "3 of 8 done" and a small bar. */
+export function UnitProgress({ lessons }: { lessons: number[] }) {
+  const done = useDoneLessons();
+  const count = done ? lessons.filter((n) => done.includes(n)).length : 0;
+  const total = lessons.length;
+  return (
+    <div className="mt-3 flex max-w-sm items-center gap-3">
+      <Progress value={total ? (count / total) * 100 : 0} label={`Lessons done in this unit: ${count} of ${total}`} />
+      <span className="shrink-0 text-sm font-semibold tabular-nums">{done ? `${count} of ${total} done` : `${total} lessons`}</span>
+    </div>
+  );
+}
+
 /**
  * Bottom of every lesson: a big "Next" button to the next lesson in order (after the last lesson,
  * the first project), plus a small "All lessons" link. If the next one is locked, the button still
  * shows, with a short note under it; the link opens the usual lock screen.
  */
-export function NextNav({ href, label, chain }: { href: string; label: string; chain: number[] }) {
+export function NextNav({ href, label, chain }: { href: string; label: string; chain: Needed[] }) {
   const done = useDoneLessons();
-  const missing = done ? missingLessons(chain, done) : [];
+  const missing = missingLabels(chain, done);
   const noteId = React.useId();
   return (
     <nav aria-label="Next" className="max-w-[calc(var(--measure)+3rem)] border-t pt-6">

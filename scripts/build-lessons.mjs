@@ -1,4 +1,5 @@
-// Turns every markdown file in content/lessons into lib/lessons.generated.json.
+// Turns every markdown file in content/lessons into lib/lessons.generated.json,
+// and the unit files in content/units into lib/units.generated.json.
 // Runs automatically before `npm run dev`, `npm run build` and `npm run lint`.
 // If a lesson file is missing something, the build stops with a plain-English message.
 import fs from "node:fs";
@@ -7,10 +8,13 @@ import matter from "gray-matter";
 import { marked } from "marked";
 import { readWidgets, keyPos, checkUnknownKeys } from "./widgets.mjs";
 import { readRequires } from "./requires.mjs";
+import { readQuiz } from "./quiz.mjs";
+import { buildUnits } from "./units.mjs";
+import { contentFiles, root, useFixtures } from "./content-dirs.mjs";
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const lessonsDir = path.join(root, "content", "lessons");
 const outFile = path.join(root, "lib", "lessons.generated.json");
+const unitsFile = path.join(root, "lib", "units.generated.json");
+const TESTER_PANELS = ["messages", "rules", "learn", "try", "card"];
 
 const SECTIONS = { "core idea": "coreIdea", "how it breaks": "howItBreaks", "after the quiz": "afterQuiz", "go deeper": "goDeeper" };
 
@@ -55,11 +59,10 @@ function splitSections(body, file, ids) {
   return { sections: out, placed };
 }
 
-const files = fs.readdirSync(lessonsDir).filter((f) => f.endsWith(".md")).sort();
 const lessons = [];
 
-for (const file of files) {
-  const { data, content } = matter(fs.readFileSync(path.join(lessonsDir, file), "utf8"));
+for (const { file, full } of contentFiles("lessons")) {
+  const { data, content } = matter(fs.readFileSync(full, "utf8"));
   const slug = file.replace(/\.md$/, "");
   checkUnknownKeys(data, file, need);
   need(typeof data.title === "string" && data.title, file, 'needs a "title"');
@@ -89,18 +92,7 @@ for (const file of files) {
   if (data.breaksSort) need(!data.breaksSort.place || data.breaksSort.place === "breaks", file, 'breaksSort always sits after "How it breaks": use "place: breaks" or leave "place" out');
   const breaksSort = readSort("breaksSort", data.breaksSort);
 
-  const quiz = (data.quiz ?? []).map((q, i) => {
-    const n = i + 1;
-    need(q.question, file, `quiz question ${n} needs "question"`);
-    if (q.type === "text") {
-      need(Array.isArray(q.answers) && q.answers.length > 0, file, `quiz question ${n} (text) needs "answers"`);
-      need(q.explanation, file, `quiz question ${n} (text) needs "explanation"`);
-      return { id: String(i), type: "text", question: q.question, answers: (q.answers ?? []).map(String), explanation: q.explanation ?? "" };
-    }
-    need(Array.isArray(q.options) && q.options.some((o) => o.correct), file, `quiz question ${n} needs options with at least one "correct: true"`);
-    (q.options ?? []).forEach((o, j) => need(o.why, file, `quiz question ${n}, option ${j + 1} needs a "why" (every answer shows an explanation)`));
-    return { id: String(i), type: "choice", question: q.question, options: (q.options ?? []).map((o, j) => ({ id: String(j), text: o.text, correct: !!o.correct, why: o.why ?? "" })) };
-  });
+  const quiz = readQuiz(data.quiz, file, need);
 
   // Published lessons must follow the approved quiz rules. Drafts (demos) are exempt.
   if (data.draft !== true) {
@@ -116,6 +108,26 @@ for (const file of files) {
   need(data.draft === undefined || typeof data.draft === "boolean", file, '"draft" must be true or false');
   const widgets = readWidgets(data, file, need);
 
+  // The Scam Rule Tester inside a lesson (unit 3). Its settings come from the unit; see units.mjs.
+  if (data.scamTester) {
+    const t = data.scamTester;
+    need(t.place === undefined || t.place === "try" || t.place === "breaks", file, 'scamTester "place" must be try or breaks (or use a <!-- widget: scamTester --> line)');
+    need(t.panel === undefined || TESTER_PANELS.includes(t.panel), file, `scamTester "panel" must be one of: ${TESTER_PANELS.join(", ")}`);
+    need(t.steps === undefined || (Array.isArray(t.steps) && t.steps.every((x) => typeof x === "string")), file, 'scamTester "steps" must be a list of prompt names, like [prompt]');
+    need(t.checklist === undefined || (Array.isArray(t.checklist) && t.checklist.every(Number.isInteger)), file, 'scamTester "checklist" must be a list of numbers, like [1, 3]');
+    widgets.push({
+      kind: "scamTester",
+      id: "scamTester-1",
+      pos: keyPos(data, "scamTester") * 100,
+      place: t.place ?? "try",
+      panel: t.panel ?? "messages",
+      steps: t.steps ?? [],
+      checklist: t.checklist ?? [],
+      catchUpRaw: t.catchUp ?? {},
+    });
+    widgets.sort((x, y) => x.pos - y.pos);
+  }
+
   // Optional box after the quiz: frontmatter `afterQuiz:` (markdown) and/or a body section "## After the quiz".
   need(data.afterQuiz === undefined || typeof data.afterQuiz === "string", file, '"afterQuiz" must be text (markdown)');
   const ids = new Set([...widgets.map((w) => w.id), ...(tryIt ? ["sort-try"] : []), ...(breaksSort ? ["sort-breaks"] : [])]);
@@ -126,8 +138,10 @@ for (const file of files) {
   // requires: [lesson numbers] this lesson needs first. Checked against the other lessons below.
   const requires = readRequires(data.requires, file, need);
 
-  lessons.push({ slug, file, title: data.title, minutes: data.minutes, order: data.order, summary: data.summary ?? "", draft: data.draft === true, requires, placed, tryIt, breaksSort, widgets, quiz, ...sections });
+  lessons.push({ slug, file, unitField: data.unit, premiumField: data.premium, title: data.title, minutes: data.minutes, order: data.order, summary: data.summary ?? "", draft: data.draft === true, requires, placed, tryIt, breaksSort, widgets, quiz, ...sections });
 }
+
+const units = buildUnits(lessons, need);
 
 // Every lesson a lesson needs must exist, be published and come earlier.
 const byOrder = new Map(lessons.map((l) => [l.order, l]));
@@ -136,8 +150,45 @@ for (const l of lessons) {
   for (const n of l.requires) {
     const r = byOrder.get(n);
     if (!need(r, l.file, `"requires" lists lesson ${n}, but there is no lesson ${n}`)) continue;
-    need(!r.draft, l.file, `"requires" lists lesson ${n}, which is a draft (not on the home page)`);
+    // A published lesson can't need a hidden one. Drafts (e.g. a draft unit's lessons) may need each other.
+    need(!r.draft || l.draft, l.file, `"requires" lists lesson ${n}, which is a draft (not on the home page)`);
     need(n < l.order, l.file, `"requires" lists lesson ${n}, which isn't earlier than this lesson (${l.order})`);
+  }
+}
+
+// "Catch me up" starting points: sample:<key> means that sample AI reply from the unit's tester settings.
+for (const l of lessons) {
+  for (const w of l.widgets.filter((x) => x.kind === "scamTester")) {
+    const c = units.find((u) => u.unit === l.unit)?.tester;
+    const raw = w.catchUpRaw;
+    delete w.catchUpRaw;
+    if (!need(c, l.file, "uses scamTester but its unit has no Scam Rule Tester settings")) continue;
+    for (const st of w.steps) need(c.prompts[st] || c.sampleReplies[st], l.file, `scamTester step "${st}" has no matching prompt or sample reply`);
+    const done = units.find((u) => u.unit === l.unit).done;
+    for (const n of [...w.checklist, ...(raw.checklist ?? [])]) need(Number.isInteger(n) && n >= 1 && n <= done.length, l.file, `checklist item ${n} doesn't exist (the unit's Done checklist has ${done.length})`);
+    const lines = (v, part) =>
+      (Array.isArray(v) ? v : v === undefined ? [] : [v])
+        .map((x) => {
+          const m = String(x).match(/^sample:(\w+)$/);
+          if (!m) return String(x).trim();
+          const r = c.sampleReplies[m[1]];
+          need(r && r[part], l.file, `catchUp ${part}: "${x}" has no sample ${part} for "${m[1]}"`);
+          return (r?.[part] ?? "").trim();
+        })
+        .filter(Boolean)
+        .join("\n");
+    const blockAt = raw.blockAt ?? c.slider.start;
+    need(Number.isInteger(blockAt) && blockAt >= c.slider.min && blockAt <= c.slider.max, l.file, `catchUp "blockAt" must be a whole number from ${c.slider.min} to ${c.slider.max}`);
+    need(raw.finalRuns === undefined || (Number.isInteger(raw.finalRuns) && raw.finalRuns >= 0), l.file, 'catchUp "finalRuns" must be 0 or more');
+    w.catchUp = {
+      rulesText: lines(raw.rules, "rules"),
+      examplesText: lines(raw.examples, "examples"),
+      blockAt,
+      runTraining: raw.runTraining === true,
+      finalRuns: raw.finalRuns ?? 0,
+      learned: raw.learned === true,
+      checklist: raw.checklist ?? [],
+    };
   }
 }
 for (const l of lessons) delete l.file;
@@ -149,5 +200,6 @@ if (problems.length) {
 
 lessons.sort((a, b) => a.order - b.order);
 fs.writeFileSync(outFile, JSON.stringify(lessons, null, 2));
+fs.writeFileSync(unitsFile, JSON.stringify(units, null, 2));
 const drafts = lessons.filter((l) => l.draft).length;
-console.log(`Built ${lessons.length} lesson(s)${drafts ? ` (${drafts} draft)` : ""} -> lib/lessons.generated.json`);
+console.log(`Built ${lessons.length} lesson(s)${drafts ? ` (${drafts} draft)` : ""} in ${units.length} unit(s)${useFixtures ? " WITH TEST OVERRIDES from content-fixtures/" : ""} -> lib/lessons.generated.json, lib/units.generated.json`);

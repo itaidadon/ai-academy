@@ -108,4 +108,28 @@ export type CompareData = {
   fix: { button: string; text: string; answer: string; reveal: string } | null;
 };
 
-export type WidgetData = (TrainTestData | ThresholdData | NextWordData | CompareData) & { pos: number };
+// ---- Scam Rule Tester inside a lesson (unit 3). Its settings come from the unit.
+export type CatchUp = {
+  rulesText: string;
+  examplesText: string;
+  blockAt: number;
+  runTraining: boolean;
+  finalRuns: number;
+  learned: boolean;
+  /** Done checklist boxes ticked (1-based). */
+  checklist: number[];
+};
+export type ScamTesterData = {
+  kind: "scamTester";
+  id: string;
+  place: WidgetPlace;
+  /** The tab this lesson opens on and highlights. */
+  panel: "messages" | "rules" | "learn" | "try" | "card";
+  /** Prompt names that get "Copy prompt" / "Use a sample AI reply" buttons here. */
+  steps: string[];
+  /** Done checklist items this lesson is about (1-based). */
+  checklist: number[];
+  catchUp: CatchUp;
+};
+
+export type WidgetData = (TrainTestData | ThresholdData | NextWordData | CompareData | ScamTesterData) & { pos: number };

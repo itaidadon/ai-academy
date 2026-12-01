@@ -102,7 +102,7 @@ quiz:
 
 ## Core idea
 
-An AI assistant is the chatbot from lesson 6, with a chat window. Whatever you send it is called a **prompt**.
+An AI assistant is the chatbot from lesson 1.6, with a chat window. Whatever you send it is called a **prompt**.
 
 Here's the key thing. The AI can't see you, your screen or your homework sheet. It only has three things: your prompt, the earlier messages in that chat, and what it learned in training. And because it predicts likely text, a vague prompt gets a vague, generic guess.
 

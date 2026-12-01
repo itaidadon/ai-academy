@@ -17,7 +17,13 @@ export type Lesson = {
   slug: string;
   title: string;
   minutes: number;
+  /** Running number: the lesson's id for requires, saved progress and order. Not shown. */
   order: number;
+  /** Unit number (null only for draft test pages). */
+  unit: number | null;
+  /** What learners see: "Unit.Lesson", like "3.2" (drafts: their running number). */
+  label: string;
+  premium: boolean;
   summary: string;
   /** Drafts are hidden from the home page but their address still works (for QA). */
   draft: boolean;
@@ -59,4 +65,9 @@ export function getLesson(slug: string): Lesson | undefined {
 /** Which lessons each lesson needs, by lesson number. */
 export function getRequiresMap(): Record<number, number[]> {
   return Object.fromEntries(lessons.map((l) => [l.order, l.requires]));
+}
+
+/** Label for a running lesson number, like 9 -> "2.1". */
+export function labelOf(n: number): string {
+  return lessons.find((l) => l.order === n)?.label ?? String(n);
 }

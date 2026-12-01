@@ -392,6 +392,7 @@ unit: 3
 title: "Scam message detector"
 lessons: [13, 19]          # optional: first and last running number in this unit
 premium: true              # premium badge on the unit and its lessons (open to everyone in the beta)
+draft: true                # optional: hide the whole unit (see below)
 blurb: "One line under the unit title on the home page."
 suggestedFirst: []         # e.g. unit 4 has [3]: shows "Suggested first: Unit 3". Nothing is locked by it.
 words:                     # "Words you know": 3–5 terms
@@ -422,6 +423,13 @@ Every section and field after `title` is optional: a unit with no summary text s
 summary page ("You finished unit 1") and the Next button. The **Next** button always goes from a
 unit's last lesson to its summary page, then to the next unit's first lesson. The app writes the
 button, so "What's next" only needs the words.
+
+**Hiding a unit until it's ready — `draft: true`.** Add `draft: true` to a unit file to keep the
+unit and all its lessons off the home page, out of the Next buttons and without a summary page.
+Their lesson addresses still work, with a "Draft" badge, so QA can test them. Lessons in a draft
+unit may `require` each other; a published lesson can't require a draft one. Remove the line to
+publish the unit. (Unit 4 is a draft until the Dec 5 checkpoint.) While a unit is hidden, the
+previous unit's summary page ends with "All lessons" instead of a Next button.
 
 **Numbers in "What you built"** come from the learner's own device. They are filled in where you
 write these words in curly brackets:

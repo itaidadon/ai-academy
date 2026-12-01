@@ -20,9 +20,13 @@ next-env.d.ts
 
 # generated from content/lessons at build time
 lib/lessons.generated.json
+lib/units.generated.json
 
 # misc
 .DS_Store
 npm-debug.log*
 *.pem
 lib/projects.generated.json
+
+# test-only content overrides (scripts/tests/units.test.ts makes and removes them)
+content-fixtures/

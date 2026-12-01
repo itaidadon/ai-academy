@@ -121,7 +121,7 @@ If you tried every line, you saw that none gets every hour right.
 
 One sensor plus one line can't tell a shadow from nightfall. Good physical AI uses more than that. It might wait for several readings in a row, use more than one sensor, or learn from lots of examples of what "really dark" looks like.
 
-That last idea is coming up. In premium project 2, you'll build a gadget that learns light scenes from examples.
+That last idea is coming up. In Unit 5, Robot eye, you'll build a gadget that learns light scenes.
 
 ## Go deeper
 

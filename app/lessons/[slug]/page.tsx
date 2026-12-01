@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type * as React from "react";
-import { ArrowLeft, Clock, Footprints, TriangleAlert, Telescope } from "lucide-react";
+import { ArrowLeft, Clock, Crown, Footprints, TriangleAlert, Telescope } from "lucide-react";
 import { getEveryLesson, getLesson } from "@/lib/lessons";
 import { TryItSort } from "@/components/lesson/try-it-sort";
 import { Quiz } from "@/components/lesson/quiz";
@@ -10,6 +10,8 @@ import { LessonWidget } from "@/components/lesson/widgets/lesson-widget";
 import { Badge } from "@/components/ui/badge";
 import { DoneMark, LockGate, NextNav, OnlyWhenOpen } from "@/components/progress/lock";
 import { chainFor, nextAfter } from "@/lib/locks";
+import { getUnit } from "@/lib/units";
+import { LessonTester } from "@/components/lesson/lesson-tester";
 
 // Every lesson page is built ahead of time. Unknown lesson addresses show "not found".
 export const dynamicParams = false;
@@ -48,13 +50,23 @@ function Markdown({ html, widgets }: { html: string; widgets?: Record<string, Re
 export default async function LessonPage({ params }: Props) {
   const lesson = getLesson((await params).slug);
   if (!lesson) notFound();
+  const unit = getUnit(lesson.unit);
   // Sorts and widgets appear in the order their keys are written in the lesson file.
   type Block = { pos: number; key: string; node: React.ReactNode };
   const blocks = (place: "try" | "breaks"): Block[] => {
     const sort = place === "try" ? lesson.tryIt : lesson.breaksSort;
     const list: Block[] = lesson.widgets
       .filter((w) => w.place === place)
-      .map((w) => ({ pos: w.pos, key: w.id, node: <LessonWidget key={w.id} data={w} /> }));
+      .map((w) => ({
+        pos: w.pos,
+        key: w.id,
+        node:
+          w.kind === "scamTester" ? (
+            unit?.tester ? <LessonTester key={w.id} data={w} c={unit.tester} done={unit.done} label={lesson.label} /> : null
+          ) : (
+            <LessonWidget key={w.id} data={w} />
+          ),
+      }));
     if (sort) list.push({ pos: sort.pos, key: `sort-${place}`, node: <TryItSort key={`sort-${place}`} tryIt={sort} place={place} /> });
     return list.sort((a, b) => a.pos - b.pos);
   };
@@ -131,11 +143,16 @@ export default async function LessonPage({ params }: Props) {
           <ArrowLeft aria-hidden="true" className="size-4" /> All lessons
         </Link>
         <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-          <span>Lesson {lesson.order}</span>
+          <span>Lesson {lesson.label}</span>
           <span aria-hidden="true">·</span>
           <Clock aria-hidden="true" className="size-4" />
           <span>{lesson.minutes} min</span>
         </p>
+        {lesson.premium && (
+          <Badge variant="progress" className="mt-2">
+            <Crown aria-hidden="true" className="size-3.5" /> Premium · free during the beta
+          </Badge>
+        )}
         {lesson.draft && (
           <Badge variant="placeholder" className="mt-2">
             Draft: test page, not on the home page

@@ -1,0 +1,109 @@
+---
+title: "Give it a memory"
+minutes: 8
+order: 22
+unit: 4
+premium: true
+requires: [12, 21]
+summary: "Make your poll remember votes. Then find out why they vanish on another device, and who can see them."
+
+tryIt:
+  prompt: "Two ways to save votes: only in this browser, or in a database that everyone shares. Sort each sentence by the one it describes."
+  bins:
+    browser: "Saved in this browser"
+    shared: "Shared by everyone"
+  items:
+    - text: "Your friend's phone sees your vote"
+      answer: shared
+      why: "Only a shared database can show your vote on someone else's device."
+    - text: "The votes vanish when you open the poll on your phone"
+      answer: browser
+      why: "Votes saved in one browser stay on that device. Your phone has its own, empty copy."
+    - text: "Your class sees one total for everyone"
+      answer: shared
+      why: "One total for everyone means every vote goes to the same place: a shared database."
+    - text: "Works with no extra account"
+      answer: browser
+      why: "Saving in the browser is free and needs no sign-up. A shared database needs an account."
+    - text: "Only you see your votes"
+      answer: browser
+      why: "The votes never leave your device, so no one else sees them."
+    - text: "Each vote has to travel to a database on the internet"
+      answer: shared
+      why: "To be shared, a vote has to be stored somewhere everyone's device can reach."
+
+quiz:
+  - question: "Your poll saves votes in this browser. On your laptop it shows 12 votes. On your phone it shows 0. Why?"
+    type: choice
+    options:
+      - text: "The votes are saved on the laptop only"
+        correct: true
+        why: "Each device has its own browser storage. The phone never got the laptop's votes."
+      - text: "The phone deleted the votes"
+        why: "Nothing was deleted. The votes were never on the phone."
+      - text: "The poll doesn't work on phones, only laptops"
+        why: "The poll works. It's just saving votes in a place only the laptop can see."
+  - question: "You want the whole class to see one shared total. What does the poll need?"
+    type: choice
+    options:
+      - text: "A database that every device can reach"
+        correct: true
+        why: "Shared totals mean every vote goes to one place. That's a database's job (lesson 2.4)."
+      - text: "A bigger browser"
+        why: "Any browser only saves for its own device. You need somewhere shared."
+      - text: "A repository"
+        why: "A repository keeps versions of your code, not your voters' answers."
+  - question: "Information that's still there after you close the page, like vote totals, is kept in a ____."
+    type: text
+    answers: ["database", "databases", "a database", "data base"]
+    explanation: "A database. It remembers things after you close the page (lesson 2.4)."
+---
+
+## Core idea
+
+Right now your poll forgets every vote when you reload the page. Let's give it a memory. But first: where is the memory, and who can see it?
+
+**Predict:** you ask ChatGPT to save votes in this browser. You vote 12 times on your laptop. Then you open the same poll on your phone. What number will the phone show?
+
+<!-- screenshot needed: laptop showing the poll with 12 votes -->
+
+<!-- screenshot needed: phone showing the same poll with 0 votes -->
+
+The laptop shows 12 votes. The phone shows **0**. The votes were saved in the laptop's browser, and only there.
+
+<!-- widget: tryIt -->
+
+There are two ways to save votes:
+
+- **In this browser.** Free and simple. Votes stay on one device. No class totals.
+- **In a shared database**, like Supabase (lesson 2.4). Every device sends its vote to one place, so everyone sees one total. It needs an account.
+
+## How it breaks
+
+On another device, your votes are gone. That's not a bug in the poll. It's where the data lives.
+
+So whenever you add a memory, ask two questions: **Where is this saved? Who can see it?**
+
+## After the quiz
+
+**Build it for real (about 20 minutes, optional).**
+
+**Needs a ChatGPT account.** Under 18? Ask a parent's permission first.
+
+1. Save a working copy of your poll first (lesson 4.2).
+2. Ask ChatGPT: "Save the votes in this browser, so they're still there after I reload the page. Show the total for each answer."
+3. Vote a few times. Reload the page. Are the votes still there?
+4. If you can open the poll on another device, try it. What do you see?
+
+**Stretch: shared totals (about 25 minutes more, optional).**
+
+**Needs a Supabase account.** Supabase says it isn't meant for children under 13. Under 18? Ask a parent's permission first.
+
+- Ask ChatGPT to save the votes in Supabase instead, so everyone sees one total.
+- Supabase will give you keys. Never paste a **secret key** into ChatGPT or into your code (lesson 2.4). Lesson 4.5 covers which key can go in a page.
+- Supabase's steps and button names change, so follow its current guide and check each step.
+- Free Supabase projects may pause after about a week with no use. Check Supabase's current free-plan page.
+
+## Go deeper
+
+- Saving in the browser is a good first step. You can test it with no extra account, and nobody else's data is involved.

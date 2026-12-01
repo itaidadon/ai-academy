@@ -1,0 +1,103 @@
+---
+title: "Publish and share"
+minutes: 8
+order: 25
+unit: 4
+premium: true
+requires: [12, 24]
+summary: "Put your poll online with GitHub Pages, share it with one trusted person, and know how to take it down."
+
+tryIt:
+  prompt: "Your poll is online. You send the link to one friend. Who can open it?"
+  bins:
+    can: "Can open it"
+    cant: "Can't open it"
+  items:
+    - text: "The friend you sent it to"
+      answer: can
+      why: "That's who you meant it for."
+    - text: "Anyone your friend forwards it to"
+      answer: can
+      why: "Anyone with the link can open it. You can't control where it goes next."
+    - text: "A stranger who sees the link posted in a big group chat"
+      answer: can
+      why: "Having the link is all it takes. That's how links reach strangers."
+    - text: "Your teacher, if a classmate shows them the link"
+      answer: can
+      why: "Same rule: whoever has the link can open it."
+    - text: "Someone who never gets the link"
+      answer: cant
+      why: "They'd need the link first. But links travel, so share only with people you trust."
+
+quiz:
+  - question: "You shared your poll's link with one friend. Who can open it?"
+    type: choice
+    options:
+      - text: "Anyone who gets the link, including people your friend sends it to"
+        correct: true
+        why: "A public link works for whoever has it. You can't control where it goes next."
+      - text: "Only your friend"
+        why: "Your friend can forward it. Anyone with the link can open it."
+      - text: "Only people you add on GitHub"
+        why: "A published page isn't a private list. Anyone with the link can open it."
+  - question: "You take your poll down. Is everything gone?"
+    type: choice
+    options:
+      - text: "Maybe not. Old versions may stay in the history."
+        correct: true
+        why: "A repository keeps every version (lesson 2.4). So never put anything private in it, even for a minute."
+      - text: "Yes. Taking it down deletes every old version too."
+        why: "Old versions may still be in the repository's history. Plan for that before you publish."
+      - text: "No. The page itself stays online after a takedown."
+        why: "The page itself can be taken down. It's the old versions in the history you can't count on removing."
+  - question: "On GitHub, a saved version with a short note is called a ____."
+    type: text
+    answers: ["commit", "commits", "a commit"]
+    explanation: "A commit: a save point with a short note saying what changed."
+---
+
+## Core idea
+
+Your poll works on your device. Publishing puts it online with a web address. Before you do, know who can see it. Start with a sort.
+
+<!-- widget: tryIt -->
+
+**Why not just share from Canvas?** Canvas may offer a share link, but it may not run your poll or save votes for other people. So we publish with **GitHub Pages** instead. GitHub's terms say you must be 13 or older.
+
+**How publishing works, step by step:**
+
+1. Copy your poll's code from Canvas.
+2. On github.com, make a new repository. Add a file, name it `index.html`, paste your code in, and commit it. A **commit** is a saved version with a short note: a save point (lesson 2.4).
+3. In the repository's settings, find **Pages** and publish from the `main` branch.
+4. The Pages section should then show your poll's web address.
+
+<!-- screenshot needed: GitHub, creating a new file named index.html in a repository -->
+
+<!-- screenshot needed: GitHub repository settings, Pages section -->
+
+Button names on GitHub change from time to time. If yours look different, check GitHub's current help page.
+
+## How it breaks
+
+- **The link reaches strangers.** Anyone with the link can open it, and links get forwarded. Share it with one person you trust.
+- **Old versions stay in the repository.** If you take the page down, old versions may still be in the repository's history. Never put names, keys or anything private in it, even for a minute.
+- **Your code may be public too.** Free Pages may need a public repository, so anyone could read your code.
+- **Your username may show.** Your GitHub username may appear in the web address. Pick a username that isn't your real name.
+
+## After the quiz
+
+**Build it for real (about 20 minutes, optional).**
+
+**Needs a GitHub account (13+).** Under 18? Ask a parent's permission first.
+
+1. Save a working copy of your poll (lesson 4.2), and run your test list from lesson 4.4.
+2. Check it once more: no comment box, no names, no secret keys (lesson 4.5).
+3. Follow the four publishing steps above.
+4. Open the web address yourself. Run your test list again on the live page.
+5. Share the link with **one** trusted person. Ask them to try to break it.
+
+**Taking it down:** check GitHub's current help page for how to turn off Pages or delete the repository. Remember that old versions may stay in the repository's history.
+
+## Go deeper
+
+- **Take it down when you're done.** A poll for one evening doesn't need to stay online for months. Fewer live links means fewer places for it to travel.

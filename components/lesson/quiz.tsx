@@ -150,7 +150,7 @@ function TextQ({ q, onResult }: { q: TextQuestion; onResult: (r: Result | null) 
 }
 
 /** lesson: the lesson number. Getting every question right marks it done on this device. */
-export function Quiz({ questions, lesson }: { questions: QuizQuestion[]; lesson?: number }) {
+export function Quiz({ questions, lesson, title = "Quick check", completeText }: { questions: QuizQuestion[]; lesson?: number; title?: string; completeText?: string }) {
   const [results, setResults] = React.useState<Record<string, boolean>>({});
   const [round, setRound] = React.useState(0); // bump to reset everything
   const correct = Object.values(results).filter(Boolean).length;
@@ -173,7 +173,7 @@ export function Quiz({ questions, lesson }: { questions: QuizQuestion[]; lesson?
     <section aria-labelledby="quiz-title">
       {/* With JavaScript off there's no shuffle, so show the options in their normal order. */}
       <noscript dangerouslySetInnerHTML={{ __html: "<style>.quiz-options{visibility:visible!important}</style>" }} />
-      <h2 id="quiz-title" className="text-xl font-bold">Quick check</h2>
+      <h2 id="quiz-title" className="text-xl font-bold">{title}</h2>
       <p className="mt-1 text-muted-foreground">
         {total} questions. No timer, no lives — retry as often as you like.
       </p>
@@ -203,7 +203,7 @@ export function Quiz({ questions, lesson }: { questions: QuizQuestion[]; lesson?
       <div aria-live="polite" className="mt-4 flex flex-wrap items-center gap-3">
         {correct === total && total > 0 && (
           <p className="rounded-pill bg-progress px-4 py-2 font-semibold text-progress-foreground">
-            All {total} right — lesson complete!
+            {completeText ?? `All ${total} right — lesson complete!`}
           </p>
         )}
         {Object.keys(results).length > 0 && (

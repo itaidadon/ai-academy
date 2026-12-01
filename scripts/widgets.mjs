@@ -348,8 +348,10 @@ export function readWidgets(data, file, need) {
 // build stops and names it. Aliases accepted above are allowed here too.
 const L = (s) => new Set(s.split(/\s+/).filter(Boolean));
 const ALLOWED = {
-  lesson: L("title minutes order summary draft requires tryIt breaksSort quiz afterQuiz trainTest thresholdSlider nextWord nextWordCompare trainAndTest threshold nextWordPicker compare"),
+  lesson: L("title minutes order summary draft requires unit premium scamTester tryIt breaksSort quiz afterQuiz trainTest thresholdSlider nextWord nextWordCompare trainAndTest threshold nextWordPicker compare"),
   sort: L("place title prompt bins items"),
+  scamTester: L("place panel steps checklist catchUp"),
+  catchUp: L("rules examples blockAt runTraining finalRuns learned checklist"),
   sortItem: L("text answer why"),
   question: L("question type options answers explanation"),
   option: L("text correct why"),
@@ -389,6 +391,8 @@ function checkOptions(opts, where, need) {
 
 export function checkUnknownKeys(data, file, need) {
   keys(data, "lesson", file, need);
+  keys(data.scamTester, "scamTester", `${file} (scamTester)`, need);
+  keys(data.scamTester?.catchUp, "catchUp", `${file} (scamTester catchUp)`, need);
   for (const k of ["tryIt", "breaksSort"]) {
     if (!data[k]) continue;
     keys(data[k], "sort", `${file} (${k})`, need);

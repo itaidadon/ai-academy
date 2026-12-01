@@ -1,0 +1,102 @@
+---
+title: "One change at a time"
+minutes: 8
+order: 21
+unit: 4
+premium: true
+requires: [20]
+summary: "Grow your poll with small changes, check each one, and keep a working copy. See what one big prompt does."
+
+tryIt:
+  prompt: "Your one-question poll works. Sort each request: one small change, or too much at once?"
+  bins:
+    small: "One small change"
+    tooMuch: "Too much at once"
+  items:
+    - text: "Add a second question: beach or mountains?"
+      answer: small
+      why: "One change. If something breaks, you know what caused it."
+    - text: "Add 3 questions, change the colors, add a results page and make it work on phones."
+      answer: tooMuch
+      why: "Four changes at once. If something breaks, which one did it?"
+    - text: "Make the buttons bigger."
+      answer: small
+      why: "One change, easy to check: are the buttons bigger, and do they still work?"
+    - text: "Redo the whole thing but better."
+      answer: tooMuch
+      why: "That could change everything, including the parts that already worked."
+    - text: "Change the thank-you message to \"Thanks! Vote again tomorrow.\""
+      answer: small
+      why: "One clear change. You can check it in a few seconds."
+    - text: "Add sound, a timer, dark mode and a leaderboard."
+      answer: tooMuch
+      why: "Lots of new parts at once. Add them one at a time, and test each."
+
+quiz:
+  - question: "You sent one big change prompt, and now the buttons don't work. What should you do first?"
+    type: choice
+    options:
+      - text: "Go back to your saved copy"
+        correct: true
+        why: "The saved copy is your save point. Small steps show you which change breaks things."
+      - text: "Send an even bigger prompt that fixes everything"
+        why: "More changes at once makes it even harder to tell what went wrong."
+      - text: "Start a brand-new app from scratch"
+        why: "You'd lose what already worked. Go back to the last working copy instead."
+  - question: "Why check the poll after every change?"
+    type: choice
+    options:
+      - text: "So you know which change broke it"
+        correct: true
+        why: "If you check after each change, the problem is always the last one you made."
+      - text: "Because ChatGPT forgets your app after each change"
+        why: "That's not the reason. You check so you can catch problems while they're easy to find."
+      - text: "To use up fewer messages"
+        why: "Checking isn't about messages. It's about knowing what each change did."
+  - question: "A saved working copy you can go back to is like a save ____ in a game."
+    type: text
+    answers: ["point", "points", "save point", "checkpoint", "checkpoints"]
+    explanation: "A save point. Like the versions in a repository (lesson 2.4), it lets you undo a bad change."
+---
+
+## Core idea
+
+Your poll works. Now make it bigger, without breaking it. Start by sorting some change requests.
+
+<!-- widget: tryIt -->
+
+Two habits keep your app working:
+
+1. **One change per prompt.** Ask for one thing. Check it. Then ask for the next.
+2. **Save a working copy.** When the poll works, copy all its code into a notes file with a short note, like "v1: one question works". It's a save point, like the versions in a repository from lesson 2.4.
+
+Before: a one-question poll that works.
+
+<!-- screenshot needed: before — working 1-question poll in Canvas -->
+
+After one small prompt ("Add a second question: beach or mountains?"): two questions, both buttons still work.
+
+<!-- screenshot needed: after — the same poll with a second question added -->
+
+## How it breaks
+
+One big prompt changes many things at once. Something that worked stops working, and you can't tell which change did it.
+
+<!-- screenshot needed: poll broken after one big change prompt (buttons no longer work) -->
+
+The fix: go back to your saved working copy, start again from there, and ask for one change at a time.
+
+## After the quiz
+
+**Build it for real (about 15 minutes, optional).**
+
+**Needs a ChatGPT account.** Under 18? Ask a parent's permission first.
+
+1. Open your poll from lesson 4.1. Copy its code into a notes file. Write "v1: one question works".
+2. Add 3 more questions, **one prompt each**. After each one, tap every button.
+3. Each time it still works, save a new copy: "v2", "v3", "v4".
+4. If something breaks, go back to the last working copy and try a smaller change. Ask ChatGPT to continue from that code.
+
+## Go deeper
+
+- The notes file is a simple version of what a repository does for you. In lesson 4.6 you'll put your code in a real one on GitHub.

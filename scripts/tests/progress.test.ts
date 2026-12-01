@@ -49,7 +49,7 @@ const published = lessons.filter((l) => !l.draft);
 eq(
   "approved map: 3->[2]; 7, 9, 10->[6]; 11->[4]; others []",
   Object.fromEntries(published.map((l) => [l.order, l.requires])),
-  { 1: [], 2: [], 3: [2], 4: [], 5: [], 6: [], 7: [6], 8: [], 9: [6], 10: [6], 11: [4], 12: [] }
+  { 1: [], 2: [], 3: [2], 4: [], 5: [], 6: [], 7: [6], 8: [], 9: [6], 10: [6], 11: [4], 12: [], 13: [1, 4], 14: [9, 13], 15: [14], 16: [15], 17: [16], 18: [17], 19: [18] }
 );
 const p1 = projects.find((p) => p.slug.startsWith("p1-"))!;
 eq("approved map: project 1 -> [1, 4, 9]", p1.requires, [1, 4, 9]);
@@ -85,13 +85,15 @@ eq("every requires points at an earlier, published lesson", published.every((l) 
   eq("project 1 full chain includes indirect lesson 6", chain, [1, 4, 6, 9]);
   eq("project 1, fresh device: everything, in order", missingLessons(chain, []), [1, 4, 6, 9]);
   eq("project 1 without lessons 6 and 9", missingLessons(chain, [1, 4]), [6, 9]);
-  eq("project 1 message", `Finish ${thenList(missingLessons(chain, [1, 4]))} first`, "Finish lesson 6, then lesson 9 first");
+  const labelOf = (n: number) => (lessons as (Built & { label: string })[]).find((l) => l.order === n)!.label;
+  eq("labels: 6 -> 1.6, 9 -> 2.1, 12 -> 2.4", [6, 9, 12].map(labelOf), ["1.6", "2.1", "2.4"]);
+  eq("project 1 message", `Finish ${thenList(missingLessons(chain, [1, 4]).map(labelOf))} first`, "Finish lesson 1.6, then lesson 2.1 first");
   eq("project 1 opens with all four", missingLessons(chain, [1, 4, 6, 9]), []);
   eq("deeper chains work too", fullChain([5], { 5: [4], 4: [2, 3], 3: [1], 2: [1] }), [1, 2, 3, 4, 5]);
   eq("loops can't hang", fullChain([2], { 1: [2], 2: [1] }), [1, 2]);
-  eq("home label: one", needsLabel([2]), "Needs lesson 2");
-  eq("home label: two", needsLabel([6, 9]), "Needs lessons 6 and 9");
-  eq("home label: many", needsLabel([1, 4, 6, 9]), "Needs lessons 1, 4, 6 and 9");
+  eq("home label: one", needsLabel(["1.2"]), "Needs lesson 1.2");
+  eq("home label: two", needsLabel(["1.6", "2.1"]), "Needs lessons 1.6 and 2.1");
+  eq("home label: many", needsLabel(["1.1", "1.4", "1.6", "2.1"]), "Needs lessons 1.1, 1.4, 1.6 and 2.1");
 }
 
 // --- Clear and under 13 remove finished lessons too (and so re-lock)

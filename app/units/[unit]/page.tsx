@@ -1,0 +1,118 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, BookOpen, Crown, Hammer, Lightbulb, MoveRight } from "lucide-react";
+import { getUnit, getUnits } from "@/lib/units";
+import { nextAfterUnit } from "@/lib/locks";
+import { Quiz } from "@/components/lesson/quiz";
+import { NextNav, UnitProgress } from "@/components/progress/lock";
+import { BuiltText } from "@/components/unit/built-text";
+import { Badge } from "@/components/ui/badge";
+
+// One summary page per unit, built ahead of time: /units/1, /units/2, ...
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return getUnits().map((u) => ({ unit: String(u.unit) }));
+}
+
+type Props = { params: Promise<{ unit: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const u = getUnit(Number((await params).unit));
+  return u ? { title: `Unit ${u.unit} summary: ${u.title}` } : {};
+}
+
+/** Summary HTML comes from our own markdown files in the repo (trusted content). */
+function Markdown({ html }: { html: string }) {
+  return <div className="prose-lesson" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+export default async function UnitSummaryPage({ params }: Props) {
+  const u = getUnit(Number((await params).unit));
+  if (!u) notFound();
+  const next = nextAfterUnit(u.unit);
+
+  return (
+    <article className="flex flex-col gap-8 sm:gap-[var(--space-section)]">
+      <header>
+        <Link href="/" className="inline-flex items-center gap-1 rounded-sm text-sm font-semibold text-primary hover:underline">
+          <ArrowLeft aria-hidden="true" className="size-4" /> All lessons
+        </Link>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Unit {u.unit} summary</p>
+          {u.premium && (
+            <Badge variant="progress">
+              <Crown aria-hidden="true" className="size-3.5" /> Premium · free during the beta
+            </Badge>
+          )}
+        </div>
+        <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">{u.title}</h1>
+        <UnitProgress lessons={u.lessons} />
+        <p className="mt-3 text-lg">You&apos;ve reached the end of unit {u.unit}.</p>
+      </header>
+
+      {u.learned && (
+        <section aria-labelledby="learned-title">
+          <h2 id="learned-title" className="flex items-center gap-2 text-xl font-bold">
+            <Lightbulb aria-hidden="true" className="size-5 text-primary" /> What you learned
+          </h2>
+          <div className="mt-3">
+            <Markdown html={u.learned} />
+          </div>
+        </section>
+      )}
+
+      {u.built && (
+        <section aria-labelledby="built-title" className="max-w-[calc(var(--measure)+3rem)] rounded-lg border-2 border-progress bg-progress-soft p-5 sm:p-6">
+          <h2 id="built-title" className="flex items-center gap-2 text-xl font-bold">
+            <Hammer aria-hidden="true" className="size-5" /> What you built
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">Your own numbers, from this device.</p>
+          <div className="mt-3">
+            <BuiltText html={u.built} lessons={u.lessons} tester={u.tester} doneCount={u.done.length} />
+          </div>
+        </section>
+      )}
+
+      {u.recap.length > 0 && <Quiz questions={u.recap} title="Recap check" completeText={`All ${u.recap.length} right. Nice recap!`} />}
+
+      {u.words.length > 0 && (
+        <section aria-labelledby="words-title">
+          <h2 id="words-title" className="flex items-center gap-2 text-xl font-bold">
+            <BookOpen aria-hidden="true" className="size-5 text-primary" /> Words you know
+          </h2>
+          <dl className="mt-3 grid max-w-[calc(var(--measure)+3rem)] gap-3">
+            {u.words.map((w) => (
+              <div key={w.term} className="rounded-md border bg-card p-3">
+                <dt className="font-bold">{w.term}</dt>
+                <dd className="text-muted-foreground">{w.meaning}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
+      {u.next && (
+        <section aria-labelledby="next-title">
+          <h2 id="next-title" className="flex items-center gap-2 text-xl font-bold">
+            <MoveRight aria-hidden="true" className="size-5 text-primary" /> What&apos;s next
+          </h2>
+          <div className="mt-3">
+            <Markdown html={u.next} />
+          </div>
+        </section>
+      )}
+
+      {next ? (
+        <NextNav {...next} />
+      ) : (
+        <p>
+          <Link href="/" className="inline-flex min-h-11 items-center gap-1 rounded-sm font-semibold text-primary underline underline-offset-4 hover:no-underline">
+            <ArrowLeft aria-hidden="true" className="size-4" /> All lessons
+          </Link>
+        </p>
+      )}
+    </article>
+  );
+}

@@ -60,16 +60,16 @@ export function missingLessons(chain: number[], done: readonly number[]): number
   return chain.filter((n) => !d.has(n));
 }
 
-/** "lesson 2" / "lesson 6, then lesson 9" / "lesson 1, then lesson 4, then lesson 6". */
-export function thenList(nums: number[]): string {
-  return nums.map((n) => `lesson ${n}`).join(", then ");
+/** Takes lesson labels ("1.2"): "lesson 1.2" / "lesson 1.6, then lesson 2.1". */
+export function thenList(labels: string[]): string {
+  return labels.map((n) => `lesson ${n}`).join(", then ");
 }
 
-/** Short label for the home list: "Needs lesson 2" / "Needs lessons 6 and 9" / "Needs lessons 1, 4 and 9". */
-export function needsLabel(nums: number[]): string {
-  if (nums.length === 0) return "";
-  if (nums.length === 1) return `Needs lesson ${nums[0]}`;
-  return `Needs lessons ${nums.slice(0, -1).join(", ")} and ${nums[nums.length - 1]}`;
+/** Short label for the home list: "Needs lesson 1.2" / "Needs lessons 1.6 and 2.1" / "Needs lessons 1.1, 1.4 and 2.1". */
+export function needsLabel(labels: string[]): string {
+  if (labels.length === 0) return "";
+  if (labels.length === 1) return `Needs lesson ${labels[0]}`;
+  return `Needs lessons ${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
 }
 
 /** Saved work on project 1 (this device only). The home page reads it for "not started / in progress / done". */

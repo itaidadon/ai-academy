@@ -6,6 +6,7 @@ import path from "node:path";
 import matter from "gray-matter";
 import { marked } from "marked";
 import { lessonNumbers, readRequires } from "./requires.mjs";
+import { readTester } from "./tester.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const dir = path.join(root, "content", "projects");
@@ -17,7 +18,6 @@ const str = (v) => (v == null ? "" : String(v));
 
 const TOP = new Set("title minutes minutesLabel premium order summary requires done steps scamRuleTester draft".split(" "));
 const STEP = new Set("id title minutes action expect sample checklist".split(" "));
-const TESTER = new Set("rules examples learner slider finalTest tryMessages prompts messages sampleReplies".split(" "));
 // Sections only for the team, never shown to learners.
 const HIDDEN = new Set(["test log"]);
 
@@ -33,45 +33,7 @@ function sections(body) {
   return out.filter((s) => s.title || s.md.trim());
 }
 
-function tester(t, file) {
-  for (const k of Object.keys(t)) need(TESTER.has(k), file, `unknown setting "${k}" in scamRuleTester`);
-  const r = t.rules ?? {};
-  const sl = t.slider ?? {};
-  const msgs = (t.messages ?? []).map((m, i) => {
-    need(["train", "test"].includes(m.set), file, `message ${i + 1} needs "set: train" or "set: test"`);
-    need(["scam", "ok"].includes(m.label), file, `message ${i + 1} needs "label: scam" or "label: ok"`);
-    need(m.text, file, `message ${i + 1} needs "text"`);
-    return { id: str(m.id ?? `m${i + 1}`), set: m.set, label: m.label, text: str(m.text) };
-  });
-  need(msgs.some((m) => m.set === "train") && msgs.some((m) => m.set === "test"), file, "scamRuleTester needs both train and test messages");
-  const replies = {};
-  for (const [k, v] of Object.entries(t.sampleReplies ?? {}))
-    replies[k] = { note: str(v.note), rules: str(v.rules), examples: str(v.examples) };
-  return {
-    rules: {
-      defaultBlockAt: Number(r.defaultBlockAt ?? 3),
-      minPoints: Number(r.minPoints ?? -5),
-      maxPoints: Number(r.maxPoints ?? 5),
-      maxRules: Number(r.maxRules ?? 300),
-      skippedLine: str(r.skippedLine || "Line {n} skipped: couldn't find '= points'."),
-      outOfRange: str(r.outOfRange || "Line {n} skipped: points must be a whole number from -5 to 5."),
-    },
-    examples: {
-      maxLines: Number(t.examples?.maxLines ?? 50),
-      maxChars: Number(t.examples?.maxChars ?? 200),
-      refuseMessage: str(t.examples?.refuseMessage || "Use made-up messages only."),
-    },
-    learner: { blockAtPercent: Number(t.learner?.blockAtPercent ?? 50), topClues: Number(t.learner?.topClues ?? 10) },
-    slider: { min: Number(sl.min ?? 1), max: Number(sl.max ?? 10), start: Number(sl.start ?? r.defaultBlockAt ?? 3) },
-    finalTest: { warning: str(t.finalTest?.warning), runCounterNote: str(t.finalTest?.runCounterNote) },
-    tryMessages: (t.tryMessages ?? []).map(str),
-    prompts: Object.fromEntries(Object.entries(t.prompts ?? {}).map(([k, v]) => [k, str(v).trim()])),
-    sampleReplies: replies,
-    messages: msgs,
-  };
-}
-
-const lessonsByNumber = lessonNumbers(path.join(root, "content", "lessons"));
+const lessonsByNumber = lessonNumbers();
 const projects = [];
 const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".md")).sort() : [];
 for (const file of files) {
@@ -91,7 +53,7 @@ for (const file of files) {
     need(s.id && s.title, file, `step ${i + 1} needs "id" and "title"`);
     return { id: str(s.id), title: str(s.title), minutes: Number(s.minutes ?? 0), sample: str(s.sample), checklist: (s.checklist ?? []).map(Number) };
   });
-  const t = data.scamRuleTester ? tester(data.scamRuleTester, file) : null;
+  const t = data.scamRuleTester ? readTester(data.scamRuleTester, file, need) : null;
   steps.forEach((s, i) => {
     if (s.sample && t) need(t.prompts[s.sample] && t.sampleReplies[s.sample], file, `step ${i + 1} has sample "${s.sample}" but no matching prompt and sample reply`);
   });

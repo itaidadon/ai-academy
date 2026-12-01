@@ -187,10 +187,17 @@ const TABS = [
   { id: "card", label: "My detector card", icon: IdCard },
 ] as const;
 
-export function ScamTester({ c, done }: { c: TesterConfig; done: string[] }) {
+/**
+ * highlight: in a unit 3 lesson, the tab this lesson is about. It opens on that tab when the
+ * page loads and marks it "This lesson". Saved work is shared by every lesson.
+ */
+export function ScamTester({ c, done, highlight, toolbar }: { c: TesterConfig; done: string[]; highlight?: string; toolbar?: React.ReactNode }) {
   const { s, settings, train, test } = useTester(c, done.length);
   const tabRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
   const tab = TABS.some((t) => t.id === s.tab) ? s.tab : "messages";
+  React.useEffect(() => {
+    if (highlight) setScam({ tab: highlight });
+  }, [highlight]);
 
   function onTabKey(e: React.KeyboardEvent, i: number) {
     const n = TABS.length;
@@ -221,6 +228,7 @@ export function ScamTester({ c, done }: { c: TesterConfig; done: string[] }) {
         </Button>
       </div>
       <p className="mt-1 text-sm text-muted-foreground">Your work is saved in this browser only. Nothing is posted or shared.</p>
+      {toolbar}
 
       <div role="tablist" aria-label="Tester sections" className="mt-3 flex flex-wrap gap-1">
         {TABS.map((t, i) => {
@@ -246,6 +254,11 @@ export function ScamTester({ c, done }: { c: TesterConfig; done: string[] }) {
               )}
             >
               <Icon aria-hidden="true" className="size-4" /> {t.label}
+              {highlight === t.id && (
+                <span className={cn("ml-1 rounded-pill px-2 text-xs", on ? "bg-progress text-progress-foreground" : "bg-progress-soft text-foreground")}>
+                  This lesson
+                </span>
+              )}
             </button>
           );
         })}
@@ -670,11 +683,12 @@ function CardPanel({ c, s, train, test, settings, done }: { c: TesterConfig; s: 
 }
 
 // ----------------------------------------------------- checklist (page)
-export function DoneChecklist({ c, done }: { c: TesterConfig; done: string[] }) {
+/** only: show just these items (1-based), e.g. the ones a lesson is about. */
+export function DoneChecklist({ c, done, only }: { c: TesterConfig; done: string[]; only?: number[] }) {
   const { s } = useTester(c, done.length);
   return (
     <ul className="grid gap-2">
-      {done.map((d, i) => (
+      {done.map((d, i) => (only && !only.includes(i + 1) ? null :
         <li key={i}>
           <label className="flex cursor-pointer items-start gap-3 rounded-md border-2 bg-card p-3">
             <input

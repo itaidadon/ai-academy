@@ -1,0 +1,96 @@
+---
+title: "Test like a stranger"
+minutes: 8
+order: 23
+unit: 4
+premium: true
+requires: [4, 7, 22]
+summary: "Test your poll the way a stranger would use it. Find the bugs, describe them clearly, and don't trust \"Fixed!\" until you've checked."
+
+breaksSort:
+  title: "Which test finds a bug?"
+  prompt: "This poll has 3 bugs: it accepts an empty answer, one button does nothing, and the total is wrong. Sort each test step: does it find a bug, or miss it?"
+  bins:
+    finds: "Finds a bug"
+    misses: "Misses it"
+  items:
+    - text: "Press Vote without picking an answer"
+      answer: finds
+      why: "A stranger might do this. The poll accepts the empty answer, and that's a bug."
+    - text: "Tap each button once. Check the total goes up by 1 each time."
+      answer: finds
+      why: "This finds the button that does nothing, and a total that's wrong."
+    - text: "Vote 3 times, count the votes yourself and compare with the total"
+      answer: finds
+      why: "Your own count shows the total is wrong."
+    - text: "Look at the page and check the colors look nice"
+      answer: misses
+      why: "Looking isn't testing. All three bugs only show up when you use the poll."
+    - text: "Ask ChatGPT: \"Does my poll work?\""
+      answer: misses
+      why: "It may say yes. Sounding sure isn't the same as being right (lesson 1.7)."
+    - text: "Read the question to check the spelling"
+      answer: misses
+      why: "Good to do, but none of the 3 bugs are spelling mistakes."
+
+quiz:
+  - question: "ChatGPT says \"Fixed!\" What should you do next?"
+    type: choice
+    options:
+      - text: "Run your test list again"
+        correct: true
+        why: "\"Fixed!\" isn't proof. Only your test shows whether the bug is gone."
+      - text: "Move on. It said it's fixed."
+        why: "Sounding sure isn't the same as being right (lesson 1.7). Check it."
+      - text: "Ask ChatGPT if it's really sure"
+        why: "It may just say yes again. Your own test is the check that counts."
+  - question: "Which bug report will help ChatGPT most?"
+    type: choice
+    options:
+      - text: "\"I pressed Vote with no answer picked. I expected a warning. It counted an empty vote.\""
+        correct: true
+        why: "It says what you did, what you expected and what happened. The AI knows exactly what to fix."
+      - text: "\"The vote button is broken. Please fix it.\""
+        why: "Broken how? The AI has to guess, and it may change the wrong thing."
+      - text: "\"Make the poll better.\""
+        why: "That's a vague prompt (lesson 4.1). It doesn't say what's wrong."
+  - question: "A mistake that makes an app work wrong is called a ____."
+    type: text
+    answers: ["bug", "bugs", "a bug", "glitch", "error"]
+    explanation: "A bug. Testing like a stranger is how you find bugs before other people do."
+---
+
+## Core idea
+
+You know how your poll is supposed to work, so you use it the "right" way. A stranger doesn't. They tap things in the wrong order, skip steps and leave answers empty. Test like them.
+
+Imagine a poll with 3 planted bugs: it accepts an empty answer, one button does nothing, and the total is wrong. Which test steps would find them?
+
+<!-- screenshot needed: poll with 3 planted bugs (empty answer accepted, one button does nothing, total wrong) -->
+
+<!-- widget: breaksSort -->
+
+A good **test list** has about 5 steps. Each step says what to do and what should happen. For example: "Tap Pizza once. The Pizza total should go up by 1."
+
+## How it breaks
+
+- **An empty answer breaks the page.** You'd never vote without picking, so you never tried it. A stranger will.
+- **"Fixed!" but it isn't.** ChatGPT may say it fixed a bug when it didn't. It sounds sure either way (lesson 1.7). The only proof is running your test again.
+
+When you find a bug, describe it in three parts: **what you did, what you expected, what happened.**
+
+## After the quiz
+
+**Build it for real (about 20 minutes, optional).**
+
+**Needs a ChatGPT account.** Under 18? Ask a parent's permission first.
+
+1. Save a working copy of your poll first (lesson 4.2).
+2. Write a 5-step test list for your poll. Include one "stranger" step, like voting with no answer picked.
+3. Run every step. Write down what happened.
+4. For each bug, send ChatGPT one bug report: what you did, what you expected, what happened.
+5. When it says "Fixed!", run your whole test list again.
+
+## Go deeper
+
+- Run the whole list again after every fix, not just the step that failed. A fix can break something else, like the side effects you saw in lesson 3.7.

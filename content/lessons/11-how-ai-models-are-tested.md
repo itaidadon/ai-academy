@@ -131,7 +131,7 @@ Think of a school exam. It measures some skills, not all. And if you'd seen the 
 
 So when you see an ad that says "#1 on [some test]", ask three questions: **Which test? Who ran it? Does it match what I need?**
 
-The best check is your own. Try a model on your actual task, and test it the way lesson 4 taught you: look at which mistakes it makes.
+The best check is your own. Try a model on your actual task, and test it the way lesson 1.4 taught you: look at which mistakes it makes.
 
 ## How it breaks
 

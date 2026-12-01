@@ -15,5 +15,7 @@ export function LessonWidget({ data }: { data: WidgetData }) {
       return <NextWordPicker data={data} />;
     case "nextWordCompare":
       return <NextWordCompare data={data} />;
+    case "scamTester":
+      return null; // drawn by the lesson page, which has the unit's tester settings
   }
 }
