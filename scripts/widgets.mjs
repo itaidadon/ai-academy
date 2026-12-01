@@ -342,3 +342,108 @@ export function readWidgets(data, file, need) {
   }
   return out.sort((x, y) => x.pos - y.pos);
 }
+
+// ------------------------------------------------------------ Unknown keys
+// A misspelt or not-yet-supported key would otherwise be silently ignored, so the
+// build stops and names it. Aliases accepted above are allowed here too.
+const L = (s) => new Set(s.split(/\s+/).filter(Boolean));
+const ALLOWED = {
+  lesson: L("title minutes order summary draft tryIt breaksSort quiz afterQuiz trainTest thresholdSlider nextWord nextWordCompare trainAndTest threshold nextWordPicker compare"),
+  sort: L("place title prompt bins items"),
+  sortItem: L("text answer why"),
+  question: L("question type options answers explanation"),
+  option: L("text correct why"),
+  trainTest: L("place title prompt labels bins clues features k unsureBelow farAway showClues train cards trainCards test tests testCards fix newTest afterTest note afterFix onlyIfLabelsMatch"),
+  clue: L("label values scale weight type"),
+  // expect / expectAfterFix: the Writer's notes for QA about what the model should say; not shown.
+  card: L("id name text title emoji picture scene background size clues features answer label group note why expect expectAfterFix"),
+  fix: L("button label note explain why cards add"),
+  newTest: L("button cards test afterTest note"),
+  thresholdSlider: L("place title prompt view mode flag flagWhen min max step start locked lockedNote showAccuracy banner words labels items messages readings"),
+  words: L("score line flagged notFlagged positive negative falseAlarm falseAlarmOne miss missOne"),
+  item: L("text message name emoji score reading positive spam scam dark shouldFlag count time note event"),
+  nextWord: L("place title prompt creativity rounds sentences chain chat tokens"),
+  round: L("start text options truth true note why"),
+  chain: L("start steps note"),
+  chatQ: L("ask question answer steps better betterAnswer note"),
+  chatStep: L("said after start options"),
+  token: L("text pieces"),
+  optionObj: L("word text p percent score"),
+  compare: L("place title prompt mode after pairs note text answer reveal fix"),
+  pair: L("prompt a b better votes reveal"),
+  side: L("label text answer"),
+  votes: L("a b"),
+  compareFix: L("button text answer reveal"),
+};
+
+function keys(obj, kind, where, need) {
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return;
+  for (const k of Object.keys(obj))
+    need(ALLOWED[kind].has(k), where, `unknown setting "${k}"${kind === "lesson" ? " at the top of the file" : ` in ${kind}`}. Check the spelling, or ask the Builder to support it (see README)`);
+}
+const each = (v, fn) => asList(v).forEach(fn);
+
+function checkOptions(opts, where, need) {
+  if (Array.isArray(opts)) opts.forEach((o) => keys(o, "optionObj", where, need));
+}
+
+export function checkUnknownKeys(data, file, need) {
+  keys(data, "lesson", file, need);
+  for (const k of ["tryIt", "breaksSort"]) {
+    if (!data[k]) continue;
+    keys(data[k], "sort", `${file} (${k})`, need);
+    each(data[k].items, (it) => keys(it, "sortItem", `${file} (${k})`, need));
+  }
+  each(data.quiz, (q, i) => {
+    keys(q, "question", `${file} (quiz question ${i + 1})`, need);
+    each(q?.options, (o) => keys(o, "option", `${file} (quiz question ${i + 1})`, need));
+  });
+  each(data.trainTest ?? data.trainAndTest, (w) => {
+    const where = `${file} (trainTest)`;
+    keys(w, "trainTest", where, need);
+    Object.values(w?.clues ?? w?.features ?? {}).forEach((c) => keys(c, "clue", where, need));
+    const cards = [w?.train, w?.cards, w?.trainCards, w?.test, w?.tests, w?.testCards, w?.fix?.cards, w?.fix?.add, w?.newTest?.cards, w?.newTest?.test];
+    cards.forEach((list) => each(list, (c) => keys(c, "card", where, need)));
+    keys(w?.fix, "fix", where, need);
+    keys(w?.newTest, "newTest", where, need);
+  });
+  each(data.thresholdSlider ?? data.threshold, (w) => {
+    const where = `${file} (thresholdSlider)`;
+    keys(w, "thresholdSlider", where, need);
+    keys(w?.words ?? w?.labels, "words", where, need);
+    each(w?.items ?? w?.messages ?? w?.readings, (it) => keys(it, "item", where, need));
+  });
+  each(data.nextWord ?? data.nextWordPicker, (w) => {
+    const where = `${file} (nextWord)`;
+    keys(w, "nextWord", where, need);
+    each(w?.rounds ?? w?.sentences, (r) => {
+      keys(r, "round", where, need);
+      checkOptions(r?.options, where, need);
+    });
+    if (w?.chain) {
+      keys(w.chain, "chain", where, need);
+      each(w.chain.steps, (s) => (Array.isArray(s) ? checkOptions(s, where, need) : s?.options && checkOptions(s.options, where, need)));
+    }
+    const chat = w?.chat && !Array.isArray(w.chat) ? w.chat.questions : w?.chat;
+    if (w?.chat && !Array.isArray(w.chat)) need(Object.keys(w.chat).every((k) => k === "questions"), where, 'unknown setting in chat: only "questions" is allowed');
+    each(chat, (q) => {
+      keys(q, "chatQ", where, need);
+      each(q?.steps, (s) => {
+        keys(s, "chatStep", where, need);
+        checkOptions(s?.options, where, need);
+      });
+    });
+    each(w?.tokens, (t) => typeof t === "object" && keys(t, "token", where, need));
+  });
+  each(data.nextWordCompare ?? data.compare, (w) => {
+    const where = `${file} (nextWordCompare)`;
+    keys(w, "compare", where, need);
+    keys(w?.fix, "compareFix", where, need);
+    each(w?.pairs, (p) => {
+      keys(p, "pair", where, need);
+      keys(p?.a, "side", where, need);
+      keys(p?.b, "side", where, need);
+      keys(p?.votes, "votes", where, need);
+    });
+  });
+}

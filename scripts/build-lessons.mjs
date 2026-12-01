@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { marked } from "marked";
-import { readWidgets, keyPos } from "./widgets.mjs";
+import { readWidgets, keyPos, checkUnknownKeys } from "./widgets.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const lessonsDir = path.join(root, "content", "lessons");
@@ -34,6 +34,7 @@ const lessons = [];
 for (const file of files) {
   const { data, content } = matter(fs.readFileSync(path.join(lessonsDir, file), "utf8"));
   const slug = file.replace(/\.md$/, "");
+  checkUnknownKeys(data, file, need);
   need(typeof data.title === "string" && data.title, file, 'needs a "title"');
   need(Number.isFinite(data.minutes), file, 'needs "minutes" (a number)');
   need(Number.isFinite(data.order), file, 'needs "order" (a number)');

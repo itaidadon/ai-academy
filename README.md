@@ -63,6 +63,10 @@ Lessons are plain text files. You don't need to touch any code.
 Published lessons (not `draft: true`) must have **exactly 3 quiz questions**, at least **one typed
 question with 2 or more accepted answers**, and a `why` on every option.
 
+Unknown settings also stop the build (for example `lockd:` instead of `locked:`), at every level:
+top of the file, widgets, cards, items and quiz. The only extra keys allowed are the Writer's
+QA notes `expect` and `expectAfterFix` on Train & Test cards; the app ignores them.
+
 If something is missing (for example a quiz option without a `why`), the build stops and
 prints a plain message saying which file and what to fix.
 
