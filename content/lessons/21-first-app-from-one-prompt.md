@@ -43,7 +43,7 @@ quiz:
         why: "\"Fun app\" could be anything. The AI has to guess, and it may guess wrong."
       - text: "Make the best poll ever, with lots of cool stuff in it"
         why: "\"Best\" doesn't tell the AI what to build. Describe the page instead."
-  - question: "You type \"Make a fun app\" and get a game you didn't want. Why?"
+  - question: "You type \"Make a fun app\" and get a mood color picker you didn't want. Why?"
     type: choice
     options:
       - text: "The prompt left everything to guess, so the AI guessed"
@@ -84,7 +84,7 @@ A clear prompt like that should get you a page with one question, two buttons an
 
 "Make a fun app" gets you something you didn't want. Your prompt is all the AI gets. If it doesn't say what to build, the AI has to guess, and its guess may not match the idea in your head.
 
-<!-- image: poll-fun-app-guess.png — a made-up app page that is not a poll at all (for example a random game), showing what a vague "Make a fun app" prompt can get you -->
+<!-- image: poll-fun-app-guess.png — a mood color picker app, not a poll at all, showing what a vague "Make a fun app" prompt can get you -->
 
 The fix isn't a longer prompt. It's a clearer one: what to build, for who, and what's on the page.
 
