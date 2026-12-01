@@ -23,6 +23,7 @@ const build = (fixtures: boolean) => {
 const read = (f: string) => JSON.parse(fs.readFileSync(`${root}lib/${f}`, "utf8"));
 type L = { order: number; unit: number | null; label: string; premium: boolean; draft: boolean; widgets: { kind: string; catchUp?: Record<string, unknown>; panel?: string }[] };
 type U = {
+  draft?: boolean;
   unit: number;
   title: string;
   lessons: number[];
@@ -53,17 +54,18 @@ eq("normal build works", build(false), "");
     [[1, "How AI learns"], [2, "Using AI tools"], [3, "Scam message detector"], ...(u4Draft ? [] : [[4, "Build with ChatGPT"]])]
   );
   eq(
-    "normal: labels 1.1-1.8, 2.1-2.4, 3.1-3.7",
-    lessons.filter((l) => !l.draft && l.order <= 19).map((l) => l.label),
-    ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "2.1", "2.2", "2.3", "2.4", "3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "3.7"]
+    "normal: labels 1.1-1.8, 2.1-2.4, 3.1-3.8",
+    lessons.filter((l) => !l.draft && l.order <= 20).map((l) => l.label),
+    ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "2.1", "2.2", "2.3", "2.4", "3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "3.7", "3.8"]
   );
-  eq("normal: running numbers 1-19 (then 20-25 if unit 4 is published)", lessons.filter((l) => !l.draft && l.order <= 19).map((l) => l.order), Array.from({ length: 19 }, (_, i) => i + 1));
+  eq("normal: running numbers 1-20 (then 21-26 if unit 4 is published)", lessons.filter((l) => !l.draft && l.order <= 20).map((l) => l.order), Array.from({ length: 20 }, (_, i) => i + 1));
   eq("normal: units 1-2 free, 3 premium", units.map((u) => u.premium), [false, false, true]);
-  eq("normal: lessons 1-12 free, 13-19 premium", lessons.filter((l) => !l.draft && l.order <= 19).map((l) => l.premium), [...Array(12).fill(false), ...Array(7).fill(true)]);
+  eq("normal: lessons 1-12 free, 13-20 premium", lessons.filter((l) => !l.draft && l.order <= 20).map((l) => l.premium), [...Array(12).fill(false), ...Array(8).fill(true)]);
   eq("normal: no placeholder anywhere", JSON.stringify(lessons).includes("PLACEHOLDER") || JSON.stringify(units).includes("PLACEHOLDER"), false);
   eq("unit 3 has the tester settings (60 messages) and 5 checklist items", [units[2].tester?.messages.length, units[2].done.length], [60, 5]);
-  eq("every unit 3 lesson has the tester", [13, 14, 15, 16, 17, 18, 19].every((n) => by(n).widgets.some((w) => w.kind === "scamTester")), true);
-  eq("panels", [13, 14, 15, 16, 17, 18, 19].map((n) => by(n).widgets.find((w) => w.kind === "scamTester")!.panel), ["messages", "rules", "rules", "rules", "rules", "learn", "try"]);
+  eq("unit 3 is ids 13-20", units[2].lessons, [13, 14, 15, 16, 17, 18, 19, 20]);
+  eq("every unit 3 lesson has the tester", [13, 14, 15, 16, 17, 18, 19, 20].every((n) => by(n).widgets.some((w) => w.kind === "scamTester")), true);
+  eq("panels", [13, 14, 15, 16, 17, 18, 19, 20].map((n) => by(n).widgets.find((w) => w.kind === "scamTester")!.panel), ["messages", "rules", "rules", "rules", "rules", "learn", "try", "learn"]);
 
   // "Catch me up" starting points reproduce the numbers the Writer noted for each lesson.
   const T = units[2].tester!;
@@ -87,6 +89,18 @@ eq("normal build works", build(false), "");
   const model = learn([...train, ...parseExamples(c7.examplesText, T.examples).examples]);
   const ls = scoreSet(test, (m) => scamPercent(model, m.text) >= T.learner.blockAtPercent);
   eq("3.7 start: learned model 18 of 20, 0 missed, 2 blocked", [c7.learned, ls.right, ls.total, ls.missed, ls.falseAlarms], [true, 18, 20, 0, 2]);
+  // 3.8 (new): starts after the fix; its text promises these numbers.
+  const c8 = cu(20);
+  const ex8 = parseExamples(c8.examplesText, T.examples);
+  const m8 = learn([...train, ...ex8.examples]);
+  const l8 = scoreSet(test, (m) => scamPercent(m8, m.text) >= T.learner.blockAtPercent);
+  eq("3.8 start: 15 fix examples, none skipped, no cookies line", [ex8.examples.length, ex8.skipped.length, /cookies/i.test(c8.examplesText)], [15, 0, false]);
+  eq("3.8 start: rules still 18 of 20 on the final test, final test run once", [...rulesOn(20, test), c8.finalRuns], [18, 20, 2, 0, 1]);
+  eq("3.8 start: learned model 18 of 20, 1 missed, 1 false alarm", [c8.learned, l8.right, l8.total, l8.missed, l8.falseAlarms], [true, 18, 20, 1, 1]);
+  const withCookies = parseExamples((T.sampleReplies as Record<string, { examples?: string }>).fix.examples ?? "", T.examples).examples;
+  const mc = learn([...train, ...withCookies]);
+  const lc = scoreSet(test, (m) => scamPercent(mc, m.text) >= T.learner.blockAtPercent);
+  eq("3.8 text: with the cookies line left in, 17 of 20, 1 missed, 2 false alarms", [lc.right, lc.missed, lc.falseAlarms], [17, 1, 2]);
 }
 
 // --- Unit 4 hidden and visible. A test copy of unit-4.md in content-fixtures/ (read only with
@@ -106,15 +120,15 @@ const withUnit4 = (draft: boolean) => {
   const lessons: L[] = read("lessons.generated.json");
   const units: U[] = read("units.generated.json");
   eq("unit 4 hidden: units 1-3 only", units.map((u) => u.unit), [1, 2, 3]);
-  eq("unit 4 hidden: its lessons are drafts but keep 4.x labels", lessons.filter((l) => l.order >= 20 && l.order <= 25).map((l) => [l.draft, l.label]), [20, 21, 22, 23, 24, 25].map((_, i) => [true, `4.${i + 1}`]));
+  eq("unit 4 hidden: its lessons are drafts but keep 4.x labels", lessons.filter((l) => l.order >= 21 && l.order <= 26).map((l) => [l.draft, l.label]), [21, 22, 23, 24, 25, 26].map((_, i) => [true, `4.${i + 1}`]));
 }
 {
   eq("unit 4 visible: build works", withUnit4(false), "");
   const lessons: L[] = read("lessons.generated.json");
   const units: U[] = read("units.generated.json");
   eq("unit 4 visible: units 1-4", units.map((u) => u.unit), [1, 2, 3, 4]);
-  eq("unit 4 visible: 4.1-4.6 published, premium", lessons.filter((l) => l.order >= 20 && l.order <= 25).map((l) => [l.draft, l.label, l.premium]), [20, 21, 22, 23, 24, 25].map((_, i) => [false, `4.${i + 1}`, true]));
-  eq("unit 4 visible: suggests unit 3 first", units[3].suggestedFirst, [3]);
+  eq("unit 4 visible: 4.1-4.6 published, premium", lessons.filter((l) => l.order >= 21 && l.order <= 26).map((l) => [l.draft, l.label, l.premium]), [21, 22, 23, 24, 25, 26].map((_, i) => [false, `4.${i + 1}`, true]));
+  eq("unit 4 visible: suggests unit 3 first, ids 21-26", [units[3].suggestedFirst, units[3].lessons], [[3], [21, 22, 23, 24, 25, 26]]);
 }
 
 // --- Bad unit settings stop the build (temporary file, removed after)
@@ -126,6 +140,12 @@ const withUnit4 = (draft: boolean) => {
   fs.rmSync(`${root}content-fixtures`, { recursive: true, force: true });
   eq("bad unit file: unknown setting named", err.includes('unknown setting "bogus"'), true);
   eq("bad unit file: unknown {word} named", err.includes('"{nope}" isn\'t a number the app knows'), true);
+}
+
+// The real unit-4.md validates as it is (today it says "draft: true").
+{
+  const u4 = /^draft: true$/m.test(fs.readFileSync(`${root}content/units/unit-4.md`, "utf8"));
+  eq(`the real unit-4.md (${u4 ? 'with "draft: true"' : "published"}) validates`, build(false), "");
 }
 
 // Leave the normal build in place.

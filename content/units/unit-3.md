@@ -1,7 +1,7 @@
 ---
 unit: 3
 title: "Scam message detector"
-lessons: [13, 19]
+lessons: [13, 20]
 premium: true
 blurb: "Ask an AI for scam-spotting rules, test them, fix them, then race them against a model that learns from examples. No code."
 words:

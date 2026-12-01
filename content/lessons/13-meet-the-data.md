@@ -87,5 +87,5 @@ So always read all three numbers, not just "right". In the next lesson, an AI wr
 
 ## Go deeper
 
-- **Label your own.** Write 10 made-up messages, label each scam or ok, and ask a friend to label them too. Do you agree on every one? Real labels aren't always easy.
+- **Labels aren't always easy.** Two people can read the same message and disagree about whether it's a scam. Every label in a training set is someone's judgment.
 - All 60 messages in the tester are made up. Links always show as `[link]`, and there are no real phone numbers.

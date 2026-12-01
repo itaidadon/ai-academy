@@ -1,7 +1,7 @@
 ---
 title: "First app from one prompt"
 minutes: 8
-order: 20
+order: 21
 unit: 4
 premium: true
 requires: [9, 12]
@@ -88,11 +88,9 @@ A clear prompt like that should get you a page with one question, two buttons an
 
 The fix isn't a longer prompt. It's a clearer one: what to build, for who, and what's on the page.
 
-## After the quiz
+### OPTIONAL: build it for real (+15 min)
 
-**Build it for real (about 15 minutes, optional).**
-
-**Needs a ChatGPT account.** Under 18? Ask a parent's permission first.
+**Needs a ChatGPT account,** with a parent's permission if under 18. **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
 
 1. Open ChatGPT on the website or the desktop app. Canvas may not work in the mobile app.
 2. Send your clear prompt from the sort, or write your own. Ask ChatGPT to build it in Canvas.

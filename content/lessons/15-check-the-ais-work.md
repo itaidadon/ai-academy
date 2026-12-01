@@ -69,9 +69,11 @@ Also notice: `win = 3` never fired at all. Whole-word matching means it doesn't 
 
 **Checklist 3:** write one sentence about a rule you changed. For example: "`free = 3` was bad because normal messages say free all the time, like free pizza after the game."
 
-## Go deeper
+### OPTIONAL: ask your AI to explain its rules (+5 min)
 
-- **Ask the AI to explain its rules.** Ask for one line per rule saying why it's scammy. Are the reasons good? Which reasons are wrong?
+Needs an AI account, with a parent's permission if under 18. **No account?** Skip this and carry on to the quiz.
+
+In the same chat as your rules, ask for one line per rule saying why it's scammy. Are the reasons good? Which reasons are wrong?
 
 **Lots of lines were skipped?** The AI probably added explanations, headings or extra words. Reply with:
 
@@ -82,3 +84,7 @@ Please rewrite your list in exactly this format and nothing else. One rule per l
 You can also fix lines by hand. `free (3 points)` becomes `free = 3`. The tester already ignores bullet marks, numbering, quote marks and blank lines, so you don't need to remove those.
 
 **A skipped line says "points must be a whole number from -5 to 5"?** The AI used a number like 10 or 2.5. Change it to a whole number between -5 and 5.
+
+## Go deeper
+
+- The tester never guesses what a chatty line meant. It skips the line and lists it, so you can see exactly what it didn't read.

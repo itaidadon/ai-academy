@@ -10,7 +10,6 @@ summary: "Fool both detectors with one sneaky spelling. Then fix them with AI-ma
 scamTester:
   panel: try
   steps: [fix]
-  checklist: [5]
   catchUp:
     rules:                  # end of 3.6: same rules as 3.5 and 3.6
       - "free = 1"
@@ -92,17 +91,11 @@ The bad line is "scam: Free cookies in the break room today". It's a normal mess
 
 **You should see:** both detectors now catch `Y0u w0n a fr33 ph0ne`. Your rules give it **9 points**: `fr33` (4) + `w0n` (3) + `y0u` (2). That's well over the block at line of 3.
 
-Fixes can have side effects, so test again after every change. Your next step, right after the quiz, is to run the final test again.
+But did the fix help the whole detector, or just this one message? Fixes can have side effects. You'll check in lesson 3.8.
 
-**Checklist 5:** you found a message that fooled your detector, fixed it, and tested again. Done.
+### OPTIONAL: use your own AI (+10 min)
 
-## After the quiz
-
-**Next step: check the whole score (about 3 minutes).** Press **Run final test** again. With the sample reply and the cookies line deleted, the learned model scores **18 of 20**. The counter says **2**. That's fine: you made a real change and tested once.
-
-Look for a side effect: the learned model now misses the polite "support team" scam it used to catch. Lots of new number-spelled scams changed which words it trusts. (Left in, the cookies line would also have added a false alarm.)
-
-**Use your own AI (about 10 minutes, optional).**
+Needs an AI account, with a parent's permission if under 18. **No account?** Skip this. The sample reply did the same job, so carry on to the quiz.
 
 1. Copy this prompt into your AI, in the same chat or a new one:
 
@@ -126,7 +119,7 @@ Then, in a separate list, write 5 rules for number-for-letter spellings in the s
    - Is it made up? No real names, brands, links or phone numbers.
    - Is it kind? Nothing mean or scary.
    Delete or fix any line that fails.
-4. Press **Learn from examples** again, then **Run final test** again.
+4. Press **Learn from examples** again. Then try `Y0u w0n a fr33 ph0ne` again.
 
 **The AI refuses to write scam messages?** Some AI tools are careful about scam content. Reply with:
 
@@ -138,20 +131,7 @@ If it still refuses, that's the AI's choice. Tap **Use a sample AI reply** and c
 
 **Example lines were refused: "Use made-up messages only"?** The tester refuses example lines with an `@`, `http`, `www.`, or 7 or more digits in a row. Those look like real emails, links or phone numbers. Delete that part of the line, or delete the line.
 
-**Capstone: fool my detector (about 5 minutes).**
-
-1. Type `Coach says practice is free tomorrow` into **Try a message**. It's a normal message. If you still have `free` on 3 points, your rules **block it**. The learned model lets it through, because "practice" and "tomorrow" showed up in normal messages.
-2. Type a few made-up messages of your own. Try to fool your detectors. Ideas: a very polite scam, a scam with no scammy words, a normal message full of "FREE!!!".
-3. Each detector shows SCAM or OK, and how sure it is: a points score for your rules, a percent for the learned model.
-4. Open **My detector card**.
-
-**You should see:** a card with both final-test scores and your checklist. You can take a screenshot to keep it. The app doesn't post or share anything.
-
 ## Go deeper
-
-- **Better examples helped both.** The missed scams improved your prompt in lesson 3.4. The new examples improved the learned model in this lesson. A bad example (the mislabeled cookies) made it worse.
-
-That's why real spam filters moved from hand-written rules to learning from millions of examples. More and better examples often beat cleverer rules.
 
 **More ways it breaks:**
 

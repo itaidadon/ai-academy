@@ -80,9 +80,9 @@ The bad line is `you = 2`. Almost every message has "you" in it. Add it and "Con
 
 Want to go again? Repeat this step once more. Then move on. Rules that are perfect on the training messages may still fail on new ones.
 
-## After the quiz
+### OPTIONAL: use your own AI (+8 min)
 
-**Use your own AI (about 8 minutes, optional).**
+Needs an AI account, with a parent's permission if under 18. **No account?** Skip this. The sample reply did the same job, so carry on to the quiz.
 
 1. Tap **Copy missed scams**.
 2. Tap **Copy follow-up prompt**, paste it into the **same chat** as before, and replace `[paste the missed scams here]` with the missed scams.
@@ -99,6 +99,8 @@ Avoid very common words like "you", "the", "free" or "win" on their own.
 Format: the same as before. One rule per line, phrase = points, whole numbers from -5 to 5. No other text.
 ```
 
+**My score went down after I added rules.** Tap the new false alarms or misses to see which rules fired. One broad rule can undo several good ones.
+
 ## Go deeper
 
-**My score went down after I added rules.** Tap the new false alarms or misses to see which rules fired. One broad rule can undo several good ones.
+- One broad rule can undo several good ones. That's why every new rule gets read before it's added.

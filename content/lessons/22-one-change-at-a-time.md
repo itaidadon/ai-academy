@@ -1,10 +1,10 @@
 ---
 title: "One change at a time"
 minutes: 8
-order: 21
+order: 22
 unit: 4
 premium: true
-requires: [20]
+requires: [21]
 summary: "Grow your poll with small changes, check each one, and keep a working copy. See what one big prompt does."
 
 tryIt:
@@ -86,11 +86,9 @@ One big prompt changes many things at once. Something that worked stops working,
 
 The fix: go back to your saved working copy, start again from there, and ask for one change at a time.
 
-## After the quiz
+### OPTIONAL: build it for real (+15 min)
 
-**Build it for real (about 15 minutes, optional).**
-
-**Needs a ChatGPT account.** Under 18? Ask a parent's permission first.
+**Needs a ChatGPT account,** with a parent's permission if under 18. **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
 
 1. Open your poll from lesson 4.1. Copy its code into a notes file. Write "v1: one question works".
 2. Add 3 more questions, **one prompt each**. After each one, tap every button.

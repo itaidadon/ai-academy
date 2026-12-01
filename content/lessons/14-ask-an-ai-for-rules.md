@@ -56,7 +56,7 @@ The tester reads rules in one simple format: one rule per line, `phrase = points
 > - Never type your full name, address, school, phone number or passwords into the AI.
 > - **AI rules can be wrong.** That's the point of this unit: you'll test them before you trust them.
 
-Here's the prompt starter the sample reply answered. It uses the four parts of a clear prompt from lesson 2.1: task, context, format, example. Notice the three blanks (`___`). You'll fill them in if you use your own AI after the quiz.
+Here's the prompt starter the sample reply answered. It uses the four parts of a clear prompt from lesson 2.1: task, context, format, example. Notice the three blanks (`___`). You'll fill them in if you try the optional own-AI step below.
 
 ```text
 Task: Make a list of words and short phrases that often show up in scam text messages. Give each one points for how scammy it is.
@@ -76,7 +76,7 @@ see you at practice = -3
 
 **Do:**
 
-1. Tap **Use a sample AI reply**. It's a real-looking reply to our prompt starter. (You can ask your own AI after the quiz.)
+1. Tap **Use a sample AI reply**. It's a real-looking reply to our prompt starter. (You can try your own AI in the optional step below.)
 2. Press **Run on training messages**.
 
 ## How it breaks
@@ -87,9 +87,9 @@ Look at the two skipped lines: "Sure! Here are some scam-spotting rules for your
 
 And 5 normal messages got blocked. The rules look sensible. In lesson 3.3 you'll test whether they *are*.
 
-## After the quiz
+### OPTIONAL: use your own AI (+10 min)
 
-**Use your own AI (about 10 minutes, optional).**
+Needs an AI account, with a parent's permission if under 18. **No account?** Skip this. The sample reply did the same job, so carry on to the quiz.
 
 Open your AI assistant in another browser tab.
 
@@ -99,13 +99,15 @@ Open your AI assistant in another browser tab.
 
 **Do:**
 
-1. Tap **Copy prompt starter** (the one you read before the quiz).
+1. Tap **Copy prompt starter** (the one you read above).
 2. Paste it into your AI. Fill in the three blanks (`___`) first.
 3. Send it. Copy the AI's whole reply.
 4. Paste the reply into the **Rules** box. Press **Run on training messages**.
+
+**Got two AI tools?** Send the same prompt starter to both. Whose rules score better on the training messages? Whose make fewer false alarms?
 
 **The AI's answer is cut off or it went off topic?** Start a new chat and paste the prompt again. Long chats can lose track of early details (lesson 2.1).
 
 ## Go deeper
 
-- **Try two AI tools.** Send the same prompt starter to two different assistants. Whose rules score better on the training messages? Whose make fewer false alarms?
+- Every AI reply is different, so your own AI's rules may not match the sample's. That's fine. What matters is testing them.

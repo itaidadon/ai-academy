@@ -1,10 +1,10 @@
 ---
 title: "Give it a memory"
 minutes: 8
-order: 22
+order: 23
 unit: 4
 premium: true
-requires: [12, 21]
+requires: [12, 22]
 summary: "Make your poll remember votes. Then find out why they vanish on another device, and who can see them."
 
 tryIt:
@@ -84,20 +84,18 @@ On another device, your votes are gone. That's not a bug in the poll. It's where
 
 So whenever you add a memory, ask two questions: **Where is this saved? Who can see it?**
 
-## After the quiz
+### OPTIONAL: build it for real (+20 min)
 
-**Build it for real (about 20 minutes, optional).**
-
-**Needs a ChatGPT account.** Under 18? Ask a parent's permission first.
+**Needs a ChatGPT account,** with a parent's permission if under 18. **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
 
 1. Save a working copy of your poll first (lesson 4.2).
 2. Ask ChatGPT: "Save the votes in this browser, so they're still there after I reload the page. Show the total for each answer."
 3. Vote a few times. Reload the page. Are the votes still there?
 4. If you can open the poll on another device, try it. What do you see?
 
-**Stretch: shared totals (about 25 minutes more, optional).**
+### OPTIONAL stretch: shared totals (+25 min)
 
-**Needs a Supabase account.** Supabase says it isn't meant for children under 13. Under 18? Ask a parent's permission first.
+**Needs a Supabase account,** with a parent's permission if under 18. Supabase says it isn't meant for children under 13. **No account?** Skip this. Everything in the quiz is covered above.
 
 - Ask ChatGPT to save the votes in Supabase instead, so everyone sees one total.
 - Supabase will give you keys. Never paste a **secret key** into ChatGPT or into your code (lesson 2.4). Lesson 4.5 covers which key can go in a page.

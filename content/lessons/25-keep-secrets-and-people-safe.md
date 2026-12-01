@@ -1,10 +1,10 @@
 ---
 title: "Keep secrets and people safe"
 minutes: 8
-order: 24
+order: 25
 unit: 4
 premium: true
-requires: [12, 23]
+requires: [12, 24]
 summary: "Tell a public key from a secret key, and keep personal data out of your poll. See why one person can still vote 50 times."
 
 tryIt:
@@ -77,11 +77,9 @@ Before anyone else sees your poll, check two things: what's hidden in the page, 
 - **A comment box invites names.** Give people a text box and some will type their name, a friend's name, or worse. Now your poll holds personal data. Remove the box.
 - **One person votes 50 times.** An "already voted on this browser" check stops accidents, like a double tap. It doesn't stop cheaters. Real limits need logins, which we skip. So treat your poll's totals as a bit of fun, not a real vote.
 
-## After the quiz
+### OPTIONAL: build it for real (+15 min)
 
-**Build it for real (about 15 minutes, optional).**
-
-**Needs a ChatGPT account.** Under 18? Ask a parent's permission first.
+**Needs a ChatGPT account,** with a parent's permission if under 18. **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
 
 1. Save a working copy of your poll first (lesson 4.2).
 2. If your poll has any free-text box, ask ChatGPT to remove it. Test that voting still works.

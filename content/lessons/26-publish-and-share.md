@@ -1,10 +1,10 @@
 ---
 title: "Publish and share"
 minutes: 8
-order: 25
+order: 26
 unit: 4
 premium: true
-requires: [12, 24]
+requires: [12, 25]
 summary: "Put your poll online with GitHub Pages, share it with one trusted person, and know how to take it down."
 
 tryIt:
@@ -84,11 +84,9 @@ Button names on GitHub change from time to time. If yours look different, check 
 - **Your code may be public too.** Free Pages may need a public repository, so anyone could read your code.
 - **Your username may show.** Your GitHub username may appear in the web address. Pick a username that isn't your real name.
 
-## After the quiz
+### OPTIONAL: publish it for real (+20 min)
 
-**Build it for real (about 20 minutes, optional).**
-
-**Needs a GitHub account (13+).** Under 18? Ask a parent's permission first.
+**Needs a GitHub account (13+),** with a parent's permission if under 18. **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
 
 1. Save a working copy of your poll (lesson 4.2), and run your test list from lesson 4.4.
 2. Check it once more: no comment box, no names, no secret keys (lesson 4.5).
@@ -100,4 +98,4 @@ Button names on GitHub change from time to time. If yours look different, check 
 
 ## Go deeper
 
-- **Take it down when you're done.** A poll for one evening doesn't need to stay online for months. Fewer live links means fewer places for it to travel.
+- **Online isn't forever by default.** A poll for one evening doesn't need to stay up for months. Fewer live links means fewer places for a link to travel.

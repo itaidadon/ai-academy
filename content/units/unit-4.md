@@ -3,7 +3,7 @@
 unit: 4
 draft: true
 title: "Build with ChatGPT"
-lessons: [20, 25]
+lessons: [21, 26]
 premium: true
 suggestedFirst: [3]
 blurb: "Build, test and publish one small \"Would you rather\" poll by prompting ChatGPT. No code."

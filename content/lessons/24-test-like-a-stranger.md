@@ -1,10 +1,10 @@
 ---
 title: "Test like a stranger"
 minutes: 8
-order: 23
+order: 24
 unit: 4
 premium: true
-requires: [4, 7, 22]
+requires: [4, 7, 23]
 summary: "Test your poll the way a stranger would use it. Find the bugs, describe them clearly, and don't trust \"Fixed!\" until you've checked."
 
 breaksSort:
@@ -79,11 +79,9 @@ A good **test list** has about 5 steps. Each step says what to do and what shoul
 
 When you find a bug, describe it in three parts: **what you did, what you expected, what happened.**
 
-## After the quiz
+### OPTIONAL: build it for real (+20 min)
 
-**Build it for real (about 20 minutes, optional).**
-
-**Needs a ChatGPT account.** Under 18? Ask a parent's permission first.
+**Needs a ChatGPT account,** with a parent's permission if under 18. **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
 
 1. Save a working copy of your poll first (lesson 4.2).
 2. Write a 5-step test list for your poll. Include one "stranger" step, like voting with no answer picked.
@@ -93,4 +91,4 @@ When you find a bug, describe it in three parts: **what you did, what you expect
 
 ## Go deeper
 
-- Run the whole list again after every fix, not just the step that failed. A fix can break something else, like the side effects you saw in lesson 3.7.
+- Testers run the whole list again after every fix, not just the step that failed. A fix can break something else, like the side effect you saw in lesson 3.8.

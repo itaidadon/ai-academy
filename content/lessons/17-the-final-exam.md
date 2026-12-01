@@ -92,4 +92,4 @@ Now watch the counter. If you run the final test over and over, tweaking each ti
 
 ## Go deeper
 
-- **Slider sweep.** In the final-test view, try Block at 2, 3 and 5. Write down missed scams and false alarms for each. Which setting would you pick for a younger sibling's phone? For a business inbox?
+- **Picking a setting is a choice, not a fact.** A lower Block at blocks more messages, a higher one blocks fewer. A younger sibling's phone and a business inbox might need different settings, because the cost of each mistake is different.
