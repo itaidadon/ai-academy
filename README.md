@@ -363,3 +363,38 @@ npm run deploy     # publish to Cloudflare — needs a Cloudflare login; only wi
    - Save. Cloudflare builds the site and gives you a `*.workers.dev` address.
    This step makes the site reachable on the internet, so it's your call when to do it.
 4. **Replace the placeholder lesson** with the real Lesson 1 text (or send it to the team to drop in).
+
+---
+
+## Sign-in setup (NOT ACTIVE YET)
+
+> **Not active yet.** Itai decided on Nov 30: no logins for the beta (revisit after Dec 16).
+> This branch (`login`) keeps the work for later. Without the two settings below the app shows
+> "Sign-in isn't available yet" and works exactly as before.
+
+What's here: Google sign-in through Supabase (browser only), an age question before sign-in
+(under 13 gets a kind "no" and nothing is saved), progress copied between browser and account
+(newest copy wins), a "Delete my account" button, and `/privacy`.
+Database: `supabase/migrations/`. Delete function: `supabase/functions/delete-account/`.
+
+**Secrets go only into Supabase and Google. Never paste them into a chat or this repo.**
+
+### A. Google Cloud (about 10 minutes)
+1. Go to console.cloud.google.com → project menu at the top → **New project** → name it "AI Academy" → **Create**.
+2. Menu → **Google Auth Platform** → **Get started**.
+3. **Branding**: app name "AI Academy", your support email → **Save**.
+4. **Audience**: choose **External** → **Save**. Then press **Publish app** (so anyone, not only test users, can sign in).
+5. **Clients** → **Create client** → type **Web application** → name "AI Academy web".
+6. Under **Authorized redirect URIs** → **Add URI** → `https://<project-ref>.supabase.co/auth/v1/callback`
+   (`<project-ref>` is in your Supabase project's address). → **Create**.
+7. Copy the **Client ID** and **Client secret**. Keep the window open for step B2.
+
+### B. Supabase
+1. Create the project (free plan). The builder then applies the migration and deploys `delete-account`.
+2. **Authentication → Sign In / Providers → Google** → turn on → paste the Client ID and Client secret → **Save**.
+3. **Authentication → URL Configuration**:
+   - **Site URL**: `https://ai-academy.itaidadon.workers.dev`
+   - **Redirect URLs** → add `https://ai-academy.itaidadon.workers.dev/**` and `https://*-ai-academy.itaidadon.workers.dev/**` (preview links).
+4. **Project Settings → API Keys**: copy the project URL and the **publishable** key (never the secret key).
+   Put them in Cloudflare (Workers & Pages → ai-academy → Settings → Build → Variables) as
+   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, then rebuild.

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { markLessonComplete } from "@/lib/progress-client";
 
 /*
  * Quiz rules (approved by Itai):
@@ -137,11 +138,18 @@ function TextQ({ q, onResult }: { q: TextQuestion; onResult: (r: Result | null) 
   );
 }
 
-export function Quiz({ questions }: { questions: QuizQuestion[] }) {
+export function Quiz({ questions, lessonSlug }: { questions: QuizQuestion[]; lessonSlug?: string }) {
   const [results, setResults] = React.useState<Record<string, boolean>>({});
   const [round, setRound] = React.useState(0); // bump to reset everything
   const correct = Object.values(results).filter(Boolean).length;
   const total = questions.length;
+  const complete = correct === total && total > 0;
+
+  // Remember a finished lesson in this browser (and the account, if signed in).
+  // "Reset quiz" doesn't undo it: the lesson was still completed once.
+  React.useEffect(() => {
+    if (complete && lessonSlug) markLessonComplete(lessonSlug);
+  }, [complete, lessonSlug]);
 
   const record = (id: string) => (r: Result | null) =>
     setResults((prev) => {
@@ -181,7 +189,7 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
       </ol>
 
       <div aria-live="polite" className="mt-4 flex flex-wrap items-center gap-3">
-        {correct === total && total > 0 && (
+        {complete && (
           <p className="rounded-pill bg-progress px-4 py-2 font-semibold text-progress-foreground">
             All {total} right — lesson complete!
           </p>

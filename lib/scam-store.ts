@@ -1,7 +1,10 @@
 "use client";
-// Learner's work on the Scam Rule Tester, saved in this browser only (localStorage).
-// Nothing is sent anywhere. Shared by the step buttons and the tester via useSyncExternalStore.
+// Learner's work on the Scam Rule Tester, saved in this browser (localStorage).
+// If the learner is signed in, lib/account.ts also copies it to their account.
+// Shared by the step buttons and the tester via useSyncExternalStore.
 import * as React from "react";
+import { SCAM_KEY } from "./local-progress";
+import { noteChange, onLocalReplaced } from "./progress-client";
 
 export type ScamState = {
   rulesText: string;
@@ -19,7 +22,8 @@ export type ScamState = {
   tryText: string;
 };
 
-const KEY = "ai-academy:p1-scam-tester:v1";
+const KEY = SCAM_KEY;
+const SLUG = "p1-scam-message-detector";
 const listeners = new Set<() => void>();
 let state: ScamState | null = null;
 let defaults: ScamState | null = null;
@@ -43,6 +47,7 @@ export function setScam(patch: Partial<ScamState> | ((s: ScamState) => Partial<S
   state = { ...state, ...(typeof patch === "function" ? patch(state) : patch) };
   try {
     window.localStorage.setItem(KEY, JSON.stringify(state));
+    noteChange("project", SLUG);
   } catch {
     /* storage full or blocked: keep working in memory */
   }
@@ -51,11 +56,22 @@ export function setScam(patch: Partial<ScamState> | ((s: ScamState) => Partial<S
 
 export function resetScam() {
   if (!defaults) return;
-  try {
-    window.localStorage.removeItem(KEY);
-  } catch {}
   state = defaults;
+  try {
+    // Save the empty work (rather than removing it) so "Start over" also reaches the account.
+    window.localStorage.setItem(KEY, JSON.stringify(state));
+    noteChange("project", SLUG);
+  } catch {}
   listeners.forEach((l) => l());
+}
+
+// Newer work arrived from the account, or "Delete my account" cleared this browser: reload.
+if (typeof window !== "undefined") {
+  onLocalReplaced(() => {
+    if (!defaults || !state) return;
+    state = load(defaults);
+    listeners.forEach((l) => l());
+  });
 }
 
 /** Current state, loading it from this browser the first time. */

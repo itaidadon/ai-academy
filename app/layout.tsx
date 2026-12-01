@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
+import { AccountBoot } from "@/components/account/account-boot";
 
 export const metadata: Metadata = {
   title: { default: "AI Academy", template: "%s · AI Academy" },
@@ -31,8 +33,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {children}
         </main>
         <footer className="border-t py-6 text-center text-sm text-muted-foreground">
-          AI Academy · beta preview
+          AI Academy · beta preview ·{" "}
+          <Link href="/privacy" className="inline-block rounded-sm font-semibold text-primary underline underline-offset-4 hover:no-underline">
+            Privacy
+          </Link>
         </footer>
+        <AccountBoot />
       </body>
     </html>
   );

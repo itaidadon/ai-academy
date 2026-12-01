@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AccountLink } from "@/components/account/account-link";
 
 export function SiteHeader() {
   return (
@@ -9,9 +10,12 @@ export function SiteHeader() {
           <img src="/logo-mark.svg" alt="" width={32} height={32} />
           <span>AI Academy</span>
         </Link>
-        <span className="rounded-pill border border-dashed px-3 py-0.5 text-xs font-semibold text-muted-foreground">
-          Beta
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="rounded-pill border border-dashed px-3 py-0.5 text-xs font-semibold text-muted-foreground">
+            Beta
+          </span>
+          <AccountLink />
+        </div>
       </div>
     </header>
   );

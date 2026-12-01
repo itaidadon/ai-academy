@@ -14,13 +14,14 @@
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
-    "test": "node scripts/build-projects.mjs && node --experimental-strip-types scripts/tests/scam-guide.test.ts"
+    "test": "node scripts/build-projects.mjs && node --experimental-strip-types scripts/tests/scam-guide.test.ts && node --experimental-strip-types scripts/tests/login.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "@opennextjs/cloudflare": "^1.20.19",
     "@radix-ui/react-slot": "^1.5.0",
+    "@supabase/supabase-js": "^2.120.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "gray-matter": "^4.0.3",

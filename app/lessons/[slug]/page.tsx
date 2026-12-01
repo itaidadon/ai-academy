@@ -89,7 +89,7 @@ export default async function LessonPage({ params }: Props) {
       {blocks("breaks").map((b) => b.node)}
 
       {/* (d) Quiz */}
-      {lesson.quiz.length > 0 && <Quiz questions={lesson.quiz} />}
+      {lesson.quiz.length > 0 && <Quiz questions={lesson.quiz} lessonSlug={lesson.slug} />}
 
       {/* Optional box after the quiz (e.g. a hands-on next step) */}
       {lesson.afterQuiz && (

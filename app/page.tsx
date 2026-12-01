@@ -3,6 +3,7 @@ import { ArrowRight, Clock, Crown } from "lucide-react";
 import { getAllLessons } from "@/lib/lessons";
 import { getAllProjects } from "@/lib/projects";
 import { Badge } from "@/components/ui/badge";
+import { LessonDoneMark } from "@/components/account/lesson-done-mark";
 
 export default function HomePage() {
   const lessons = getAllLessons();
@@ -37,6 +38,7 @@ export default function HomePage() {
                     <Clock aria-hidden="true" className="size-4" />
                     {lesson.minutes} min
                   </span>
+                  <LessonDoneMark slug={lesson.slug} />
                 </span>
                 <span className="mt-3 font-display text-lg font-bold">{lesson.title}</span>
                 {lesson.summary && <span className="mt-1 text-muted-foreground">{lesson.summary}</span>}
