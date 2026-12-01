@@ -1,0 +1,271 @@
+"use client";
+
+import * as React from "react";
+import { Minus, Plus, Lightbulb, LightbulbOff } from "lucide-react";
+import type { ThresholdData, TSItem } from "@/lib/widgets";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { WidgetFrame } from "./widget-frame";
+
+type Outcome = "correct" | "falseAlarm" | "miss";
+
+function classify(item: TSItem, line: number, flag: ThresholdData["flag"]) {
+  const flagged = flag === "above" ? item.score >= line : item.score < line;
+  const outcome: Outcome = flagged === item.positive ? "correct" : flagged ? "falseAlarm" : "miss";
+  return { flagged, outcome };
+}
+
+function Counter({ label, value, tone }: { label: string; value: string | number; tone: "good" | "bad" | "plain" }) {
+  return (
+    <div
+      className={cn(
+        "rounded-md border-2 bg-card p-2 text-center sm:p-3",
+        tone === "good" && "border-success",
+        tone === "bad" && "border-retry"
+      )}
+    >
+      <div className={cn("text-2xl font-extrabold tabular-nums", tone === "good" && "text-success", tone === "bad" && "text-retry")}>{value}</div>
+      <div className="text-xs leading-tight sm:text-sm">{label}</div>
+    </div>
+  );
+}
+
+export function ThresholdSlider({ data }: { data: ThresholdData }) {
+  const [line, setLine] = React.useState(data.start);
+  const sliderId = `${data.id}-slider`;
+  const w = data.words;
+  const clamp = (v: number) => Math.min(data.max, Math.max(data.min, Math.round(v / data.step) * data.step));
+  const pct = (v: number) => ((v - data.min) / (data.max - data.min)) * 100;
+
+  const rows = data.items.map((it) => ({ it, ...classify(it, line, data.flag) }));
+  const sum = (f: (r: (typeof rows)[number]) => boolean) => rows.filter(f).reduce((s, r) => s + r.it.count, 0);
+  const total = sum(() => true);
+  const correct = sum((r) => r.outcome === "correct");
+  const falseAlarms = sum((r) => r.outcome === "falseAlarm");
+  const misses = sum((r) => r.outcome === "miss");
+  const flaggedCount = sum((r) => r.flagged);
+  const accuracy = total ? Math.round((correct / total) * 1000) / 10 : 0;
+  const lineText = `${w.line} ${line}`;
+
+  return (
+    <WidgetFrame id={data.id} title={data.title || (data.place === "try" ? "Try it" : "Break it")} prompt={data.prompt} place={data.place} onReset={() => setLine(data.start)}>
+      {data.banner && (
+        <p className="mb-4 rounded-md bg-card p-3 text-center font-display text-xl font-extrabold">
+          {data.banner.replace("{accuracy}", `${accuracy}%`)}
+        </p>
+      )}
+
+      {/* The slider */}
+      <div className="rounded-md bg-card p-3 sm:p-4">
+        <label htmlFor={sliderId} className="block font-semibold">
+          {w.line}: <span className="tabular-nums text-primary">{line}</span>
+        </label>
+        {data.view === "messages" && <ScoreStrip data={data} line={line} pct={pct} />}
+        <div className="mt-2 flex items-center gap-2">
+          <Button type="button" variant="outline" size="sm" className="size-11 shrink-0 p-0" aria-label={`Lower the line (now ${line})`} onClick={() => setLine((v) => clamp(v - data.step * 5))}>
+            <Minus aria-hidden="true" />
+          </Button>
+          <input
+            id={sliderId}
+            type="range"
+            min={data.min}
+            max={data.max}
+            step={data.step}
+            value={line}
+            aria-valuetext={`${lineText}. ${correct} correct, ${falseAlarms} ${w.falseAlarm.toLowerCase()}, ${misses} ${w.miss.toLowerCase()}.`}
+            onChange={(e) => setLine(Number(e.target.value))}
+            className="h-11 w-full cursor-pointer accent-[var(--primary)]"
+          />
+          <Button type="button" variant="outline" size="sm" className="size-11 shrink-0 p-0" aria-label={`Raise the line (now ${line})`} onClick={() => setLine((v) => clamp(v + data.step * 5))}>
+            <Plus aria-hidden="true" />
+          </Button>
+        </div>
+        <div className="flex justify-between px-12 text-xs text-muted-foreground" aria-hidden="true">
+          <span>{data.min}</span>
+          <span>{data.max}</span>
+        </div>
+      </div>
+
+      {/* Live counters */}
+      <div aria-live="polite" aria-atomic="true" className={cn("mt-4 grid grid-cols-2 gap-2 sm:gap-3", data.showAccuracy ? "sm:grid-cols-4" : "sm:grid-cols-3")}>
+        <Counter label="Correct" value={correct} tone="good" />
+        <Counter label={w.falseAlarm} value={falseAlarms} tone={falseAlarms ? "bad" : "plain"} />
+        <Counter label={w.miss} value={misses} tone={misses ? "bad" : "plain"} />
+        {data.showAccuracy && <Counter label={`Accuracy (${correct} of ${total})`} value={`${accuracy}%`} tone="plain" />}
+      </div>
+
+      {data.view === "messages" ? (
+        <MessageColumns data={data} rows={rows} flaggedCount={flaggedCount} total={total} />
+      ) : (
+        <Timeline data={data} rows={rows} line={line} pct={pct} />
+      )}
+    </WidgetFrame>
+  );
+}
+
+/** Dots for every item along the score scale, with the line drawn across. Decorative: the lists below say the same in words. */
+function ScoreStrip({ data, line, pct }: { data: ThresholdData; line: number; pct: (v: number) => number }) {
+  return (
+    <div aria-hidden="true" className="relative mx-12 mt-3 h-8 rounded-pill bg-muted">
+      {data.items.map((it) => (
+        <span
+          key={it.id}
+          className={cn("absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card", it.positive ? "bg-retry" : "bg-primary")}
+          style={{ left: `${pct(it.score)}%` }}
+        />
+      ))}
+      <span className="absolute -top-1 h-10 w-1 -translate-x-1/2 rounded-pill bg-foreground" style={{ left: `${pct(line)}%` }} />
+    </div>
+  );
+}
+
+type Row = { it: TSItem; flagged: boolean; outcome: Outcome };
+
+function ItemRow({ r, data }: { r: Row; data: ThresholdData }) {
+  const w = data.words;
+  return (
+    <li className={cn("rounded-md border-2 bg-card p-2 text-sm", r.outcome === "correct" ? "border-transparent" : "border-retry")}>
+      <div className="flex items-start gap-2">
+        {r.it.emoji && <span aria-hidden="true">{r.it.emoji}</span>}
+        <span className="flex-1">
+          {r.it.text}
+          {r.it.count > 1 && <strong className="ml-1">×{r.it.count}</strong>}
+        </span>
+        <span className="shrink-0 rounded-pill bg-muted px-2 font-semibold tabular-nums" title={w.score}>
+          <span className="sr-only">{w.score} </span>
+          {r.it.score}
+        </span>
+      </div>
+      <div className="mt-1 flex flex-wrap gap-1 text-xs">
+        <span className={cn("rounded-pill px-2 font-semibold", r.it.positive ? "bg-retry-soft text-retry" : "bg-secondary text-secondary-foreground")}>
+          {r.it.positive ? w.positive : w.negative}
+        </span>
+        {r.outcome === "falseAlarm" && <span className="rounded-pill bg-retry px-2 font-semibold text-white">False alarm</span>}
+        {r.outcome === "miss" && <span className="rounded-pill bg-retry px-2 font-semibold text-white">Missed</span>}
+      </div>
+    </li>
+  );
+}
+
+function MessageColumns({ data, rows, flaggedCount, total }: { data: ThresholdData; rows: Row[]; flaggedCount: number; total: number }) {
+  const sorted = [...rows].sort((a, b) => b.it.score - a.it.score);
+  const flagged = sorted.filter((r) => r.flagged);
+  const passed = sorted.filter((r) => !r.flagged);
+  const col = (title: string, list: Row[], n: number) => (
+    <div className="rounded-md bg-card/60 p-2 sm:p-3">
+      <h3 className="font-bold">
+        {title} <span className="font-normal text-muted-foreground">({n})</span>
+      </h3>
+      {list.length ? (
+        <ul className="mt-2 grid gap-2">
+          {list.map((r) => (
+            <ItemRow key={r.it.id} r={r} data={data} />
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-2 text-sm text-muted-foreground">Nothing here.</p>
+      )}
+    </div>
+  );
+  return (
+    <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      {col(data.words.notFlagged, passed, total - flaggedCount)}
+      {col(data.words.flagged, flagged, flaggedCount)}
+    </div>
+  );
+}
+
+/** Sensor timeline: readings over time as a line chart, the decision line across it, and what the device did. */
+function Timeline({ data, rows, line, pct }: { data: ThresholdData; rows: Row[]; line: number; pct: (v: number) => number }) {
+  const W = 600;
+  const H = 200;
+  const pad = { l: 34, r: 10, t: 10, b: 28 };
+  const n = rows.length;
+  const x = (i: number) => pad.l + (n > 1 ? (i / (n - 1)) * (W - pad.l - pad.r) : (W - pad.l - pad.r) / 2);
+  const y = (v: number) => pad.t + (1 - pct(v) / 100) * (H - pad.t - pad.b);
+  const points = rows.map((r, i) => `${x(i)},${y(r.it.score)}`).join(" ");
+  const slot = n > 1 ? (W - pad.l - pad.r) / (n - 1) : 40;
+  const events = rows.filter((r) => r.it.note);
+  const w = data.words;
+  const summary = `${w.score} over time. ${rows.filter((r) => r.flagged).length} of ${n} times ${w.flagged.toLowerCase()}. ${rows.filter((r) => r.outcome !== "correct").length} wrong.`;
+  const labelEvery = Math.max(1, Math.ceil(n / 8));
+
+  return (
+    <div className="mt-4 rounded-md bg-card p-2 sm:p-4">
+      <svg viewBox={`0 0 ${W} ${H + 26}`} role="img" aria-label={summary} className="h-auto w-full">
+        {/* light-on strip */}
+        {rows.map((r, i) => (
+          <rect
+            key={`s${r.it.id}`}
+            x={x(i) - slot / 2}
+            y={H}
+            width={slot}
+            height={18}
+            fill={r.flagged ? "#f6c25c" : "#2c365e"}
+            stroke={r.outcome === "correct" ? "none" : "#c0392b"}
+            strokeWidth={r.outcome === "correct" ? 0 : 3}
+          />
+        ))}
+        {/* axes */}
+        <line x1={pad.l} x2={W - pad.r} y1={H - pad.b} y2={H - pad.b} stroke="currentColor" opacity={0.3} />
+        {[data.min, (data.min + data.max) / 2, data.max].map((v) => (
+          <text key={v} x={pad.l - 6} y={y(v) + 4} fontSize={11} textAnchor="end" fill="currentColor" opacity={0.7}>
+            {v}
+          </text>
+        ))}
+        {rows.map((r, i) =>
+          i % labelEvery === 0 && r.it.time ? (
+            <text key={`t${r.it.id}`} x={x(i)} y={H - pad.b + 16} fontSize={11} textAnchor="middle" fill="currentColor" opacity={0.7}>
+              {r.it.time}
+            </text>
+          ) : null
+        )}
+        {/* threshold line */}
+        <line x1={pad.l} x2={W - pad.r} y1={y(line)} y2={y(line)} stroke="currentColor" strokeWidth={2} strokeDasharray="6 4" />
+        {/* readings */}
+        <polyline points={points} fill="none" stroke="var(--primary)" strokeWidth={2.5} />
+        {rows.map((r, i) => (
+          <circle key={`c${r.it.id}`} cx={x(i)} cy={y(r.it.score)} r={r.it.note ? 6 : 3.5} fill={r.outcome === "correct" ? "var(--primary)" : "#c0392b"} stroke="var(--card)" strokeWidth={1.5} />
+        ))}
+        {rows.map((r, i) =>
+          r.it.note ? (
+            <text key={`n${r.it.id}`} x={x(i)} y={y(r.it.score) - 10} fontSize={12} fontWeight={700} textAnchor="middle" fill="currentColor">
+              {events.indexOf(r) + 1}
+            </text>
+          ) : null
+        )}
+      </svg>
+      <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1">
+          <span aria-hidden="true" className="inline-block h-3 w-5 rounded-sm bg-[#f6c25c]" /> {w.flagged}
+        </span>
+        <span className="flex items-center gap-1">
+          <span aria-hidden="true" className="inline-block h-3 w-5 rounded-sm bg-[#2c365e]" /> {w.notFlagged}
+        </span>
+        <span className="flex items-center gap-1">
+          <span aria-hidden="true" className="inline-block h-3 w-5 rounded-sm border-[3px] border-[#c0392b]" /> Wrong
+        </span>
+        <span>Dashed line = your setting</span>
+      </p>
+      {events.length > 0 && (
+        <ol className="mt-3 grid gap-2 text-sm">
+          {events.map((r, i) => (
+            <li key={r.it.id} className={cn("flex items-start gap-2 rounded-md border-2 p-2", r.outcome === "correct" ? "border-transparent bg-muted" : "border-retry bg-retry-soft")}>
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-foreground text-xs font-bold text-background">{i + 1}</span>
+              <span className="flex-1">
+                {r.it.time && <strong>{r.it.time}: </strong>}
+                {r.it.note} ({w.score.toLowerCase()} {r.it.score})
+                <span className="mt-0.5 flex items-center gap-1 font-semibold">
+                  {r.flagged ? <Lightbulb aria-hidden="true" className="size-4" /> : <LightbulbOff aria-hidden="true" className="size-4" />}
+                  {r.flagged ? w.flagged : w.notFlagged}
+                  {r.outcome === "falseAlarm" && ` — ${w.falseAlarm.toLowerCase()}`}
+                  {r.outcome === "miss" && ` — ${w.miss.toLowerCase()}`}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}

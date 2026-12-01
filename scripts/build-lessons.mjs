@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { marked } from "marked";
+import { readWidgets } from "./widgets.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const lessonsDir = path.join(root, "content", "lessons");
@@ -62,7 +63,11 @@ for (const file of files) {
     return { id: String(i), type: "choice", question: q.question, options: (q.options ?? []).map((o, j) => ({ id: String(j), text: o.text, correct: !!o.correct, why: o.why ?? "" })) };
   });
 
-  lessons.push({ slug, title: data.title, minutes: data.minutes, order: data.order, summary: data.summary ?? "", tryIt, quiz, ...splitSections(content) });
+  // draft: true keeps a lesson off the home page; its address still works (for QA).
+  need(data.draft === undefined || typeof data.draft === "boolean", file, '"draft" must be true or false');
+  const widgets = readWidgets(data, file, need);
+
+  lessons.push({ slug, title: data.title, minutes: data.minutes, order: data.order, summary: data.summary ?? "", draft: data.draft === true, tryIt, widgets, quiz, ...splitSections(content) });
 }
 
 if (problems.length) {
@@ -72,4 +77,5 @@ if (problems.length) {
 
 lessons.sort((a, b) => a.order - b.order);
 fs.writeFileSync(outFile, JSON.stringify(lessons, null, 2));
-console.log(`Built ${lessons.length} lesson(s) -> lib/lessons.generated.json`);
+const drafts = lessons.filter((l) => l.draft).length;
+console.log(`Built ${lessons.length} lesson(s)${drafts ? ` (${drafts} draft)` : ""} -> lib/lessons.generated.json`);

@@ -18,7 +18,9 @@ It runs on **Cloudflare Workers (free plan)**.
 | `content/lessons/` | **The lessons.** One markdown file per lesson. This is the folder you'll touch most. |
 | `styles/brand-tokens.css` | **The look.** All colours, fonts, text sizes, spacing and corner rounding in one file. Change it here and the whole app follows. |
 | `app/` | The pages: `page.tsx` is the home page, `lessons/[slug]/page.tsx` is the lesson page template. |
-| `components/lesson/` | The interactive parts of a lesson: the "Try it" sorting game and the quiz. |
+| `components/lesson/` | The interactive parts of a lesson: the "Try it" sorting game, the quiz, and the three widgets in `widgets/`. |
+| `scripts/widgets.mjs` | Checks the widget settings in lesson files (see "Widgets" below). |
+| `lib/train-test-model.ts` | The tiny nearest-neighbour model behind Train & Test. |
 | `components/ui/` | Reusable building blocks (buttons, cards, badges, progress bar). |
 | `lib/quiz.ts` | How typed quiz answers are checked. |
 | `scripts/build-lessons.mjs` | Turns the lesson files into data the app can use. Runs automatically. |
@@ -60,6 +62,148 @@ Lessons are plain text files. You don't need to touch any code.
 
 If something is missing (for example a quiz option without a `why`), the build stops and
 prints a plain message saying which file and what to fix.
+
+---
+
+## Hidden draft lessons
+
+Add `draft: true` at the top of a lesson file to keep it **off the home page**. Its address still
+works (for example `/lessons/90-demo-train-test`), it shows a "Draft" badge, and search engines are
+asked not to list it. The three `9x-demo-*.md` files are drafts that show every widget feature for QA.
+
+---
+
+## Widgets
+
+Three interactive pieces a lesson can use. Each one lives in the lesson's frontmatter under its own
+key. A key can hold **one** widget or a **list** of widgets (start each with `-`).
+
+Every widget accepts these common fields:
+
+| Field | Meaning |
+| --- | --- |
+| `place` | `try` (default) = top of the lesson, after any sort. `breaks` = right after the "How it breaks" text. |
+| `title` | Heading. Default "Try it" (place `try`) or "Break it" (place `breaks`). |
+| `prompt` | One or two sentences telling the learner what to do. |
+
+Every widget has a **Start over** button, works by tap and keyboard, and never locks anyone out.
+If a field is wrong, `npm run build` stops and says which lesson and what to fix.
+
+### 1. Train & Test — key `trainTest:` (lessons 2, 3, 5)
+
+The learner labels training cards, presses **Train**, and a tiny model guesses new test cards.
+
+```yaml
+trainTest:
+  prompt: "Label each fruit card, then press Train."
+  labels:                 # the answers the learner can pick (key: shown text). Alias: bins
+    apple: "Apple"
+    banana: "Banana"
+  clues:                  # what the model can "see" on each card. Alias: features
+    shape: "Shape"        # short form: any words; same word = same, different = different
+    colour:
+      label: "Colour"
+      values: [red, orange, yellow, green]   # optional ORDERED scale: neighbours count as "close"
+      weight: 1           # optional: how loud this clue is (default 1). Background in lesson 3 = 4
+    # a clue with `type: number` takes numbers instead of words
+  train:                  # cards the learner labels. Alias: cards
+    - name: "Red apple"   # caption (also read out by screen readers)
+      emoji: "🍎"         # the picture
+      scene: none         # optional background: none, snow, grass, sky, indoor, night, water, sand
+      size: medium        # optional: small, medium, big
+      clues: { colour: red, shape: round }   # one value for EVERY clue. Alias: features
+      answer: apple       # the true label
+  test:                   # new cards the model guesses. Same fields, plus optional:
+    - { name: "Green apple", emoji: "🍏", clues: { colour: green, shape: round }, answer: apple,
+        group: "green fruit",   # optional: shows "Right for green fruit: x%" (lesson 5)
+        note: "" }              # optional: small text under the result
+  fix:                    # optional "Fix it" button: adds these cards (already labelled) and retrains
+    button: "Fix it: add 2 green apples"
+    note: "Give the model the examples it was missing."
+    cards: [ ...same card fields... ]
+  afterTest: "Shown under the score before the fix."    # optional
+  afterFix: "Shown under the score after the fix."      # optional
+  showClues: true         # optional: "What the model looked at" bars (default true)
+  k: 3                    # optional: how many nearest cards vote (default 3)
+  unsureBelow: 0.75       # optional: below this share of the vote it says "not sure"
+  farAway: 0.25           # optional: if the nearest card differs more than this (0–1), "not sure"
+```
+
+How the model works (so you can predict it): it compares a test card with every training card,
+clue by clue (0 = same, 1 = different; on a `values` scale, neighbours are partly the same), weighted
+by `weight`. The `k` closest cards vote; closer cards get a much bigger vote. It says **not sure** when
+the vote is split, nothing is close, or a clue value never appeared in training (e.g. "green").
+The model learns the **learner's** labels, so a wrong label really does teach it wrong.
+"What the model looked at" = how well each clue alone sorts the training cards, times its weight.
+
+### 2. Threshold Slider — key `thresholdSlider:` (lessons 4, 8)
+
+The learner drags a line; live counters show correct, false alarms, misses and accuracy.
+
+```yaml
+thresholdSlider:
+  view: messages          # messages (default) = two lists; timeline = a line chart over time
+  start: 50               # where the line starts (also where Start over puts it)
+  min: 0                  # optional, default 0
+  max: 100                # optional, default 100
+  step: 1                 # optional
+  flag: above             # above (default for messages): score >= line is flagged (blocked)
+                          # below (default for timeline): score < line is flagged (light on)
+  banner: "{accuracy} accurate!"   # optional big text; {accuracy} becomes the live %
+  showAccuracy: true      # optional (default true)
+  words:                  # optional: change any wording. Defaults for messages shown;
+    score: "Spam score"   # timeline defaults talk about a light reading and the light
+    line: "Block messages scoring at least"
+    flagged: "Blocked"
+    notFlagged: "Inbox"
+    positive: "Scam"
+    negative: "Real"
+    falseAlarm: "Real messages blocked"
+    miss: "Scams that got through"
+  items:
+    - text: "You WON a free phone! Click now"
+      score: 95
+      positive: true      # true = really a scam / really dark. Aliases: spam, scam, dark
+      emoji: "📱"         # optional
+      count: 1            # optional: stands for this many identical items (e.g. 99 normal messages)
+      time: "2pm"         # timeline only: label under the chart
+      note: "A big cloud passes"   # timeline only: numbered event explained under the chart
+```
+
+### 3. Next-Word Picker — key `nextWord:` (lessons 6, 7, 9)
+
+No live AI: every number comes from the lesson file. Use any mix of the four parts below.
+
+```yaml
+nextWord:
+  creativity: true        # optional: shows the "Creativity" toggle (off = always the top word;
+                          #   on = a weighted random pick that sometimes takes a less likely word)
+  rounds:                 # guess the next word, then see the bars
+    - start: "The capital of Australia is"
+      options: { Sydney: 55, Canberra: 40, Melbourne: 5 }   # word: how likely (any numbers; shown as %)
+      truth: "Canberra"   # optional: warns when the model's pick is not the true answer
+      note: ""            # optional: shown after the reveal
+  chain:                  # build a sentence one guess at a time
+    start: "The cat sat on the"
+    steps:                # one set of options per word added
+      - { mat: 60, floor: 25, sofa: 15 }
+      - { ".": 70, and: 20, while: 10 }
+    note: ""              # optional
+  chat:                   # scripted chatbot that "types" its answer word by word
+    questions:
+      - ask: "When did Einstein win the World Cup?"
+        answer: "Einstein won the World Cup in 1950, scoring..."
+        steps:            # optional: bars for how it chose its first words
+          - { said: "Einstein won the World Cup in", options: { "1950": 45, "1954": 30 } }
+        better: "Einstein never played in a World Cup. He was a physicist."   # optional
+  tokens:                 # show text split into tokens
+    - text: "Unbelievable!"
+      pieces: ["Un", "believ", "able", "!"]   # optional; must spell the text exactly.
+    - text: "Chatbots predict tokens"         # without pieces: a rough automatic split
+```
+
+`options` can also be a list: `- { word: jelly, p: 70 }`. Chain steps are fixed: picking a different
+word does not change the later options (it's a demo, not a live model).
 
 ---
 

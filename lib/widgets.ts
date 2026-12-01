@@ -1,0 +1,83 @@
+// Shapes of the three lesson widgets after scripts/widgets.mjs has checked them.
+// Authors write the friendlier frontmatter described in README "Widgets".
+
+export type WidgetPlace = "try" | "breaks";
+
+// ---- Train & Test
+export type TTFeature = { key: string; label: string; kind: "category" | "scale" | "number"; values: string[]; weight: number };
+export type TTCard = {
+  id: string;
+  name: string;
+  emoji: string;
+  scene: "none" | "snow" | "grass" | "sky" | "indoor" | "night" | "water" | "sand";
+  size: "small" | "medium" | "big";
+  clues: Record<string, string | number>;
+  answer: string;
+  group: string | null;
+  note: string;
+};
+export type TrainTestData = {
+  kind: "trainTest";
+  id: string;
+  place: WidgetPlace;
+  title: string;
+  prompt: string;
+  labels: { key: string; label: string }[];
+  features: TTFeature[];
+  k: number;
+  unsureBelow: number;
+  farAway: number;
+  showClues: boolean;
+  train: TTCard[];
+  test: TTCard[];
+  fix: { button: string; note: string; cards: TTCard[] } | null;
+  afterTest: string;
+  afterFix: string;
+};
+
+// ---- Threshold Slider
+export type TSItem = { id: string; text: string; emoji: string; score: number; positive: boolean; count: number; time: string; note: string };
+export type ThresholdWords = {
+  score: string;
+  line: string;
+  flagged: string;
+  notFlagged: string;
+  positive: string;
+  negative: string;
+  falseAlarm: string;
+  miss: string;
+};
+export type ThresholdData = {
+  kind: "thresholdSlider";
+  id: string;
+  place: WidgetPlace;
+  title: string;
+  prompt: string;
+  view: "messages" | "timeline";
+  flag: "above" | "below";
+  min: number;
+  max: number;
+  step: number;
+  start: number;
+  showAccuracy: boolean;
+  banner: string;
+  words: ThresholdWords;
+  items: TSItem[];
+};
+
+// ---- Next-Word Picker
+export type NWOption = { word: string; p: number };
+export type NextWordData = {
+  kind: "nextWord";
+  id: string;
+  place: WidgetPlace;
+  title: string;
+  prompt: string;
+  creativity: boolean;
+  rounds: { id: string; start: string; options: NWOption[]; truth: string; note: string }[];
+  chain: { start: string; steps: NWOption[][]; note: string } | null;
+  chat: { id: string; ask: string; answer: string; steps: { said: string; options: NWOption[] }[]; better: string; note: string }[];
+  tokens: { id: string; text: string; pieces: string[] }[];
+};
+
+export type WidgetData = TrainTestData | ThresholdData | NextWordData;

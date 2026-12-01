@@ -2,6 +2,7 @@
 // lessons.generated.json at build time by scripts/build-lessons.mjs,
 // so the live site never needs to read files (Cloudflare Workers can't).
 import data from "./lessons.generated.json";
+import type { WidgetData } from "./widgets";
 
 export type TryItBin = { key: string; label: string };
 export type TryItItem = { id: string; text: string; answer: string; why: string };
@@ -18,7 +19,11 @@ export type Lesson = {
   minutes: number;
   order: number;
   summary: string;
+  /** Drafts are hidden from the home page but their address still works (for QA). */
+  draft: boolean;
   tryIt: TryIt | null;
+  /** Train & Test, Threshold Slider and Next-Word Picker blocks, in frontmatter order. */
+  widgets: WidgetData[];
   quiz: QuizQuestion[];
   /** HTML rendered from the lesson's markdown */
   intro: string;
@@ -27,9 +32,15 @@ export type Lesson = {
   goDeeper: string;
 };
 
-const lessons = data as Lesson[];
+const lessons = data as unknown as Lesson[];
 
+/** Lessons shown on the home page (drafts left out). */
 export function getAllLessons(): Lesson[] {
+  return lessons.filter((l) => !l.draft);
+}
+
+/** Every lesson, drafts included: each one gets its own page. */
+export function getEveryLesson(): Lesson[] {
   return lessons;
 }
 

@@ -1,0 +1,294 @@
+"use client";
+
+import * as React from "react";
+import { Brain, Check, CircleHelp, Plus, Wrench, X } from "lucide-react";
+import type { TrainTestData, TTCard } from "@/lib/widgets";
+import { clueShares, numberRanges, predict, type Example } from "@/lib/train-test-model";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
+import { WidgetFrame } from "./widget-frame";
+
+// Simple drawn backgrounds. Pictures are emoji on top: no photos, nothing copyrighted.
+const SCENES: Record<TTCard["scene"], string> = {
+  none: "linear-gradient(180deg, #eef2f7 0%, #e3e8ef 100%)",
+  snow: "linear-gradient(180deg, #cfe3f5 0%, #e8f1fa 58%, #ffffff 58%, #f2f6fa 100%)",
+  grass: "linear-gradient(180deg, #bfe3fb 0%, #dff1fc 58%, #7cc46a 58%, #5aa64a 100%)",
+  sky: "linear-gradient(180deg, #8ec9f2 0%, #cfe9fb 100%)",
+  indoor: "linear-gradient(180deg, #f4e9d8 0%, #f4e9d8 62%, #c99f6e 62%, #b78a59 100%)",
+  night: "linear-gradient(180deg, #1c2340 0%, #2c365e 62%, #20283f 62%, #161b2e 100%)",
+  water: "linear-gradient(180deg, #cfe9fb 0%, #cfe9fb 50%, #5aa7d6 50%, #3b86b8 100%)",
+  sand: "linear-gradient(180deg, #cfe9fb 0%, #e5f3fc 58%, #f1d79b 58%, #e3c27c 100%)",
+};
+const SIZE: Record<TTCard["size"], string> = { small: "text-2xl", medium: "text-4xl", big: "text-5xl" };
+
+function CardArt({ card }: { card: TTCard }) {
+  return (
+    <div
+      role="img"
+      aria-label={card.name}
+      className="flex h-20 items-end justify-center overflow-hidden rounded-sm border pb-2 sm:h-24"
+      style={{ background: SCENES[card.scene] }}
+    >
+      <span aria-hidden="true" className={cn("leading-none drop-shadow-sm", SIZE[card.size])}>
+        {card.emoji}
+      </span>
+    </div>
+  );
+}
+
+function ClueChips({ card, data }: { card: TTCard; data: TrainTestData }) {
+  return (
+    <ul aria-label="Clues the model can see" className="mt-2 flex flex-wrap gap-1">
+      {data.features.map((f) => (
+        <li key={f.key} className="rounded-pill bg-muted px-2 py-0.5 text-xs">
+          <span className="text-muted-foreground">{f.label}:</span> <span className="font-semibold">{String(card.clues[f.key])}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+type Trained = { examples: Example[]; withFix: boolean };
+
+export function TrainTest({ data }: { data: TrainTestData }) {
+  const [labels, setLabels] = React.useState<Record<string, string>>({});
+  const [trained, setTrained] = React.useState<Trained | null>(null);
+  const [fixed, setFixed] = React.useState(false);
+  const resultsRef = React.useRef<HTMLHeadingElement>(null);
+
+  const labelName = (key: string) => data.labels.find((l) => l.key === key)?.label ?? key;
+  const ranges = React.useMemo(
+    () => numberRanges(data.features, [...data.train, ...data.test, ...(data.fix?.cards ?? [])]),
+    [data]
+  );
+
+  const labelled = data.train.filter((c) => labels[c.id]).length;
+  const allLabelled = labelled === data.train.length;
+  const fixCards = fixed && data.fix ? data.fix.cards : [];
+
+  const currentExamples = (): Example[] => [
+    ...data.train.filter((c) => labels[c.id]).map((c) => ({ clues: c.clues, label: labels[c.id] })),
+    ...fixCards.map((c) => ({ clues: c.clues, label: c.answer })),
+  ];
+  // Training is "stale" when labels changed after the last Train press.
+  const stale =
+    trained !== null &&
+    (trained.withFix !== fixed || JSON.stringify(trained.examples) !== JSON.stringify(currentExamples()));
+
+  function train(withFix = fixed) {
+    const ex = [
+      ...data.train.filter((c) => labels[c.id]).map((c) => ({ clues: c.clues, label: labels[c.id] })),
+      ...(withFix && data.fix ? data.fix.cards.map((c) => ({ clues: c.clues, label: c.answer })) : []),
+    ];
+    setTrained({ examples: ex, withFix });
+    requestAnimationFrame(() => resultsRef.current?.focus());
+  }
+
+  function fillRest() {
+    setLabels((l) => {
+      const next = { ...l };
+      for (const c of data.train) if (!next[c.id]) next[c.id] = c.answer;
+      return next;
+    });
+  }
+
+  function applyFix() {
+    setFixed(true);
+    train(true);
+  }
+
+  function reset() {
+    setLabels({});
+    setTrained(null);
+    setFixed(false);
+  }
+
+  const guesses = trained
+    ? data.test.map((c) => ({
+        card: c,
+        guess: predict(data.features, trained.examples, c.clues, { k: data.k, unsureBelow: data.unsureBelow, farAway: data.farAway, ranges }),
+      }))
+    : [];
+  const right = guesses.filter((g) => g.guess.label === g.card.answer).length;
+  const groups = [...new Set(data.test.map((c) => c.group).filter(Boolean))] as string[];
+  const shares = trained && data.showClues ? clueShares(data.features, trained.examples, data.k, ranges) : [];
+  const mislabelled = data.train.filter((c) => labels[c.id] && labels[c.id] !== c.answer);
+
+  return (
+    <WidgetFrame id={data.id} title={data.title || (data.place === "try" ? "Try it" : "Break it")} prompt={data.prompt} place={data.place} onReset={reset}>
+      {/* Step 1: label the training cards */}
+      <h3 className="text-lg font-bold">1. Label the training cards</h3>
+      <div className="mt-2 flex items-center gap-3">
+        <Progress value={(labelled / data.train.length) * 100} label="Training cards labelled" className="bg-card" />
+        <span className="shrink-0 text-sm font-semibold tabular-nums">
+          {labelled}/{data.train.length} labelled
+        </span>
+      </div>
+      <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        {[...data.train, ...fixCards].map((card) => {
+          const isFix = fixCards.includes(card);
+          const chosen = isFix ? card.answer : labels[card.id];
+          return (
+            <li key={card.id} className={cn("flex flex-col rounded-md border-2 bg-card p-2 sm:p-3", isFix && "border-success")}>
+              <CardArt card={card} />
+              <p className="mt-2 text-sm font-semibold leading-snug">
+                {card.name}
+                {isFix && <span className="ml-1 rounded-pill bg-success-soft px-2 text-xs text-success">new</span>}
+              </p>
+              <ClueChips card={card} data={data} />
+              {isFix ? (
+                <p className="mt-2 text-sm">
+                  Label: <strong>{labelName(card.answer)}</strong>
+                </p>
+              ) : (
+                <div role="group" aria-label={`Label for ${card.name}`} className="mt-auto flex flex-wrap gap-1.5 pt-2">
+                  {data.labels.map((l) => (
+                    <Button
+                      key={l.key}
+                      type="button"
+                      size="sm"
+                      variant={chosen === l.key ? "default" : "outline"}
+                      aria-pressed={chosen === l.key}
+                      onClick={() => setLabels((s) => ({ ...s, [card.id]: l.key }))}
+                      className="min-h-11 flex-1 whitespace-normal px-2 leading-tight"
+                    >
+                      {l.label}
+                    </Button>
+                  ))}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {mislabelled.length > 0 && (
+        <p className="mt-3 rounded-sm bg-card p-2 text-sm">
+          Heads-up: you labelled {mislabelled.length === 1 ? `"${mislabelled[0].name}"` : `${mislabelled.length} cards`} differently from what the
+          card shows. The model will learn your labels, mistakes included. That is how real models learn bad habits.
+        </p>
+      )}
+
+      {/* Step 2: train */}
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <Button type="button" onClick={() => train()} disabled={labelled === 0}>
+          <Brain aria-hidden="true" /> {trained ? "Train again" : "Train"}
+        </Button>
+        {!allLabelled && (
+          <Button type="button" variant="outline" onClick={fillRest}>
+            Label the rest for me
+          </Button>
+        )}
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          {labelled === 0
+            ? "Label at least one card to train."
+            : !allLabelled
+              ? `You can train now with ${labelled} card${labelled === 1 ? "" : "s"}, or label them all first.`
+              : stale
+                ? "You changed something. Press Train again to update the model."
+                : trained
+                  ? `Trained on ${trained.examples.length} cards.`
+                  : "All labelled. Press Train."}
+        </p>
+      </div>
+
+      {/* Step 3: test */}
+      {trained && (
+        <div className="mt-6">
+          <h3 ref={resultsRef} tabIndex={-1} className="text-lg font-bold">
+            2. The model guesses new cards
+          </h3>
+          <p className="mt-1 text-sm text-muted-foreground">It has never seen these cards. It only has your training cards to go on.</p>
+          <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {guesses.map(({ card, guess }) => {
+              const ok = guess.label === card.answer;
+              return (
+                <li key={card.id} className={cn("flex flex-col rounded-md border-2 bg-card p-2 sm:p-3", ok ? "border-success" : "border-retry")}>
+                  <CardArt card={card} />
+                  <p className="mt-2 text-sm font-semibold leading-snug">{card.name}</p>
+                  <ClueChips card={card} data={data} />
+                  <p className="mt-2 text-sm">
+                    Model says: <strong>{labelName(guess.label)}</strong>
+                    {guess.unsure && <span className="ml-1 rounded-pill bg-muted px-2 text-xs font-semibold">not sure</span>}
+                  </p>
+                  <p className={cn("mt-1 flex items-start gap-1 text-sm font-semibold", ok ? "text-success" : "text-retry")}>
+                    {ok ? <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> : <X aria-hidden="true" className="mt-0.5 size-4 shrink-0" />}
+                    {ok ? "Right" : `Wrong: it's ${labelName(card.answer)}`}
+                  </p>
+                  {guess.unsure && (
+                    <p className="mt-1 flex items-start gap-1 text-xs text-muted-foreground">
+                      <CircleHelp aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+                      {guess.reasons.join(" ")}
+                    </p>
+                  )}
+                  {card.note && <p className="mt-1 text-xs text-muted-foreground">{card.note}</p>}
+                </li>
+              );
+            })}
+          </ul>
+
+          <div aria-live="polite" className="mt-4 rounded-md bg-card p-3 sm:p-4">
+            <p className="font-bold">
+              Score: {right} of {data.test.length} right{stale && " (before your latest changes)"}.
+            </p>
+            {groups.length > 0 && (
+              <ul className="mt-1 text-sm">
+                {groups.map((g) => {
+                  const inGroup = guesses.filter((x) => x.card.group === g);
+                  const ok = inGroup.filter((x) => x.guess.label === x.card.answer).length;
+                  return (
+                    <li key={g}>
+                      Right for {g}: <strong>{Math.round((ok / inGroup.length) * 100)}%</strong> ({ok} of {inGroup.length})
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {!fixed && data.afterTest && <p className="mt-2 text-sm">{data.afterTest}</p>}
+            {fixed && data.afterFix && <p className="mt-2 text-sm">{data.afterFix}</p>}
+          </div>
+
+          {shares.length > 1 && (
+            <div className="mt-4 rounded-md bg-card p-3 sm:p-4">
+              <h4 className="font-bold">What the model looked at</h4>
+              <p className="text-sm text-muted-foreground">How much each clue drove its guesses, based on your training cards.</p>
+              <ul className="mt-2 grid gap-2">
+                {shares.map((s) => (
+                  <li key={s.key} className="grid grid-cols-[6.5rem_1fr_3rem] items-center gap-2 text-sm sm:grid-cols-[9rem_1fr_3rem]">
+                    <span className="truncate font-semibold">{s.label}</span>
+                    <span
+                      role="meter"
+                      aria-label={`${s.label}: ${s.share}%`}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={s.share}
+                      className="h-3 overflow-hidden rounded-pill bg-muted"
+                    >
+                      <span className="block h-full rounded-pill bg-primary transition-[width] duration-500" style={{ width: `${s.share}%` }} />
+                    </span>
+                    <span className="text-right font-semibold tabular-nums">{s.share}%</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {data.fix && (
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <Button type="button" variant="progress" onClick={applyFix} disabled={fixed}>
+                {fixed ? <Check aria-hidden="true" /> : <Wrench aria-hidden="true" />}
+                {fixed ? `Added ${data.fix.cards.length} card${data.fix.cards.length === 1 ? "" : "s"}` : data.fix.button}
+              </Button>
+              {!fixed && data.fix.note && <p className="text-sm">{data.fix.note}</p>}
+              {fixed && (
+                <p className="flex items-center gap-1 text-sm">
+                  <Plus aria-hidden="true" className="size-4" /> The new cards are in the training set above (marked &ldquo;new&rdquo;). The model retrained.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </WidgetFrame>
+  );
+}
