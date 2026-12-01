@@ -1,0 +1,160 @@
+---
+title: "Using an AI assistant"
+minutes: 8
+order: 9
+summary: "Your prompt is all the AI gets. Learn the four parts of a clear prompt, see how the AI reads text as tokens, and set up an assistant safely."
+
+# NOT YET BUILT: Next-Word Picker "Compare" mode. Data shape is documented in
+# the Writer's report. Two modes are used here:
+#   pick   = learner taps the prompt they think will work better, then both canned answers type out.
+#   single = one prompt, a canned answer, a reveal, then a "Fix it" button with a better prompt and answer.
+# The hook (place: try) should appear BEFORE the tryIt sort below.
+nextWordCompare:
+  - place: try
+    mode: pick
+    title: "Which prompt wins?"
+    prompt: "Two people ask an AI assistant for help with the same essay. Tap the prompt you think will get the more useful answer. Then watch both answers."
+    pairs:
+      - a:
+          label: "Prompt A"
+          text: "Help me with my essay."
+          answer: "Of course! I'd be happy to help with your essay. Essays can be about many topics, and there are lots of ways to approach them. Could you tell me what your essay is about? How long does it need to be? Is it for school? What kind of essay is it: persuasive, descriptive or something else? Once I know more, I can suggest a structure, help with an introduction, or give feedback on a draft."
+        b:
+          label: "Prompt B"
+          text: "I'm 15 and writing a 300-word essay on why bees matter. Give me 3 main points as a bullet list, one sentence each. Don't write the essay."
+          answer: "- About three in four kinds of food crops depend on pollinators like bees, at least in part.\n- Pollinators help produce about a third of the world's crops, by amount.\n- Many pollinator species are declining, because of habitat loss, disease, parasites and pollution."
+        better: b
+        reveal: "Prompt B gave the task (3 main points), the context (age 15, a 300-word essay on bees) and the format (a bullet list, one sentence each). Prompt A gave almost nothing, so the AI could only guess, and ask questions back."
+
+  - place: breaks
+    mode: single
+    title: "Which Mercury?"
+    prompt: "Tap the prompt to send it."
+    note: "You meant the metal."
+    text: "Tell me about Mercury."
+    answer: "Mercury is the smallest planet in our solar system and the closest to the Sun. A year there lasts just 88 Earth days. Days can reach 430 °C (800 °F), and nights can drop to −180 °C (−290 °F)."
+    reveal: "Your prompt didn't say which Mercury, so the AI picked the meaning that comes up most often in text: the planet."
+    fix:
+      button: "Fix it"
+      text: "Tell me about mercury, the metal. Why was it used in old thermometers? 3 sentences."
+      answer: "Mercury is a silvery metal that is liquid at room temperature. In a thin glass tube, it gave more precise readings over a wider range of temperatures than the alcohol used in early thermometers. But mercury is poisonous, so digital thermometers have replaced many mercury ones."
+
+# Sort: 4 bins, 4 cards (one per bin), cut per the spec's timing note.
+tryIt:
+  prompt: "These pieces were cut from one clear prompt. Sort each piece: is it the task, the context, the format, or an example?"
+  bins:
+    task: "Task"
+    context: "Context"
+    format: "Format"
+    example: "Example"
+  items:
+    - text: "Write 3 quiz questions"
+      answer: task
+      why: "This says what to do. That's the task."
+    - text: "for a 14-year-old who just learned photosynthesis"
+      answer: context
+      why: "This says who it's for and what they already know. That's context."
+    - text: "as a numbered list, each under 15 words"
+      answer: format
+      why: "This says what the answer should look like. That's the format."
+    - text: "Like this: 1. What gas do plants take in?"
+      answer: example
+      why: "This shows one sample, so the AI can copy the style. That's an example."
+
+# Token view (existing nextWord "tokens" part). The split is bundled, not live.
+nextWord:
+  place: try
+  title: "How the AI reads your words"
+  prompt: "Tap Show tokens. This is one way of splitting text into tokens. Each AI tool splits a little differently."
+  tokens:
+    - text: "Unbelievably, the robot finished its homework early."
+      pieces: ["Un", "believ", "ably", ",", " the", " robot", " finished", " its", " homework", " early", "."]
+    - text: "¡Increíble! El robot terminó su tarea temprano."
+      pieces: ["¡", "In", "cre", "íble", "!", " El", " robot", " termin", "ó", " su", " tarea", " tem", "prano", "."]
+
+quiz:
+  - question: "Which prompt will probably get the most useful answer?"
+    type: choice
+    options:
+      - text: "\"List 4 easy science fair ideas for a 13-year-old, using things from home. One line each.\""
+        correct: true
+        why: "It gives the task (4 ideas), the context (age 13, things from home) and the format (one line each). That narrows the AI's guess a lot."
+      - text: "\"Explain\""
+        why: "One word gives no task, no topic and no format. The AI can only guess what you mean."
+      - text: "\"Please could you help me with science?\""
+        why: "Being polite is fine, but it adds no information. \"Science\" is huge, so the AI still has to guess what you need."
+  - question: "Why did the AI talk about the planet when you meant the metal?"
+    type: choice
+    options:
+      - text: "The prompt didn't say which Mercury, so it picked the most common meaning"
+        correct: true
+        why: "An AI only has your prompt. When a word has two meanings and nothing points to one, it goes with the one that's most common in text."
+      - text: "The AI is broken"
+        why: "It answered the question it was given, clearly and correctly. Once the prompt said \"the metal\", it got it right."
+      - text: "It was searching the web and found the planet first"
+        why: "This answer came from the patterns it learned in training, not a search. The cause was the missing detail in the prompt."
+  - question: "An AI reads text in small chunks called ____."
+    type: text
+    answers: ["token", "tokens", "a token"]
+    explanation: "Tokens are small chunks of text, often a word or part of a word. The AI reads your prompt, and writes its answer, one token at a time."
+---
+
+## Core idea
+
+An AI assistant is the chatbot from lesson 6, with a chat window. Whatever you send it is called a **prompt**.
+
+Here's the key thing. The AI can't see you, your screen or your homework sheet. It only has three things: your prompt, the earlier messages in that chat, and what it learned in training. And because it predicts likely text, a vague prompt gets a vague, generic guess.
+
+Think of ordering at a sandwich counter. Say "a sandwich", and you get whatever's most common. Say "toasted turkey on whole wheat, no onions, cut in half", and you get what you wanted.
+
+A clear prompt has up to four parts:
+
+- **Task:** what to do. *"Suggest 5 names for my cat."*
+- **Context:** who it's for, what you already know. *"She's gray, shy and loves boxes."*
+- **Format:** list, length, table. *"Just the names."*
+- **Example:** show one. *"Names I like: Pebble, Mochi."*
+
+Then **read the answer, check it, and ask a follow-up** if it's not right. AI can be wrong, so check anything that matters.
+
+**Tokens.** The AI doesn't read whole words. It reads **tokens**: small chunks of text, often a word or part of a word. In English, a token is often about three-quarters of a word. Other languages, and emoji, can split differently. Every assistant can only hold a limited number of tokens at once. So in a very long chat, it can lose track of early details. Short, clear prompts work better, and so does a fresh chat for each new task.
+
+Ideas to try: teens might ask for study quiz questions or a plan for a game night. Adults might ask for a draft email or a weekly meal plan. Leave out personal details either way.
+
+## How it breaks
+
+You asked "Tell me about Mercury", meaning the metal. You got the planet.
+
+The AI did nothing wrong with the words it got. "Mercury" has more than one meaning. Your prompt didn't say which one, so the AI went with the meaning that comes up most often in text.
+
+Then you pressed **Fix it**. The new prompt said which Mercury, asked one clear question, and set a length. The answer was short and on target.
+
+The lesson: **if you know something the AI needs, put it in the prompt.** It can't read your mind.
+
+## Go deeper
+
+### Set up your own AI assistant (optional)
+
+You don't need an account for any lesson. Every lesson works with the examples inside our app.
+
+If you'd like to try a real assistant, here are some examples. Age rules come from each tool's own terms:
+
+- ChatGPT: 13+, with a parent's permission if you're under 18.
+- Gemini: 13+.
+- Microsoft Copilot: 13+.
+- Claude: 18+.
+- Grok: 18+ in our course.
+
+Most have a free version with limits. We don't recommend one over another. `[needs account: parent permission if under 18]`
+
+- **Under 18:** use ChatGPT or Gemini with a parent's permission, or have a parent or guardian set it up and use it with you.
+- **Age rules can change.** Check the tool's own sign-up page.
+- **Training settings:** look in the tool's settings to see whether your chats are used to train its models. Choose what you're comfortable with.
+- **Never paste** your full name, address, school, phone number, passwords, or other people's real messages or photos.
+- **School:** check your school's rules on using AI for homework. Use it to explain things, not to hand in its work as yours.
+
+### More about prompts
+
+- **Context window:** the most text, counted in tokens, that the AI can hold at once. That includes your messages and its answers.
+- **System prompt:** many tools add hidden instructions before your message, such as "be helpful and polite". You don't see them, but they shape the answers.
+- **"Act as a..."** Asking the AI to "act as a coach" or "act as a tutor" gives it context about the style you want. It can help, but it isn't magic. The AI doesn't become a real coach.
+- **Source for the token rule of thumb:** one AI maker's help page says that in English, 1 token is about three-quarters of a word, so 100 tokens is about 75 words ([OpenAI help page](https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them)).

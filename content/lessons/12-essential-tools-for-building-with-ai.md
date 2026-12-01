@@ -1,0 +1,138 @@
+---
+title: "Essential tools for building with AI"
+minutes: 7
+order: 12
+summary: "An AI can write code, but an online app needs three more things: a repository, hosting and a database. Plus one rule about secrets."
+
+# Sort that opens the lesson: 3 bins.
+tryIt:
+  prompt: "An online app needs three helpers. Sort each job: is it done by the repository, the hosting or the database?"
+  bins:
+    repo: "Repository"
+    hosting: "Hosting"
+    database: "Database"
+  items:
+    - text: "Keep every version of your code"
+      answer: repo
+      why: "A repository saves each version of your code, like save points in a game."
+    - text: "Go back to yesterday's version after a bad change"
+      answer: repo
+      why: "Because the repository kept every version, you can jump back to one that worked."
+    - text: "Let a friend suggest a change to your code"
+      answer: repo
+      why: "Repositories let other people propose changes, which you can look at before accepting."
+    - text: "Give your app a web address"
+      answer: hosting
+      why: "Hosting puts your app on the internet, at an address people can visit."
+    - text: "Keep the site working when 100 people visit at once"
+      answer: hosting
+      why: "Hosting runs your app on computers built to handle lots of visitors."
+    - text: "Remember each player's high score"
+      answer: database
+      why: "A database stores information so it's still there after the page closes."
+    - text: "Store the list of people who signed up"
+      answer: database
+      why: "Sign-ups need to be saved and looked up later. That's a database's job."
+    - text: "Save messages people report as scams"
+      answer: database
+      why: "Each report has to be kept somewhere safe and searchable: a database."
+
+# Second sort, after "How it breaks" (existing breaksSort).
+breaksSort:
+  title: "What goes in a public repository?"
+  prompt: "Your repository is public: anyone on the internet can read it. Sort each item."
+  bins:
+    ok: "OK in a public repository"
+    never: "Never put it there"
+  items:
+    - text: "The app's code"
+      answer: ok
+      why: "Code without secrets in it is fine to share. Many people share their code on purpose."
+    - text: "A README file explaining the app"
+      answer: ok
+      why: "A README is meant to be read. It tells visitors what the app does and how to use it."
+    - text: "A drawing you made for the app"
+      answer: ok
+      why: "Your own artwork is fine to share, as long as you're happy for others to see it."
+    - text: "An API key (a key that lets a program use a paid service)"
+      answer: never
+      why: "Programs search public repositories for keys like this. A leaked key lets strangers use the service and can run up a bill on your account."
+    - text: "Your password"
+      answer: never
+      why: "Anyone who reads it could log in as you. Passwords never go in code, in a repository or in a chat."
+    - text: "A list of your users' email addresses"
+      answer: never
+      why: "That's other people's personal data. It belongs in a protected database, not somewhere anyone can read it."
+
+quiz:
+  - question: "Your AI assistant changed 5 files, and now your app is broken. What helps most?"
+    type: choice
+    options:
+      - text: "The repository: go back to the last version that worked"
+        correct: true
+        why: "A repository keeps every version, so you can undo the bad change and get your working app back."
+      - text: "The database"
+        why: "A database stores your app's information, like scores or sign-ups. It doesn't keep old versions of your code."
+      - text: "A faster host"
+        why: "Faster hosting would just serve the broken app faster. The code itself needs to go back to a working version."
+  - question: "Your app forgets everyone's high scores every time the page reloads. What is it missing?"
+    type: choice
+    options:
+      - text: "A database"
+        correct: true
+        why: "Without a database, information disappears when the page closes or reloads. A database remembers it."
+      - text: "A repository"
+        why: "A repository keeps versions of your code, not your players' scores."
+      - text: "A longer prompt"
+        why: "The AI's prompt isn't the problem. The app has nowhere to save the scores."
+  - question: "A project folder that keeps every version of your code is called a ____."
+    type: text
+    answers: ["repository", "repositories", "repo", "repos", "a repository", "a repo", "git repository", "github repository", "code repository"]
+    explanation: "A repository, or repo, holds your code and its full history, so you can go back to any earlier version."
+---
+
+## Core idea
+
+An AI assistant can write code for you. But a working online app needs three more things.
+
+- **A repository** (or "repo") holds your code and every past version of it, like save points in a game. Make a bad change? Go back. Working with friends? They can suggest changes. GitHub is a widely used place to keep repositories. GitLab and Bitbucket are others.
+- **Hosting** puts your app on the internet with a web address, and keeps it running when lots of people visit. Examples: Vercel, Cloudflare, Netlify.
+- **A database** remembers things after you close the page: who signed up, high scores, saved messages. It's part of the app's "backend". Examples: Supabase, Google Firebase.
+
+Think of a restaurant:
+
+- The **recipe book**, with every edit noted, is the repository.
+- The **building** with a street address is the hosting.
+- The **pantry and the order book** are the database.
+
+There's one more rule. **Secrets** never go in your code, in a repository or in a chat. Secrets are things like passwords and **API keys** (a key that lets a program use a paid service). In the restaurant, the safe's combination never gets written in the recipe book.
+
+Teens: think of three friends editing the same class project. Without a repository, someone always overwrites someone else's work. Adults: picture a small business website or a club sign-up form. Many of these services have free tiers, but free tiers have limits and can change.
+
+## How it breaks
+
+Now sort what's safe to put in a public repository, one that anyone on the internet can read.
+
+The dangerous card is the **API key**. Public repositories can be searched by automated programs. Some of them look for keys. If yours is found, strangers can use the service as you, and the bill can land on your account.
+
+Some services scan for leaked keys and warn you. You can't rely on that. And deleting the key from your code later isn't enough: old versions in the repository can still show it. A leaked key has to be cancelled and replaced.
+
+The fix: keep keys in the hosting service's secret settings, never in your code or in a chat.
+
+## Go deeper
+
+### Try it yourself (optional)
+
+None of these accounts are needed for the premium projects.
+
+- **No account needed:** open a public repository in your browser, for example GitHub's own sample, [octocat/Hello-World](https://github.com/octocat/Hello-World). Look at its files. Then click the commit history to see its save points. Viewing public repositories needs no sign-up.
+- **With a GitHub account** (13+, free): create your own repository with a README. `[needs account: parent permission if under 18]` Under 18? Ask a parent's permission first, or just explore without signing up, as above.
+- **Hosting and databases** are ideas only in this lesson, with no hands-on. Vercel requires users to be at least 16. You can look around Cloudflare, Supabase and Firebase on their websites without signing up. Each service has its own rules and free-tier limits. Check them before you sign up.
+
+### More to know
+
+- **Git vs. GitHub.** Git is the tool that tracks versions of your code. GitHub is a website that hosts Git repositories online.
+- **Frontend vs. backend.** The frontend is what you see and click in the browser. The backend is what runs on servers, like the database.
+- **Licenses.** An open-source license is a short legal note in a repository that says what others may do with your code.
+- **Leaked keys are common.** A 2019 study found secrets leaked in over 100,000 public GitHub repositories, with thousands of new ones every day ([paper](https://ndss-symposium.org/ndss-paper/how-bad-can-it-git-characterizing-secret-leakage-in-public-github-repositories)). GitHub says exposed secrets can be found by search engines and scanning services, and that a leaked secret stays in the repository's history even after you remove it from the latest version ([GitHub Docs](https://docs.github.com/en/code-security/concepts/secret-security/secret-leakage-risks)). GitHub can block some secrets before you upload them. This "push protection" is on by default when you push to a public repository ([GitHub Docs](https://docs.github.com/en/code-security/concepts/secret-security/push-protection)).
+- **Age rules:** GitHub's terms say "You must be age 13 or older" ([GitHub](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service)). Vercel's terms require users to be at least 16 ([Vercel](https://vercel.com/legal/terms.md)).

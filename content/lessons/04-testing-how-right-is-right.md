@@ -32,7 +32,7 @@ thresholdSlider:
       - { text: "Can you bring snacks Saturday?", score: 5, positive: false }
       - { text: "Dinner's at 7. Don't be late.", score: 4, positive: false }
   - place: breaks
-    title: "The Lazy filter"
+    title: "The lazy filter"
     prompt: "This filter never blocks anything, and its line is stuck. Read its score. Then find the one scam and see where it ended up."
     banner: "{accuracy} accurate!"
     start: 100
@@ -65,7 +65,7 @@ quiz:
   - question: "Examples the model never saw during training, used to check how well it works, are called ____ data."
     type: text
     answers: ["test", "testing", "test data", "testing data", "unseen", "unseen data", "new", "new data", "held-out", "held out"]
-    explanation: "Test data is kept apart from training, so the model can't have memorised it. It shows how the model does on new cases, like the real world."
+    explanation: "Test data is kept apart from training, so the model can't have memorized it. It shows how the model does on new cases, like the real world."
 ---
 
 ## Core idea
