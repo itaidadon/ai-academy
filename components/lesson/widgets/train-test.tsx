@@ -114,6 +114,12 @@ export function TrainTest({ data }: { data: TrainTestData }) {
   const groups = [...new Set(data.test.map((c) => c.group).filter(Boolean))] as string[];
   const shares = trained && data.showClues ? clueShares(data.features, trained.examples, data.k, ranges) : [];
   const mislabelled = data.train.filter((c) => labels[c.id] && labels[c.id] !== c.answer);
+  // afterTest/afterFix: {correct}, {total} and {wrong} come from the live score.
+  // With onlyIfLabelsMatch (default), they only show when the model trained on the expected labels.
+  const trainedAsExpected = trained !== null && !stale && trained.examples.length === data.train.length + fixCards.length && mislabelled.length === 0;
+  const showAfterText = !data.onlyIfLabelsMatch || trainedAsExpected;
+  const fill = (t: string) =>
+    t.replace(/\{correct\}/g, String(right)).replace(/\{total\}/g, String(data.test.length)).replace(/\{wrong\}/g, String(data.test.length - right));
 
   return (
     <WidgetFrame id={data.id} title={data.title || (data.place === "try" ? "Try it" : "Break it")} prompt={data.prompt} place={data.place} onReset={reset}>
@@ -244,8 +250,8 @@ export function TrainTest({ data }: { data: TrainTestData }) {
                 })}
               </ul>
             )}
-            {!fixed && data.afterTest && <p className="mt-2 text-sm">{data.afterTest}</p>}
-            {fixed && data.afterFix && <p className="mt-2 text-sm">{data.afterFix}</p>}
+            {showAfterText && !fixed && data.afterTest && <p className="mt-2 text-sm">{fill(data.afterTest)}</p>}
+            {showAfterText && fixed && data.afterFix && <p className="mt-2 text-sm">{fill(data.afterFix)}</p>}
           </div>
 
           {shares.length > 1 && (

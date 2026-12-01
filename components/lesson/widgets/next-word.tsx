@@ -311,7 +311,7 @@ function Tokens({ data }: { data: NextWordData }) {
             <p className="text-base">{t.text}</p>
           )}
           <p className="mt-1 text-xs text-muted-foreground">
-            {t.text.length} letters and spaces → <strong>{t.pieces.length} tokens</strong>
+            {t.text.length} characters → <strong>{t.pieces.length} tokens</strong>
             {on && " (· marks a space)"}
           </p>
         </div>

@@ -34,7 +34,7 @@ trainTest:
       - { name: "New banana", emoji: "🍌", clues: { colour: yellow, shape: long }, answer: banana }
       - { name: "New orange", emoji: "🍊", clues: { colour: orange, shape: round }, answer: orange }
       - { name: "Green apple", emoji: "🍏", clues: { colour: green, shape: round }, answer: apple }
-    afterTest: "It never saw a green apple, so it guessed the closest thing it knew."
+    afterTest: "{correct} of {total} right. It never saw a green apple, so it guessed the closest thing it knew."
     fix:
       button: "Fix it: add 2 green apples"
       note: "Give the model the examples it was missing."

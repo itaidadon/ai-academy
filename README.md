@@ -60,6 +60,9 @@ Lessons are plain text files. You don't need to touch any code.
    `## Core idea`, `## How it breaks`, `## Go deeper`. Normal markdown works (**bold**, *italic*, lists, links).
 4. Save. The lesson appears on the home page automatically.
 
+Published lessons (not `draft: true`) must have **exactly 3 quiz questions**, at least **one typed
+question with 2 or more accepted answers**, and a `why` on every option.
+
 If something is missing (for example a quiz option without a `why`), the build stops and
 prints a plain message saying which file and what to fix.
 
@@ -144,6 +147,10 @@ trainTest:
     cards: [ ...same card fields... ]
   afterTest: "Shown under the score before the fix."    # optional
   afterFix: "Shown under the score after the fix."      # optional
+  # In afterTest/afterFix, {correct}, {total} and {wrong} are filled from the live score.
+  onlyIfLabelsMatch: true # optional (default true): afterTest/afterFix only show when the learner
+                          #   labelled EVERY training card as its `answer` and trained on them all.
+                          #   Set false to always show them.
   showClues: true         # optional: "What the model looked at" bars (default true)
   k: 3                    # optional: how many nearest cards vote (default 3)
   unsureBelow: 0.75       # optional: below this share of the vote it says "not sure"
@@ -183,7 +190,9 @@ thresholdSlider:
     positive: "Scam"
     negative: "Real"
     falseAlarm: "Real messages blocked"
+    falseAlarmOne: "Real message blocked"   # used when the count is exactly 1
     miss: "Scams that got through"
+    missOne: "Scam that got through"         # used when the count is exactly 1
   items:
     - text: "You WON a free phone! Click now"
       score: 95

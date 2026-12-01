@@ -33,6 +33,7 @@ export type TrainTestData = {
   fix: { button: string; note: string; cards: TTCard[] } | null;
   afterTest: string;
   afterFix: string;
+  onlyIfLabelsMatch: boolean;
 };
 
 // ---- Threshold Slider
@@ -45,7 +46,9 @@ export type ThresholdWords = {
   positive: string;
   negative: string;
   falseAlarm: string;
+  falseAlarmOne: string;
   miss: string;
+  missOne: string;
 };
 export type ThresholdData = {
   kind: "thresholdSlider";

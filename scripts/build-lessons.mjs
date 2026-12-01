@@ -73,6 +73,16 @@ for (const file of files) {
     return { id: String(i), type: "choice", question: q.question, options: (q.options ?? []).map((o, j) => ({ id: String(j), text: o.text, correct: !!o.correct, why: o.why ?? "" })) };
   });
 
+  // Published lessons must follow the approved quiz rules. Drafts (demos) are exempt.
+  if (data.draft !== true) {
+    need(quiz.length === 3, file, `needs exactly 3 quiz questions (it has ${quiz.length})`);
+    need(
+      quiz.some((q) => q.type === "text" && q.answers.length >= 2),
+      file,
+      'needs at least 1 typed quiz question ("type: text") that lists 2 or more accepted "answers"'
+    );
+  }
+
   // draft: true keeps a lesson off the home page; its address still works (for QA).
   need(data.draft === undefined || typeof data.draft === "boolean", file, '"draft" must be true or false');
   const widgets = readWidgets(data, file, need);

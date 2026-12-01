@@ -106,6 +106,8 @@ export function normalizeTrainTest(w, file, n, need) {
     fix,
     afterTest: str(w.afterTest ?? w.note),
     afterFix: str(w.afterFix),
+    // afterTest/afterFix only show when every training card has the expected label (default on).
+    onlyIfLabelsMatch: w.onlyIfLabelsMatch !== false && w.onlyIfLabelsMatch !== "false",
   };
 }
 
@@ -118,7 +120,9 @@ const MESSAGE_WORDS = {
   positive: "Scam",
   negative: "Real",
   falseAlarm: "Real messages blocked",
+  falseAlarmOne: "Real message blocked",
   miss: "Scams that got through",
+  missOne: "Scam that got through",
 };
 const TIMELINE_WORDS = {
   score: "Light reading",
@@ -128,8 +132,21 @@ const TIMELINE_WORDS = {
   positive: "Dark",
   negative: "Light enough",
   falseAlarm: "On when not needed",
+  falseAlarmOne: "On when not needed",
   miss: "Off when it was dark",
+  missOne: "Off when it was dark",
 };
+
+/** Defaults + the lesson's own wording. If a lesson changes a plural (miss) but not its
+ *  singular (missOne), the singular follows the lesson's plural rather than the default. */
+function wordsFor(view, own) {
+  const base = view === "timeline" ? TIMELINE_WORDS : MESSAGE_WORDS;
+  const mine = Object.fromEntries(Object.entries(own).map(([k, v]) => [k, str(v)]));
+  const out = { ...base, ...mine };
+  if (mine.miss && !mine.missOne) out.missOne = mine.miss;
+  if (mine.falseAlarm && !mine.falseAlarmOne) out.falseAlarmOne = mine.falseAlarm;
+  return out;
+}
 
 export function normalizeThreshold(w, file, n, need) {
   const where = `${file} (thresholdSlider${n})`;
@@ -172,7 +189,7 @@ export function normalizeThreshold(w, file, n, need) {
     lockedNote: str(w.lockedNote),
     showAccuracy: w.showAccuracy !== false && w.showAccuracy !== "false",
     banner: str(w.banner),
-    words: { ...(view === "timeline" ? TIMELINE_WORDS : MESSAGE_WORDS), ...Object.fromEntries(Object.entries(w.words ?? w.labels ?? {}).map(([k, v]) => [k, str(v)])) },
+    words: wordsFor(view, w.words ?? w.labels ?? {}),
     items,
   };
 }

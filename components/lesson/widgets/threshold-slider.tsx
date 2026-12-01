@@ -46,6 +46,8 @@ export function ThresholdSlider({ data }: { data: ThresholdData }) {
   const flaggedCount = sum((r) => r.flagged);
   const accuracy = total ? Math.round((correct / total) * 1000) / 10 : 0;
   const lineText = `${w.line} ${line}`;
+  const faWord = falseAlarms === 1 ? w.falseAlarmOne : w.falseAlarm;
+  const missWord = misses === 1 ? w.missOne : w.miss;
 
   return (
     <WidgetFrame id={data.id} title={data.title || (data.place === "try" ? "Try it" : "Break it")} prompt={data.prompt} place={data.place} onReset={() => setLine(data.start)}>
@@ -86,7 +88,7 @@ export function ThresholdSlider({ data }: { data: ThresholdData }) {
                 max={data.max}
                 step={data.step}
                 value={line}
-                aria-valuetext={`${lineText}. ${correct} correct, ${falseAlarms} ${w.falseAlarm.toLowerCase()}, ${misses} ${w.miss.toLowerCase()}.`}
+                aria-valuetext={`${lineText}. ${correct} correct, ${falseAlarms} ${faWord.toLowerCase()}, ${misses} ${missWord.toLowerCase()}.`}
                 onChange={(e) => setLine(Number(e.target.value))}
                 className="h-11 w-full cursor-pointer accent-[var(--primary)]"
               />
@@ -105,8 +107,8 @@ export function ThresholdSlider({ data }: { data: ThresholdData }) {
       {/* Live counters */}
       <div aria-live="polite" aria-atomic="true" className={cn("mt-4 grid grid-cols-2 gap-2 sm:gap-3", data.showAccuracy ? "sm:grid-cols-4" : "sm:grid-cols-3")}>
         <Counter label="Correct" value={correct} tone="good" />
-        <Counter label={w.falseAlarm} value={falseAlarms} tone={falseAlarms ? "bad" : "plain"} />
-        <Counter label={w.miss} value={misses} tone={misses ? "bad" : "plain"} />
+        <Counter label={faWord} value={falseAlarms} tone={falseAlarms ? "bad" : "plain"} />
+        <Counter label={missWord} value={misses} tone={misses ? "bad" : "plain"} />
         {data.showAccuracy && <Counter label={`Accuracy (${correct} of ${total})`} value={`${accuracy}%`} tone="plain" />}
       </div>
 
@@ -193,9 +195,19 @@ function MessageColumns({ data, rows, flaggedCount, total }: { data: ThresholdDa
 
 /** Sensor timeline: readings over time as a line chart, the decision line across it, and what the device did. */
 function Timeline({ data, rows, line, pct }: { data: ThresholdData; rows: Row[]; line: number; pct: (v: number) => number }) {
-  const W = 600;
-  const H = 200;
-  const pad = { l: 34, r: 10, t: 10, b: 28 };
+  // Draw the chart at its real on-screen width, so text is real-size (13px) on a phone too.
+  const boxRef = React.useRef<HTMLDivElement>(null);
+  const [W, setW] = React.useState(600);
+  React.useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setW(Math.max(260, Math.round(e.contentRect.width))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const H = W < 480 ? 180 : 220;
+  const FS = 13;
+  const pad = { l: 34, r: 12, t: 14, b: 28 };
   const n = rows.length;
   const x = (i: number) => pad.l + (n > 1 ? (i / (n - 1)) * (W - pad.l - pad.r) : (W - pad.l - pad.r) / 2);
   const y = (v: number) => pad.t + (1 - pct(v) / 100) * (H - pad.t - pad.b);
@@ -204,11 +216,12 @@ function Timeline({ data, rows, line, pct }: { data: ThresholdData; rows: Row[];
   const events = rows.filter((r) => r.it.note);
   const w = data.words;
   const summary = `${w.score} over time. ${rows.filter((r) => r.flagged).length} of ${n} times ${w.flagged.toLowerCase()}. ${rows.filter((r) => r.outcome !== "correct").length} wrong.`;
-  const labelEvery = Math.max(1, Math.ceil(n / 8));
+  const labelEvery = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - 44) / 52))));
 
   return (
     <div className="mt-4 rounded-md bg-card p-2 sm:p-4">
-      <svg viewBox={`0 0 ${W} ${H + 26}`} role="img" aria-label={summary} className="h-auto w-full">
+      <div ref={boxRef}>
+      <svg viewBox={`0 0 ${W} ${H + 26}`} role="img" aria-label={summary} width={W} height={H + 26} className="block h-auto max-w-full">
         {/* light-on strip */}
         {rows.map((r, i) => (
           <rect
@@ -225,13 +238,13 @@ function Timeline({ data, rows, line, pct }: { data: ThresholdData; rows: Row[];
         {/* axes */}
         <line x1={pad.l} x2={W - pad.r} y1={H - pad.b} y2={H - pad.b} stroke="currentColor" opacity={0.3} />
         {[data.min, (data.min + data.max) / 2, data.max].map((v) => (
-          <text key={v} x={pad.l - 6} y={y(v) + 4} fontSize={11} textAnchor="end" fill="currentColor" opacity={0.7}>
+          <text key={v} x={pad.l - 6} y={y(v) + 4} fontSize={FS} textAnchor="end" fill="currentColor" opacity={0.7}>
             {v}
           </text>
         ))}
         {rows.map((r, i) =>
           i % labelEvery === 0 && r.it.time ? (
-            <text key={`t${r.it.id}`} x={x(i)} y={H - pad.b + 16} fontSize={11} textAnchor="middle" fill="currentColor" opacity={0.7}>
+            <text key={`t${r.it.id}`} x={x(i)} y={H - pad.b + 16} fontSize={FS} textAnchor="middle" fill="currentColor" opacity={0.7}>
               {r.it.time}
             </text>
           ) : null
@@ -245,12 +258,13 @@ function Timeline({ data, rows, line, pct }: { data: ThresholdData; rows: Row[];
         ))}
         {rows.map((r, i) =>
           r.it.note ? (
-            <text key={`n${r.it.id}`} x={x(i)} y={y(r.it.score) - 10} fontSize={12} fontWeight={700} textAnchor="middle" fill="currentColor">
+            <text key={`n${r.it.id}`} x={x(i)} y={y(r.it.score) - 10} fontSize={FS} fontWeight={700} textAnchor="middle" fill="currentColor">
               {events.indexOf(r) + 1}
             </text>
           ) : null
         )}
       </svg>
+      </div>
       <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span className="flex items-center gap-1">
           <span aria-hidden="true" className="inline-block h-3 w-5 rounded-sm bg-[#f6c25c]" /> {w.flagged}
@@ -274,8 +288,8 @@ function Timeline({ data, rows, line, pct }: { data: ThresholdData; rows: Row[];
                 <span className="mt-0.5 flex items-center gap-1 font-semibold">
                   {r.flagged ? <Lightbulb aria-hidden="true" className="size-4" /> : <LightbulbOff aria-hidden="true" className="size-4" />}
                   {r.flagged ? w.flagged : w.notFlagged}
-                  {r.outcome === "falseAlarm" && ` — ${w.falseAlarm.toLowerCase()}`}
-                  {r.outcome === "miss" && ` — ${w.miss.toLowerCase()}`}
+                  {r.outcome === "falseAlarm" && ` — ${w.falseAlarmOne.toLowerCase()}`}
+                  {r.outcome === "miss" && ` — ${w.missOne.toLowerCase()}`}
                 </span>
               </span>
             </li>
