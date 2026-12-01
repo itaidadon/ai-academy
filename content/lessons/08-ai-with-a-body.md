@@ -110,7 +110,9 @@ Here's the weak spot. The decide step only knows what the sensors tell it. And *
 
 Try the night-light below. It has one light sensor, and one rule: "turn on when the reading drops below the line".
 
-Did you find a line that got every hour right? There isn't one.
+<!-- widget: thresholdSlider -->
+
+If you tried every line, you saw that none gets every hour right.
 
 - Set the line high enough to catch the real dusk at 8pm, and the 1pm shadow turns the light on in the middle of the day.
 - Set it low enough to ignore the shadow, and the light stays off at 6am and 8pm when it's dark.

@@ -21,3 +21,16 @@ export function isTextAnswerCorrect(typed: string, accepted: string[]): boolean 
   if (!t) return false;
   return accepted.some((a) => normalizeAnswer(a) === t);
 }
+
+/**
+ * A fresh random order for a question's options (Fisher-Yates). Every option keeps its own
+ * text, "correct" flag and "why"; only the order changes. rand is Math.random unless a test passes one.
+ */
+export function shuffled<T>(items: readonly T[], rand: () => number = Math.random): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}

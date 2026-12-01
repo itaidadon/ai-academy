@@ -105,7 +105,7 @@ Why would a company pick one or the other? An open-weight model can run on the c
 
 The first bot answered with total confidence. But its training data stops more than a year ago. It had no way to know last weekend's result, so it described an older match as if it were new.
 
-The second bot searched the web first and pointed to a source. That's better, and you can check the source yourself. (Sources can still be wrong, so check.)
+The second bot searched the web first and pointed to a source. That's better, and you can check the source yourself, since sources can be wrong too.
 
 The lesson: **know that every model has a cutoff.** For anything recent, like news, scores, prices or opening times, check a live source.
 

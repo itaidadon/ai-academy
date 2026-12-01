@@ -23,6 +23,8 @@ export type Lesson = {
   draft: boolean;
   /** Lesson numbers to finish first (direct only; see lib/progress.ts for the full chain). */
   requires: number[];
+  /** Widgets/sorts placed inside a section by a <!-- widget: ... --> line: id -> section. */
+  placed: Record<string, string>;
   tryIt: TryIt | null;
   /** Second sort, shown after "How it breaks". Same shape as tryIt. */
   breaksSort: TryIt | null;

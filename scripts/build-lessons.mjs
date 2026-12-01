@@ -17,16 +17,42 @@ const SECTIONS = { "core idea": "coreIdea", "how it breaks": "howItBreaks", "aft
 const problems = [];
 const need = (cond, file, msg) => { if (!cond) problems.push(`${file}: ${msg}`); return cond; };
 
-function splitSections(body) {
+// A line like <!-- widget: thresholdSlider --> in the body puts that widget (or sort) right there
+// instead of its usual place. Add a number for the 2nd, 3rd... of the same kind: <!-- widget: trainTest 2 -->.
+// Sorts: <!-- widget: tryIt --> and <!-- widget: breaksSort -->.
+const MARKER = /^\s*<!--\s*widget:\s*([A-Za-z]+)(?:\s+(\d+))?\s*-->\s*$/;
+/** In the built HTML a placed widget is this comment, which the lesson page swaps for the widget. */
+const placedTag = (id) => `<!--placed:${id}-->`;
+const SORT_IDS = { tryIt: "sort-try", breaksSort: "sort-breaks" };
+
+const markerName = (id) => ({ "sort-try": "tryIt", "sort-breaks": "breaksSort" })[id] ?? id.replace(/-1$/, "").replace(/-(\d+)$/, " $1");
+
+function splitSections(body, file, ids) {
   const out = { intro: "", coreIdea: "", howItBreaks: "", afterQuiz: "", goDeeper: "" };
+  const placed = {};
   let current = "intro";
   for (const line of body.split("\n")) {
     const m = line.match(/^##\s+(.+?)\s*$/);
     if (m && SECTIONS[m[1].toLowerCase()]) { current = SECTIONS[m[1].toLowerCase()]; continue; }
+    const w = line.match(MARKER);
+    if (w) {
+      const id = SORT_IDS[w[1]] ?? `${w[1]}-${w[2] ?? 1}`;
+      if (need(ids.has(id), file, `"${line.trim()}" doesn't match any widget in this lesson (it has: ${[...ids].map(markerName).join(", ") || "none"})`)) {
+        need(!placed[id], file, `"${line.trim()}" is used twice`);
+        placed[id] = current;
+      }
+      out[current] += `\n\u0000${id}\u0000\n`;
+      continue;
+    }
+    if (/<!--\s*widget/i.test(line)) need(false, file, `"${line.trim()}" looks like a widget marker but isn't written right. Use <!-- widget: thresholdSlider --> (on its own line)`);
     out[current] += line + "\n";
   }
-  for (const k of Object.keys(out)) out[k] = out[k].trim() ? marked.parse(out[k].trim()) : "";
-  return out;
+  for (const k of Object.keys(out)) {
+    const parts = out[k].split(/\u0000([^\u0000]+)\u0000/);
+    // parts alternate: markdown, id, markdown, id, ...
+    out[k] = parts.map((p, i) => (i % 2 ? placedTag(p) : p.trim() ? marked.parse(p.trim()) : "")).join("");
+  }
+  return { sections: out, placed };
 }
 
 const files = fs.readdirSync(lessonsDir).filter((f) => f.endsWith(".md")).sort();
@@ -92,14 +118,15 @@ for (const file of files) {
 
   // Optional box after the quiz: frontmatter `afterQuiz:` (markdown) and/or a body section "## After the quiz".
   need(data.afterQuiz === undefined || typeof data.afterQuiz === "string", file, '"afterQuiz" must be text (markdown)');
-  const sections = splitSections(content);
+  const ids = new Set([...widgets.map((w) => w.id), ...(tryIt ? ["sort-try"] : []), ...(breaksSort ? ["sort-breaks"] : [])]);
+  const { sections, placed } = splitSections(content, file, ids);
   const afterQuizParts = [data.afterQuiz ? marked.parse(String(data.afterQuiz).trim()) : "", sections.afterQuiz].filter(Boolean);
   sections.afterQuiz = afterQuizParts.join("\n");
 
   // requires: [lesson numbers] this lesson needs first. Checked against the other lessons below.
   const requires = readRequires(data.requires, file, need);
 
-  lessons.push({ slug, file, title: data.title, minutes: data.minutes, order: data.order, summary: data.summary ?? "", draft: data.draft === true, requires, tryIt, breaksSort, widgets, quiz, ...sections });
+  lessons.push({ slug, file, title: data.title, minutes: data.minutes, order: data.order, summary: data.summary ?? "", draft: data.draft === true, requires, placed, tryIt, breaksSort, widgets, quiz, ...sections });
 }
 
 // Every lesson a lesson needs must exist, be published and come earlier.

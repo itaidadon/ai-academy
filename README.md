@@ -70,6 +70,23 @@ A lesson counts as finished when all its quiz questions are right; that is saved
 (`ai-academy:lessons-done:v1`). A locked page lists every missing lesson in order, including
 indirect ones (project 1 needs 9, and 9 needs 6, so it asks for 6 too).
 
+**Put a widget at an exact spot — a marker line.** By default a widget sits at its `place`
+(`try` or `breaks`). To put it somewhere inside a section instead, add this line on its own in the
+lesson body, where the widget should appear:
+
+```
+Try the night-light below.
+
+<!-- widget: thresholdSlider -->
+
+If you tried every line, ...
+```
+
+Use the widget's key: `trainTest`, `thresholdSlider`, `nextWord`, `nextWordCompare`, or the sorts
+`tryIt` / `breaksSort`. If a lesson has two of the same kind, add the number: `<!-- widget: trainTest 2 -->`.
+The widget then shows only at the marker. A marker that names a widget the lesson doesn't have,
+or is used twice, stops the build with a message.
+
 Unknown settings also stop the build (for example `lockd:` instead of `locked:`), at every level:
 top of the file, widgets, cards, items and quiz. The only extra keys allowed are the Writer's
 QA notes `expect` and `expectAfterFix` on Train & Test cards; the app ignores them.

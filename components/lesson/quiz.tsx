@@ -3,7 +3,7 @@
 import * as React from "react";
 import { CheckCircle2, RotateCcw, Lightbulb } from "lucide-react";
 import type { ChoiceQuestion, QuizQuestion, TextQuestion } from "@/lib/lessons";
-import { isTextAnswerCorrect } from "@/lib/quiz";
+import { isTextAnswerCorrect, shuffled } from "@/lib/quiz";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
@@ -47,15 +47,26 @@ function Feedback({ result }: { result: Result | null }) {
   );
 }
 
+const noSubscribe = () => () => {};
+
 function ChoiceQ({ q, onResult }: { q: ChoiceQuestion; onResult: (r: Result | null) => void }) {
   const [picked, setPicked] = React.useState<string | null>(null);
+  // Options are shuffled in the browser on every page load and every "Reset quiz" (which remounts
+  // this), so the right answer isn't always in the same spot. Pages are built ahead of time, so the
+  // server copy has no order yet (null) and the options stay hidden until the browser picks one.
+  const [box] = React.useState<{ order: ChoiceQuestion["options"] | null }>(() => ({ order: null }));
+  const order = React.useSyncExternalStore(
+    noSubscribe,
+    () => (box.order ??= shuffled(q.options)),
+    () => null
+  );
   const option = q.options.find((o) => o.id === picked);
   const result = option ? { correct: option.correct, explanation: option.why } : null;
 
   return (
     <>
-      <div role="group" aria-label="Answer options" className="mt-3 grid gap-2">
-        {q.options.map((o) => {
+      <div role="group" aria-label="Answer options" aria-busy={!order} className={cn("mt-3 grid gap-2", !order && "invisible")}>
+        {(order ?? q.options).map((o) => {
           const selected = picked === o.id;
           return (
             <button

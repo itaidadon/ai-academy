@@ -9,7 +9,9 @@ export function FooterAge() {
   if (status === "unknown" || status === "ask") return null;
   return (
     <>
-      {" · "}Age: {AGE_LABEL[status]}{" "}
+      {" · "}
+      {/* Keep "Age: 13 to 15" together on small screens. */}
+      <span className="whitespace-nowrap">Age: {AGE_LABEL[status]}</span>{" "}
       <button
         type="button"
         onClick={() => {
