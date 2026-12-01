@@ -97,7 +97,7 @@ quiz:
 An AI assistant can write code for you. But a working online app needs three more things.
 
 - **A repository** (or "repo") holds your code and every past version of it, like save points in a game. Make a bad change? Go back. Working with friends? They can suggest changes. GitHub is a widely used place to keep repositories. GitLab and Bitbucket are others.
-- **Hosting** puts your app on the internet with a web address, and keeps it running when lots of people visit. Examples: Vercel, Cloudflare, Netlify.
+- **Hosting** puts your app on the internet with a web address, and keeps it running when lots of people visit. Examples: Vercel, Cloudflare (18+), Netlify.
 - **A database** remembers things after you close the page: who signed up, high scores, saved messages. It's part of the app's "backend". Examples: Supabase, Google Firebase.
 
 Think of a restaurant:
@@ -124,11 +124,11 @@ The fix: keep keys in the hosting service's secret settings, never in your code 
 
 ### Try it yourself (optional)
 
-None of these accounts are needed for the premium projects.
+The free lessons need no sign-ups. Later premium build lessons use a GitHub account (13+, a parent's permission if under 18). We'll tell you when.
 
 - **No account needed:** open a public repository in your browser, for example GitHub's own sample, [octocat/Hello-World](https://github.com/octocat/Hello-World). Look at its files. Then click the commit history to see its save points. Viewing public repositories needs no sign-up.
 - **With a GitHub account** (13+, free): create your own repository with a README. `[needs account: parent permission if under 18]` Under 18? Ask a parent's permission first, or just explore without signing up, as above.
-- **Hosting and databases** are ideas only in this lesson, with no hands-on. Vercel requires users to be at least 16. You can look around Cloudflare, Supabase and Firebase on their websites without signing up. Each service has its own rules and free-tier limits. Check them before you sign up.
+- **Hosting and databases** are ideas only in this lesson, with no hands-on. Vercel requires users to be at least 16. You can look around Cloudflare (18+), Supabase and Firebase on their websites without signing up. Each service has its own rules and free-tier limits. Check them before you sign up.
 
 ### More to know
 
