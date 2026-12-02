@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { EARNED_EVENT, useRewardsEngine } from "@/lib/rewards-client";
+import { EARNED_EVENT, LESSON_END_EVENT, LESSON_END_START, useRewardsEngine } from "@/lib/rewards-client";
 import { toastText, type Badge, type UnitLessons } from "@/lib/rewards";
 
 const SHOW_MS = 4000;
@@ -16,7 +16,17 @@ export function RewardsHost({ units, badges }: { units: UnitLessons[]; badges: B
   const timer = React.useRef<number | null>(null);
 
   React.useEffect(() => {
+    // A lesson's quiz just finished: its rewards show in the lesson-end sheet, not as a toast.
+    // (The quiz sends "start", the rewards are saved, then "end", all in one go.)
+    let quiet = false;
+    const onLessonEnd = () => {
+      quiet = true;
+    };
+    const onLessonEndDone = () => {
+      quiet = false;
+    };
     const onEarned = (ev: Event) => {
+      if (quiet) return;
       const d = (ev as CustomEvent<{ newly: string[]; welcome?: boolean }>).detail;
       const line = toastText(d.newly, badges, !!d.welcome);
       if (!line) return;
@@ -25,8 +35,12 @@ export function RewardsHost({ units, badges }: { units: UnitLessons[]; badges: B
       timer.current = window.setTimeout(() => setText(""), SHOW_MS);
     };
     window.addEventListener(EARNED_EVENT, onEarned);
+    window.addEventListener(LESSON_END_START, onLessonEnd);
+    window.addEventListener(LESSON_END_EVENT, onLessonEndDone);
     return () => {
       window.removeEventListener(EARNED_EVENT, onEarned);
+      window.removeEventListener(LESSON_END_START, onLessonEnd);
+      window.removeEventListener(LESSON_END_EVENT, onLessonEndDone);
       if (timer.current) window.clearTimeout(timer.current);
     };
   }, [badges]);

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { markLessonDone } from "@/lib/progress-client";
-import { emitReward } from "@/lib/rewards-client";
+import { LESSON_END_EVENT, LESSON_END_START, emitReward } from "@/lib/rewards-client";
 
 /*
  * Quiz rules (approved by Itai):
@@ -163,9 +163,12 @@ export function Quiz({ questions, lesson, title = "Quick check", completeText }:
 
   React.useEffect(() => {
     if (allRight && lesson !== undefined) {
+      window.dispatchEvent(new CustomEvent(LESSON_END_START, { detail: { lesson } }));
       markLessonDone(lesson);
       // A full quiz (first time or a redo) is a day-streak day. No XP for a redo.
       emitReward({ kind: "quiz", lesson });
+      // Rewards are saved by now (the engine handles events as they fire): open the lesson-end sheet.
+      window.dispatchEvent(new CustomEvent(LESSON_END_EVENT, { detail: { lesson } }));
     }
   }, [allRight, lesson]);
 

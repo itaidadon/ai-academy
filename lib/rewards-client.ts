@@ -118,3 +118,10 @@ const minuteNow = () => Math.floor(Date.now() / 60_000) * 60_000;
 export function useNow(): number | null {
   return React.useSyncExternalStore(subscribeClock, minuteNow, () => null);
 }
+
+/**
+ * Lesson end (Brief #17 step 9). The quiz fires LESSON_END_START just before it marks the lesson done
+ * (so the toast stays quiet: the sheet says it all), then LESSON_END_EVENT once the rewards are saved.
+ */
+export const LESSON_END_START = "ai-academy:lesson-end-start";
+export const LESSON_END_EVENT = "ai-academy:lesson-end";

@@ -10,9 +10,12 @@ import { LessonWidget } from "@/components/lesson/widgets/lesson-widget";
 import { Badge } from "@/components/ui/badge";
 import { DoneMark, LockGate, NextNav, OnlyWhenOpen } from "@/components/progress/lock";
 import { chainFor, nextAfter } from "@/lib/locks";
-import { getUnit } from "@/lib/units";
+import { getUnit, getUnits } from "@/lib/units";
 import { LessonTester } from "@/components/lesson/lesson-tester";
 import { GoDeeper } from "@/components/rewards/go-deeper";
+import { LessonEndSheet } from "@/components/lesson/lesson-end-sheet";
+import { getVaultWords } from "@/lib/glossary";
+import { allBadges } from "@/lib/rewards";
 
 // Every lesson page is built ahead of time. Unknown lesson addresses show "not found".
 export const dynamicParams = false;
@@ -79,6 +82,20 @@ export default async function LessonPage({ params }: Props) {
   const chain = chainFor(lesson.requires);
   // Drafts (test pages) aren't part of the lesson order, so they get no "Next" button.
   const next = lesson.draft ? null : nextAfter(lesson.order);
+  // Lesson-end sheet: this lesson's vault words, its unit's badge progress, and the next step.
+  const vault = getVaultWords();
+  const unitInfo = getUnit(lesson.unit ?? undefined);
+  const badges = allBadges(getUnits().map((u) => ({ unit: u.unit, lessons: u.lessons })));
+  const endSheet = (
+    <LessonEndSheet
+      lesson={{ n: lesson.order, label: lesson.label, summary: lesson.summary }}
+      words={vault.filter((w) => w.lesson === lesson.order).map((w) => ({ term: w.term, short: w.short }))}
+      wordLessons={vault.map((w) => w.lesson)}
+      unit={unitInfo ? { unit: unitInfo.unit, title: unitInfo.title, lessons: unitInfo.lessons, badge: badges.find((b) => b.id === `unit-${unitInfo.unit}`) ?? null } : null}
+      badges={badges}
+      next={next ? { href: next.href, label: next.label } : null}
+    />
+  );
 
   const content = (
     <>
@@ -108,6 +125,7 @@ export default async function LessonPage({ params }: Props) {
 
       {/* (d) Quiz */}
       {lesson.quiz.length > 0 && <Quiz questions={lesson.quiz} lesson={lesson.order} />}
+      {lesson.quiz.length > 0 && endSheet}
 
       {/* Optional box after the quiz (e.g. a hands-on next step) */}
       {lesson.afterQuiz && (

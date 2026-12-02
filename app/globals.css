@@ -137,3 +137,8 @@ html[data-age="ask"] #site-content, html[data-age="ask"] .header-extras { displa
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
+
+/* Lesson-end sheet: rises from the bottom; with reduced motion it just appears. */
+@keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.lesson-end-sheet[open] { animation: sheet-up var(--dur-slow) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .lesson-end-sheet[open] { animation: none; } }
