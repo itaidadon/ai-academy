@@ -32,6 +32,21 @@ tryIt:
       answer: clear
       why: "It names the parts of the page and gives a reason for the big text."
 
+labSteps:
+  needs: "Needs a ChatGPT account, with a parent's permission if under 18."
+  steps:
+    - title: "Open ChatGPT"
+      text: "Use the website or the desktop app. Canvas may not work in the mobile app."
+    - title: "Send your clear prompt"
+      text: "Send your clear prompt from the sort, or write your own. Ask ChatGPT to build it in Canvas."
+      prompt: "Make a one-page \"Would you rather\" poll for my friends. One question, two big buttons, and a thank-you message after a vote."
+    - title: "Check the preview"
+      text: "Does it do what your prompt said? Tap both buttons."
+  beforeYouStart:
+    - "By default, OpenAI may use your chats to train its models. You can turn this off in **Settings → Data Controls**, or use a Temporary Chat. A linked parent may also be able to turn it off."
+    - "If a parent has set quiet hours, ChatGPT may stop working partway through. Save what you have."
+    - "Never put your name, school or other personal details in the poll."
+
 quiz:
   - question: "Which prompt will probably get you the poll you want?"
     type: choice

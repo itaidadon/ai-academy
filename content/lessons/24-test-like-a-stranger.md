@@ -33,6 +33,23 @@ breaksSort:
       answer: misses
       why: "Good to do, but none of the 3 bugs are spelling mistakes."
 
+labSteps:
+  needs: "Needs a ChatGPT account, with a parent's permission if under 18."
+  steps:
+    - title: "Save a working copy"
+      text: "Save a working copy of your poll first (lesson 4.2)."
+    - title: "Write a 5-step test list"
+      text: "Include one \"stranger\" step, like voting with no answer picked."
+    - title: "Run every step"
+      text: "Run every step. Write down what happened."
+    - title: "Report each bug"
+      text: "For each bug, send ChatGPT one bug report: **what you did, what you expected, what happened.**"
+    - title: "Test again after \"Fixed!\""
+      text: "When it says \"Fixed!\", run your whole test list again."
+  beforeYouStart:
+    - "By default, OpenAI may use your chats to train its models. You can turn this off in **Settings → Data Controls**, or use a Temporary Chat. A linked parent may also be able to turn it off."
+    - "Never put your name, school or other personal details in the poll."
+
 quiz:
   - question: "ChatGPT says \"Fixed!\" What should you do next?"
     type: choice

@@ -32,6 +32,22 @@ tryIt:
       answer: safe
       why: "Totals show no one's name. Sharing them is the point of a poll."
 
+labSteps:
+  needs: "Needs a ChatGPT account, with a parent's permission if under 18."
+  steps:
+    - title: "Save a working copy"
+      text: "Save a working copy of your poll first (lesson 4.2)."
+    - title: "Remove any free-text box"
+      text: "If your poll has any free-text box, ask ChatGPT to remove it. Test that voting still works."
+    - title: "Check your keys (Supabase stretch only)"
+      text: "If you did the Supabase stretch in lesson 4.3: look through your code for keys. Only the public key should be there. If you find a secret key, remove it and ask an adult to help you replace it in Supabase."
+    - title: "Add an \"already voted\" check"
+      text: "Ask ChatGPT to add an \"already voted on this browser\" check. Test it: vote, then try to vote again. It stops accidents, not cheaters."
+  beforeYouStart:
+    - "By default, OpenAI may use your chats to train its models. You can turn this off in **Settings → Data Controls**, or use a Temporary Chat. A linked parent may also be able to turn it off."
+    - "Never put your name, school or other personal details in the poll."
+    - "A **secret key** never goes in your code or in a chat."
+
 quiz:
   - question: "Why remove the free-text comment box from your poll?"
     type: choice

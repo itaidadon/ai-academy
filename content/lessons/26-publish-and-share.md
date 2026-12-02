@@ -29,6 +29,30 @@ tryIt:
       answer: cant
       why: "They'd need the link first. But links travel, so share only with people you trust."
 
+labSteps:
+  needs: "Needs a GitHub account (13+), with a parent's permission if under 18."
+  steps:
+    - title: "Save and test first"
+      text: "Save a working copy of your poll (lesson 4.2), and run your test list from lesson 4.4."
+    - title: "Check it once more"
+      text: "No comment box, no names, no secret keys (lesson 4.5)."
+    - title: "Put your code on GitHub"
+      text: "Copy your poll's code from Canvas. On github.com, make a new repository. Click **Add file**, then **Create new file**. In the **Name your file...** box, type `index.html`. Paste your code. Click **Commit changes...**, then follow the confirm step."
+    - title: "Turn on Pages"
+      text: "Click the **Settings** tab, then **Pages** in the left menu. Check that **Source** says **Deploy from a branch**. Under **Branch**, change **None** to your branch, usually called `main`. Click **Save**. Your web address should appear after a short wait."
+    - title: "Test the live page"
+      text: "Open the web address yourself. Run your test list again on the live page."
+    - title: "Share with one trusted person"
+      text: "Share the link with **one** trusted person. Ask them to try to break it."
+    - title: "Know how to take it down"
+      text: "One likely way is to set **Branch** back to **None** and click **Save**. There may also be a button to unpublish the site once it's live. Check GitHub's current help page to be sure."
+  beforeYouStart:
+    - "Anyone with the link can open it, and links get forwarded."
+    - "Free Pages may need a public repository, so anyone could read your code."
+    - "Your GitHub username may appear in the web address. Pick a username that isn't your real name."
+    - "Old versions may stay in the repository's history. Never put names, keys or anything private in it."
+    - "GitHub changes its screens often. If yours look different, check GitHub's current help page."
+
 quiz:
   - question: "You shared your poll's link with one friend. Who can open it?"
     type: choice

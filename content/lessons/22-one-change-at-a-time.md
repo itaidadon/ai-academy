@@ -32,6 +32,22 @@ tryIt:
       answer: tooMuch
       why: "Lots of new parts at once. Add them one at a time, and test each."
 
+labSteps:
+  needs: "Needs a ChatGPT account, with a parent's permission if under 18."
+  steps:
+    - title: "Save a working copy"
+      text: "Open your poll from lesson 4.1. Copy its code into a notes file. Write \"v1: one question works\"."
+    - title: "Add 3 more questions, one prompt each"
+      text: "Ask for one question per prompt. After each one, tap every button."
+      prompt: "Add a second question: beach or mountains?"
+    - title: "Save each version that works"
+      text: "Each time it still works, save a new copy: \"v2\", \"v3\", \"v4\"."
+    - title: "If something breaks, go back"
+      text: "Go back to the last working copy and try a smaller change. Ask ChatGPT to continue from that code."
+  beforeYouStart:
+    - "By default, OpenAI may use your chats to train its models. You can turn this off in **Settings → Data Controls**, or use a Temporary Chat. A linked parent may also be able to turn it off."
+    - "Never put your name, school or other personal details in the poll."
+
 quiz:
   - question: "You sent one big change prompt, and now the buttons don't work. What should you do first?"
     type: choice

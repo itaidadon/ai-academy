@@ -32,6 +32,26 @@ tryIt:
       answer: shared
       why: "To be shared, a vote has to be stored somewhere everyone's device can reach."
 
+labSteps:
+  needs: "Needs a ChatGPT account, with a parent's permission if under 18. The stretch step also needs a Supabase account."
+  steps:
+    - title: "Save a working copy"
+      text: "Save a working copy of your poll first (lesson 4.2)."
+    - title: "Ask ChatGPT to save the votes"
+      text: "Ask ChatGPT to save the votes in this browser."
+      prompt: "Save the votes in this browser, so they're still there after I reload the page. Show the total for each answer."
+    - title: "Reload and check"
+      text: "Vote a few times. Reload the page. Are the votes still there?"
+    - title: "Try another device"
+      text: "If you can open the poll on another device, try it. What do you see?"
+    - title: "Stretch: shared totals in Supabase (+25 min)"
+      text: "Optional. Ask ChatGPT to save the votes in Supabase instead, so everyone sees one total. Supabase's steps and button names change, so follow its current guide and check each step. Free Supabase projects may pause after about a week with no use."
+  beforeYouStart:
+    - "By default, OpenAI may use your chats to train its models. You can turn this off in **Settings → Data Controls**, or use a Temporary Chat. A linked parent may also be able to turn it off."
+    - "Never put your name, school or other personal details in the poll."
+    - "Supabase says it isn't meant for children under 13."
+    - "Supabase will give you keys. Never paste a **secret key** into ChatGPT or into your code (lesson 2.4)."
+
 quiz:
   - question: "Your poll saves votes in this browser. On your laptop it shows 12 votes. On your phone it shows 0. Why?"
     type: choice

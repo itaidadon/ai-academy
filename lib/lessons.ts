@@ -4,6 +4,9 @@
 import data from "./lessons.generated.json";
 import type { WidgetData } from "./widgets";
 
+export type LabStep = { title: string; text: string; prompt: string };
+export type LabSteps = { needs: string; steps: LabStep[]; beforeYouStart: string[] };
+
 export type TryItBin = { key: string; label: string };
 export type TryItItem = { id: string; text: string; answer: string; why: string };
 export type TryIt = { pos: number; title: string; prompt: string; bins: TryItBin[]; items: TryItItem[] };
@@ -43,6 +46,8 @@ export type Lesson = {
   howItBreaks: string;
   /** Optional box after the quiz (frontmatter afterQuiz or "## After the quiz"). */
   afterQuiz: string;
+  /** Weekly Project Lab steps (frontmatter labSteps; unit 4). HTML strings allow only <strong> and <code>. */
+  labSteps: LabSteps | null;
   goDeeper: string;
 };
 

@@ -9,6 +9,7 @@ import { marked } from "marked";
 import { readWidgets, keyPos, checkUnknownKeys } from "./widgets.mjs";
 import { readRequires } from "./requires.mjs";
 import { readQuiz } from "./quiz.mjs";
+import { readLabSteps } from "./lab.mjs";
 import { buildUnits, draftUnitNumbers, hiddenLessons, unreleased } from "./units.mjs";
 import { buildGlossary } from "./glossary.mjs";
 import { buildAbout } from "./about.mjs";
@@ -175,8 +176,9 @@ for (const { file, full } of contentFiles("lessons")) {
 
   // requires: [lesson numbers] this lesson needs first. Checked against the other lessons below.
   const requires = readRequires(data.requires, file, need);
+  const labSteps = readLabSteps(data.labSteps, file, need);
 
-  lessons.push({ slug, file, unitField: data.unit, premiumField: data.premium, title: data.title, minutes: data.minutes, order: data.order, summary: data.summary ?? "", draft: data.draft === true, requires, placed, tryIt, breaksSort, widgets, quiz, ...sections });
+  lessons.push({ slug, file, unitField: data.unit, premiumField: data.premium, title: data.title, minutes: data.minutes, order: data.order, summary: data.summary ?? "", draft: data.draft === true, requires, placed, tryIt, breaksSort, widgets, quiz, labSteps, ...sections });
 }
 
 const units = buildUnits(lessons, need);

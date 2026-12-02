@@ -11,6 +11,7 @@ import { getVaultWords } from "@/lib/glossary";
 import { getUnits } from "@/lib/units";
 import { neededFor } from "@/lib/locks";
 import { getAllLessons } from "@/lib/lessons";
+import { labUnits } from "@/lib/lab";
 
 export default function HomePage() {
   const lessons = getAllLessons();
@@ -63,7 +64,7 @@ export default function HomePage() {
             </p>
             <p className="mt-4">
               <Link
-                href={`/lessons/${labFirst.slug}`}
+                href={labUnits().includes(lab.unit) ? `/lab/${lab.unit}` : `/lessons/${labFirst.slug}`}
                 className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md border-[1.5px] border-line-strong bg-surface-raised px-5 font-bold hover:bg-muted"
               >
                 Open the lab <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" />
