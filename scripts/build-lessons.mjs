@@ -11,11 +11,13 @@ import { readRequires } from "./requires.mjs";
 import { readQuiz } from "./quiz.mjs";
 import { buildUnits, draftUnitNumbers, hiddenLessons, unreleased } from "./units.mjs";
 import { buildGlossary } from "./glossary.mjs";
+import { buildAbout } from "./about.mjs";
 import { contentFiles, root, useFixtures } from "./content-dirs.mjs";
 
 const outFile = path.join(root, "lib", "lessons.generated.json");
 const unitsFile = path.join(root, "lib", "units.generated.json");
 const glossaryFile = path.join(root, "lib", "glossary.generated.json");
+const aboutFile = path.join(root, "lib", "about.generated.json");
 const TESTER_PANELS = ["messages", "rules", "learn", "try", "card"];
 
 const SECTIONS = { "core idea": "coreIdea", "how it breaks": "howItBreaks", "after the quiz": "afterQuiz", "go deeper": "goDeeper" };
@@ -228,6 +230,9 @@ for (const l of lessons) {
     };
   }
 }
+// The public About page (content/about.md).
+const about = buildAbout(need);
+
 // The Word vault (content/glossary.md).
 const glossary = buildGlossary(lessons, draftUnitNumbers, need, hiddenLessons);
 
@@ -242,6 +247,7 @@ lessons.sort((a, b) => a.order - b.order);
 fs.writeFileSync(outFile, JSON.stringify(lessons, null, 2));
 fs.writeFileSync(unitsFile, JSON.stringify(units, null, 2));
 fs.writeFileSync(glossaryFile, JSON.stringify(glossary, null, 2));
+fs.writeFileSync(aboutFile, JSON.stringify(about, null, 2));
 const drafts = lessons.filter((l) => l.draft).length;
 for (const [n, d] of unreleased) console.log(`Unit ${n} isn't released yet (releaseOn ${d}, Pacific time): left out of this build.`);
 console.log(`Built ${lessons.length} lesson(s)${drafts ? ` (${drafts} draft)` : ""} in ${units.length} unit(s), ${glossary.length} vault word(s)${useFixtures ? " WITH TEST OVERRIDES from content-fixtures/" : ""} -> lib/lessons.generated.json, lib/units.generated.json`);

@@ -11,5 +11,8 @@ export const PRODUCT_NAME = "LoomaStack";
  * `python3 tools/brand/make-icons.py` to remake the apple-touch PNG from it. Used as the site icon
  * and next to the name in the header.
  */
+/** The live address (for robots.txt and the sitemap). The workers.dev name is kept on purpose (see above). */
+export const SITE_URL = "https://ai-academy.itaidadon.workers.dev";
+
 export const LOGO_MARK = "/brand/logo-mark.svg";
 export const APPLE_TOUCH_ICON = "/brand/apple-touch-icon.png";

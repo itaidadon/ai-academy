@@ -16,6 +16,13 @@ export const AGE_LABEL: Record<AgeRange, string> = { "13-15": "13 to 15", "16-17
 
 /** Saved in localStorage (this device only). */
 export const AGE_KEY = "ai-academy:age-range:v1";
+/**
+ * Pages anyone can read without answering the age question: what the app is, and what it stores.
+ * Every other page (all course content) stays behind it.
+ */
+export const OPEN_PATHS = ["/about", "/privacy"] as const;
+export const isOpenPath = (p: string) => OPEN_PATHS.some((o) => p === o || p.startsWith(o + "/"));
+
 /** Every key the app saves starts with this. "Clear my progress on this device" removes them all. */
 export const APP_PREFIX = "ai-academy:";
 

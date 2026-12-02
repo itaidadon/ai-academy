@@ -25,7 +25,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lesson = getLesson((await params).slug);
-  return lesson ? { title: lesson.title, description: lesson.summary, ...(lesson.draft ? { robots: { index: false } } : {}) } : {};
+  return lesson ? { title: lesson.title, description: lesson.summary, robots: { index: false, follow: false } } : {}; // course content: not in search (see app/robots.txt)
 }
 
 /**

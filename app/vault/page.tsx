@@ -9,6 +9,7 @@ import { VaultList, type VaultGroup } from "@/components/vault/vault-list";
 export const metadata: Metadata = {
   title: "Word vault",
   description: "Every AI word from the lessons, with a short refresher. Finish a lesson to unlock its words.",
+  robots: { index: false, follow: false },
 };
 
 export default function VaultPage() {

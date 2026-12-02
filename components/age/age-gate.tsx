@@ -4,14 +4,12 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Heart } from "lucide-react";
-import { AGE_CHOICES, type AgeChoice } from "@/lib/age-gate";
+import { AGE_CHOICES, isOpenPath, type AgeChoice } from "@/lib/age-gate";
 import { answerAge, useAgeStatus } from "@/lib/age-client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PRODUCT_NAME } from "@/lib/brand";
 
-/** Pages anyone can read before answering (so people can check what we store first). */
-const OPEN_PAGES = ["/privacy"];
 
 /**
  * First-visit age check. Until it's answered, the page content is hidden (see the inline script
@@ -20,7 +18,7 @@ const OPEN_PAGES = ["/privacy"];
 export function AgeGate() {
   const status = useAgeStatus();
   const pathname = usePathname();
-  const open = OPEN_PAGES.some((p) => pathname === p || pathname.startsWith(p + "/"));
+  const open = isOpenPath(pathname);
   const asking = status === "ask" && !open;
 
   // Keep the "hide the page" switch in step with the answer.
@@ -62,6 +60,10 @@ function Question({ onUnder13 }: { onUnder13: () => void }) {
       </h1>
       <p className="mt-2 text-muted-foreground">
         {PRODUCT_NAME} is for people aged 13 and older. Your answer stays on this device only.{" "}
+        <Link href="/about" className="font-semibold text-primary underline underline-offset-4 hover:no-underline">
+          What is {PRODUCT_NAME}?
+        </Link>{" "}
+        ·{" "}
         <Link href="/privacy" className="font-semibold text-primary underline underline-offset-4 hover:no-underline">
           Privacy
         </Link>

@@ -22,6 +22,7 @@ next-env.d.ts
 lib/lessons.generated.json
 lib/units.generated.json
 lib/glossary.generated.json
+lib/about.generated.json
 
 # misc
 .DS_Store

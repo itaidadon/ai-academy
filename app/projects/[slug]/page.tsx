@@ -19,7 +19,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = getProject((await params).slug);
-  return p ? { title: p.title, description: p.summary, robots: { index: false } } : {};
+  return p ? { title: p.title, description: p.summary, robots: { index: false, follow: false } } : {};
 }
 
 /** Project HTML comes from our own markdown files in the repo (trusted content). */

@@ -566,6 +566,33 @@ This browser only: no accounts, no leaderboard, no streak. Saved under `ai-acade
 - **Toast:** "Lesson done · +10" or "Badge: Sharp filter", 4 seconds, no sound, doesn't take focus;
   several merge into one line.
 
+## Search engines and AI tools (Brief #15, Itai: public pages only)
+
+- **`/about`** (from `content/about.md`, frontmatter `title` + `summary`) and **`/privacy`** are public:
+  no age question, indexable. They're listed in `OPEN_PATHS` (lib/age-gate.ts). Every other page
+  keeps the age question.
+- **`/robots.txt`** is served by the app (rules in `lib/robots.ts`):
+  - everyone (`User-agent: *`): only `/` (exactly), `/about`, `/privacy` and their styles/scripts;
+    course content (`/lessons/`, `/units/`, `/projects/`, `/vault`, `/badges`) and anything else is disallowed,
+    because lesson text is in the page HTML even behind the age question;
+  - `Google-Extended` (Gemini): the same public pages only;
+  - AI-training crawlers (GPTBot, CCBot, ClaudeBot, anthropic-ai, PerplexityBot, Bytespider,
+    Applebot-Extended, meta-externalagent and a few more): nothing;
+  - `Content-Signal: search=yes, ai-input=yes, ai-train=no`;
+  - `Sitemap:` with the public pages only (`/sitemap.xml`).
+- Course pages also say `noindex` (a second layer).
+- Cloudflare must not add its own rules on top: Itai turns off **Bot Preference Sync** (Security →
+  Settings → Bot traffic). Cloudflare otherwise prepends rules that block Google-Extended.
+
+Sources for the syntax: Google's robots.txt rules (groups, Allow/Disallow, longest match wins, `$` = end
+of the address): https://developers.google.com/search/docs/crawling-indexing/robots/robots_txt ·
+Google-Extended is a robots.txt token for Gemini training and grounding:
+https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers and
+https://developers.google.com/search/docs/fundamentals/gen-ai-controls · `Content-Signal`:
+https://contentsignals.org and https://blog.cloudflare.com/content-signals-policy/ · Cloudflare's
+managed robots.txt prepends to ours:
+https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/
+
 ## Age check and privacy (beta: no accounts)
 
 - **First visit:** the app asks "How old are you?" (Under 13 / 13 to 15 / 16 to 17 / 18 or older) before showing anything

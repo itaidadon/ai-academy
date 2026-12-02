@@ -5,7 +5,7 @@ import { getUnits } from "@/lib/units";
 import { allBadges } from "@/lib/rewards";
 import { BadgesList } from "@/components/rewards/badges-list";
 
-export const metadata: Metadata = { title: "Points and badges", description: "Your points and badges. Saved in this browser only." };
+export const metadata: Metadata = { title: "Points and badges", description: "Your points and badges. Saved in this browser only.", robots: { index: false, follow: false } };
 
 export default function BadgesPage() {
   const badges = allBadges(getUnits().map((u) => ({ unit: u.unit, lessons: u.lessons })));

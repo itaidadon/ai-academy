@@ -94,3 +94,7 @@ html[data-age="ask"] #site-content { display: none; }
 @media (prefers-color-scheme: dark) {
   .logo-tile { background: #f7f5f0; }
 }
+
+/* About page: its markdown has section headings (lesson text doesn't) */
+.about-prose h2 { font-family: var(--font-display, inherit); font-size: 1.25rem; font-weight: 700; line-height: 1.3; margin: 2rem 0 0.5rem; }
+.about-prose h2:first-child { margin-top: 0; }

@@ -21,7 +21,7 @@ type Props = { params: Promise<{ unit: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const u = getUnit(Number((await params).unit));
-  return u ? { title: `Unit ${u.unit} summary: ${u.title}` } : {};
+  return u ? { title: `Unit ${u.unit} summary: ${u.title}`, robots: { index: false, follow: false } } : {};
 }
 
 /** Summary HTML comes from our own markdown files in the repo (trusted content). */

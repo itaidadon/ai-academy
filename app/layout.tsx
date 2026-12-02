@@ -7,12 +7,12 @@ import { FooterAge } from "@/components/age/footer-age";
 import { RewardsHost } from "@/components/rewards/rewards-host";
 import { getUnits } from "@/lib/units";
 import { allBadges } from "@/lib/rewards";
-import { AGE_KEY } from "@/lib/age-gate";
+import { AGE_KEY, OPEN_PATHS } from "@/lib/age-gate";
 import { APPLE_TOUCH_ICON, LOGO_MARK, PRODUCT_NAME } from "@/lib/brand";
 
 // Runs before the page shows: if this device hasn't answered the age question, hide the content
-// so it doesn't flash before the question appears. /privacy can always be read.
-const ageScript = `try{var a=localStorage.getItem(${JSON.stringify(AGE_KEY)}),p=location.pathname;if(["13-15","16-17","18+"].indexOf(a)<0&&p!=="/privacy"&&p.indexOf("/privacy/")!==0)document.documentElement.dataset.age="ask"}catch(e){}`;
+// so it doesn't flash before the question appears. /about and /privacy can always be read.
+const ageScript = `try{var a=localStorage.getItem(${JSON.stringify(AGE_KEY)}),p=location.pathname,o=${JSON.stringify(OPEN_PATHS)};if(["13-15","16-17","18+"].indexOf(a)<0&&!o.some(function(x){return p===x||p.indexOf(x+"/")===0}))document.documentElement.dataset.age="ask"}catch(e){}`;
 
 export const metadata: Metadata = {
   title: { default: PRODUCT_NAME, template: `%s · ${PRODUCT_NAME}` },
@@ -53,6 +53,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           </main>
           <footer className="border-t px-[var(--space-page)] py-6 text-center text-sm text-muted-foreground">
             {PRODUCT_NAME} · beta preview ·{" "}
+            <Link href="/about" className="inline-flex min-h-11 items-center rounded-sm px-1 font-semibold text-primary underline underline-offset-4 hover:no-underline">
+              About
+            </Link>
+            ·{" "}
             <Link href="/privacy" className="inline-flex min-h-11 items-center rounded-sm px-1 font-semibold text-primary underline underline-offset-4 hover:no-underline">
               Privacy
             </Link>
