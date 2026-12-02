@@ -28,3 +28,28 @@ export function linkPath(i: number, h: number): string {
   const b = nodeX(i + 1);
   return `M ${a} 0 C ${a} ${h / 2}, ${b} ${h / 2}, ${b} ${h}`;
 }
+
+// --- Unit navigation (Brief #19): the phone bar and the desktop sidebar ---
+
+export type UnitState = "done" | "here" | "open" | "locked";
+
+/**
+ * done: every lesson done. here: holds the "you are here" lesson. locked: every lesson is locked
+ * (a lesson it needs isn't done). open: anything else.
+ */
+export function unitState(lessons: { n: number; chain: number[] }[], done: readonly number[], current: number | null): UnitState {
+  if (lessons.length && lessons.every((l) => done.includes(l.n))) return "done";
+  if (current !== null && lessons.some((l) => l.n === current)) return "here";
+  const open = (l: { n: number; chain: number[] }) => done.includes(l.n) || l.chain.every((c) => done.includes(c));
+  return lessons.length && !lessons.some(open) ? "locked" : "open";
+}
+
+/** "Unit 3 · Scam message detector" */
+export const navLabel = (unit: number, title: string): string => `Unit ${unit} · ${title}`;
+
+/** The unit whose section top has passed `line` (px from the top of the window); the first unit before any has. */
+export function unitInView(tops: { unit: number; top: number }[], line: number): number | null {
+  let pick: number | null = tops[0]?.unit ?? null;
+  for (const t of tops) if (t.top <= line) pick = t.unit;
+  return pick;
+}

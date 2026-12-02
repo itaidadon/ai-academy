@@ -8,6 +8,9 @@ import { neededFor } from "@/lib/locks";
 import { Badge } from "@/components/ui/badge";
 import { CardStatus } from "@/components/progress/lock";
 import { CourseMap, type MapUnit } from "@/components/course/course-map";
+import { FeedbackCard } from "@/components/course/feedback-card";
+import { feedbackFormUrl } from "@/lib/links";
+import { TEST_BUILD } from "@/lib/build-info";
 
 export const metadata: Metadata = {
   title: "Course map",
@@ -37,12 +40,9 @@ export default function CoursePage() {
   }));
 
   return (
-    <article className="mx-auto max-w-2xl">
-      <h1 className="text-[28px] font-extrabold leading-9 sm:text-3xl">Course map</h1>
-      <div className="mt-3">
-        <CourseMap units={map} />
-      </div>
-      {units.length === 0 && <p className="mt-12 text-muted-foreground">No lessons yet.</p>}
+    <article className="mx-auto max-w-2xl lg:max-w-none">
+      <CourseMap units={map}>
+        {units.length === 0 && <p className="mt-12 text-muted-foreground">No lessons yet.</p>}
 
       {projects.length > 0 && (
         <section aria-labelledby="projects-title" className="mt-12">
@@ -74,6 +74,8 @@ export default function CoursePage() {
           </ul>
         </section>
       )}
+        <FeedbackCard url={feedbackFormUrl(undefined, TEST_BUILD)} />
+      </CourseMap>
     </article>
   );
 }

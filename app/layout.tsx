@@ -11,6 +11,7 @@ import { allBadges } from "@/lib/rewards";
 import { AGE_KEY, OPEN_PATHS } from "@/lib/age-gate";
 import { APPLE_TOUCH_ICON, LOGO_MARK, PRODUCT_NAME } from "@/lib/brand";
 import { themeScript } from "@/lib/theme";
+import { courseNavScript } from "@/lib/course-nav";
 import { ThemeSwitch } from "@/components/theme/theme-switch";
 
 // Runs before the page shows: if this device hasn't answered the age question, hide the content
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: courseNavScript }} />
         <script dangerouslySetInnerHTML={{ __html: ageScript }} />
       </head>
       <body className="min-h-dvh antialiased">

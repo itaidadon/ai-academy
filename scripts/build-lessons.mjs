@@ -249,6 +249,8 @@ lessons.sort((a, b) => a.order - b.order);
 fs.writeFileSync(outFile, JSON.stringify(lessons, null, 2));
 fs.writeFileSync(unitsFile, JSON.stringify(units, null, 2));
 fs.writeFileSync(glossaryFile, JSON.stringify(glossary, null, 2));
+// Test builds only (content-fixtures on): lets the app show test-only placeholders, e.g. the feedback form link.
+fs.writeFileSync(path.join(root, "lib", "build-info.generated.json"), JSON.stringify({ fixtures: useFixtures }, null, 2));
 fs.writeFileSync(aboutFile, JSON.stringify(about, null, 2));
 const drafts = lessons.filter((l) => l.draft).length;
 for (const [n, d] of unreleased) console.log(`Unit ${n} isn't released yet (releaseOn ${d}, Pacific time): left out of this build.`);

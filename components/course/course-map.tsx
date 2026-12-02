@@ -6,7 +6,8 @@ import { ArrowRight, Check, Clock, Crown, Lock } from "lucide-react";
 import { useDoneLessons } from "@/lib/progress-client";
 import { needsLabel, nextUp } from "@/lib/progress";
 import type { Needed } from "@/lib/locks";
-import { labelSide, linkPath, nodeState, nodeX, solidLink, type NodeState } from "@/lib/course-path";
+import { labelSide, linkPath, nodeState, nodeX, solidLink, unitInView, type NodeState } from "@/lib/course-path";
+import { UnitBar, UnitSidebar, navUnits } from "@/components/course/unit-nav";
 import { Badge } from "@/components/ui/badge";
 import { UnitProgress } from "@/components/progress/lock";
 import { NewTag } from "@/components/progress/new-this-week";
@@ -26,7 +27,7 @@ export type MapUnit = {
 const LINK_H = 36; // px between one node row and the next
 
 /** /course: every unit's lessons on one winding path. Done, you are here, open, locked. */
-export function CourseMap({ units }: { units: MapUnit[] }) {
+export function CourseMap({ units, children }: { units: MapUnit[]; children?: React.ReactNode }) {
   const done = useDoneLessons();
   const all = units.flatMap((u) => u.lessons);
   const current = done ? nextUp(all.map((l) => ({ ...l, chain: l.chain.map((c) => c.n) })), done)?.n ?? null : null;
@@ -44,41 +45,45 @@ export function CourseMap({ units }: { units: MapUnit[] }) {
     here.current.scrollIntoView({ block: "center", behavior: "smooth" });
   }, [current]);
 
+  // The unit in view: the last unit section whose top has passed under the header and bar.
+  const [inView, setInView] = React.useState<number | null>(units[0]?.unit ?? null);
+  React.useEffect(() => {
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const line = window.innerWidth >= 1024 ? 140 : 200;
+      const tops = [...document.querySelectorAll<HTMLElement>("section[data-unit]")].map((el) => ({ unit: Number(el.dataset.unit), top: el.getBoundingClientRect().top }));
+      setInView(unitInView(tops, line));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+  const nav = navUnits(units, done, current);
+
   return (
-    <>
-      <p className="-mt-3 text-sm font-bold text-muted-foreground">{done ? `${count} of ${all.length} lessons done` : `${all.length} lessons`}</p>
-      {units.length > 1 && (
-        <nav aria-label="Jump to a unit" className="mt-4">
-          <ul className="flex flex-wrap gap-2">
-            {units.map((u) => {
-              const here = u.lessons.some((l) => l.n === current);
-              return (
-                <li key={u.unit}>
-                  <a
-                    href={`#unit-${u.unit}-title`}
-                    className={cn(
-                      "inline-flex min-h-11 items-center rounded-md border-[1.5px] px-3 font-bold sm:px-4",
-                      here ? "border-primary bg-primary text-primary-foreground" : "border-line-strong hover:bg-surface-raised"
-                    )}
-                  >
-                    Unit {u.unit}
-                    {here && <span className="sr-only"> (you are here)</span>}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      )}
+    <div className="lg:flex lg:gap-8">
+      <UnitSidebar list={nav} inView={inView} />
+      <div className="min-w-0 flex-1">
+      <h1 className="text-[28px] font-extrabold leading-9 sm:text-3xl">Course map</h1>
+      <p className="mt-1 text-sm font-bold text-muted-foreground">{done ? `${count} of ${all.length} lessons done` : `${all.length} lessons`}</p>
+      <UnitBar list={nav} inView={inView} />
       <div className="mt-6 grid gap-10">
         {units.map((u) => {
           const hasCurrent = u.lessons.some((l) => l.n === current);
           return (
-            <section key={u.unit} aria-labelledby={`unit-${u.unit}-title`}>
-              {/* Compact unit header. On screens 600px or taller it sticks under the site header while this unit's lessons scroll. */}
+            <section key={u.unit} aria-labelledby={`unit-${u.unit}-title`} data-unit={u.unit}>
               <div
                 className={cn(
-                  "unit-sticky z-20 flex flex-col gap-1.5 rounded-lg px-4 py-3 sm:px-6 sm:py-4",
+                  "flex flex-col gap-1.5 rounded-lg px-4 py-3 sm:px-6 sm:py-4",
                   hasCurrent ? "bg-brand-soft" : "border bg-card shadow-card"
                 )}
               >
@@ -91,7 +96,7 @@ export function CourseMap({ units }: { units: MapUnit[] }) {
                     </Badge>
                   )}
                 </div>
-                <h2 id={`unit-${u.unit}-title`} className="text-[24px] font-extrabold leading-8 sm:text-[26px]">
+                <h2 id={`unit-${u.unit}-title`} tabIndex={-1} className="scroll-mt-[128px] text-[24px] font-extrabold leading-8 sm:text-[26px] lg:scroll-mt-20">
                   {u.title}
                 </h2>
                 <div className="flex items-center gap-4">
@@ -152,7 +157,9 @@ export function CourseMap({ units }: { units: MapUnit[] }) {
           );
         })}
       </div>
-    </>
+      {children}
+      </div>
+    </div>
   );
 }
 

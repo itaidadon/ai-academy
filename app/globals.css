@@ -129,11 +129,7 @@ html[data-age="ask"] #site-content, html[data-age="ask"] .header-extras { displa
 .age-radio:checked { border: 6px solid var(--primary); }
 .age-radio:focus-visible { box-shadow: none !important; }
 
-/* Course map: unit headers stick under the site header (about 61px tall) while their lessons scroll,
-   but not on short screens, where they'd cover too much. Jumps land below the header. */
-@media (min-height: 600px) {
-  .unit-sticky { position: sticky; top: 61px; }
-}
+/* Course map jumps: smooth only when the learner hasn't asked for reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
@@ -142,3 +138,13 @@ html[data-age="ask"] #site-content, html[data-age="ask"] .header-extras { displa
 @keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 .lesson-end-sheet[open] { animation: sheet-up var(--dur-slow) var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .lesson-end-sheet[open] { animation: none; } }
+
+/* /course sidebar (1024px+): 300px open, 72px rail. The saved pick is applied in <head> (data-course-nav). */
+.unit-sidebar { width: 300px; }
+html[data-course-nav="rail"] .unit-sidebar { width: 72px; padding-right: 0; }
+html[data-course-nav="rail"] .unit-sidebar .nav-open-view, html:not([data-course-nav="rail"]) .unit-sidebar .nav-rail-view { display: none; }
+html[data-course-nav="rail"] .unit-sidebar { overflow: visible; }
+/* Phone unit list: fades in over a scrim; with reduced motion it just appears. */
+@keyframes unit-list-in { from { opacity: 0; } to { opacity: 1; } }
+.unit-list, .unit-scrim { animation: unit-list-in var(--dur-fast) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .unit-list, .unit-scrim { animation: none; } }

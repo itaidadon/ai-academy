@@ -32,3 +32,4 @@ lib/projects.generated.json
 
 # test-only content overrides (scripts/tests/units.test.ts makes and removes them)
 content-fixtures/
+lib/build-info.generated.json
