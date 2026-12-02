@@ -11,5 +11,8 @@
   },
   "observability": {
     "enabled": true
-  }
+  },
+  // Branch previews (Workers Builds runs `npx wrangler preview` for non-main branches). It needs this
+  // block, which can stay empty: assets and compatibility settings above are shared. No bindings.
+  "previews": {}
 }
