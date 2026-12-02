@@ -1,98 +1,185 @@
 /* ==========================================================================
-   BRAND TOKENS (PLACEHOLDER). The product name lives in lib/brand.ts.
+   BRAND TOKENS. Made by scripts/make-tokens.py from styles/design/tokens.json
+   (the design system). Don't edit colours here by hand: change the
+   design tokens and run the script. The product name lives in lib/brand.ts.
    --------------------------------------------------------------------------
-   The ONE file to change colours, fonts, sizes, spacing and corner rounding.
-   Every component reads from these variables, so a change here updates the
-   whole app. Colours are checked for readable contrast (WCAG AA or better)
-   against the background they sit on.
+   Dark is the default. Light applies when the device prefers light, unless the
+   learner picked a theme (data-theme on <html>), and under [data-theme="light"].
+   npm test checks text and border contrast (WCAG AA) in both themes.
    ========================================================================== */
 
 :root {
-  /* ---- Colours: light mode (default) ---- */
-  --background: #f7f5f0;          /* warm paper */
-  --foreground: #172033;          /* deep ink — 15:1 on background */
-  --card: #ffffff;
-  --card-foreground: #172033;
-  --muted: #ece8df;
-  --muted-foreground: #4a5468;    /* secondary text — 7:1 on background */
-  --border: #dcd6c8;
-  --input: #c9c2b2;
-
-  --primary: #1f5f8b;             /* calm "deep lake" blue — buttons, links */
-  --primary-foreground: #ffffff;  /* 6.8:1 on primary */
-  --secondary: #e3eef6;
-  --secondary-foreground: #163f5c;
-  --ring: #1f5f8b;                /* keyboard focus outline */
-
-  /* Friendly "progress" accent — progress bars, streaks, "you did it" moments */
-  --progress: #f4b740;            /* marigold */
-  --progress-foreground: #3d2a00; /* text on marigold — 7.6:1 */
-  --progress-soft: #fdf1d6;
-
-  /* Feedback. "Retry" is deliberately soft plum, not alarm red:
-     a wrong answer is part of learning, not a punishment. */
-  --success: #1e7a4c;
-  --success-soft: #e2f3e9;
-  --retry: #7a4a8c;
-  --retry-soft: #f3e9f6;
-
-  /* ---- Typography ---- */
-  --font-body: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
-
-  /* Type scale (ratio ~1.25). Body is 18px: easier reading for all ages. */
-  --text-xs: 0.8125rem;   /* 13px — small labels */
-  --text-sm: 0.9375rem;   /* 15px */
-  --text-base: 1.125rem;  /* 18px — body */
-  --text-lg: 1.3125rem;   /* 21px */
-  --text-xl: 1.625rem;    /* 26px — section titles */
-  --text-2xl: 2rem;       /* 32px — page titles (mobile) */
-  --text-3xl: 2.625rem;   /* 42px — page titles (laptop) */
-  --leading-body: 1.6;
-  --measure: 66ch;        /* comfortable line length */
-
-  /* ---- Spacing (base unit 4px; Tailwind classes like p-4 = 16px) ---- */
-  --spacing: 0.25rem;
-  --space-section: 3rem;  /* gap between lesson sections */
-  --space-page: 1.25rem;  /* page side padding on phones */
-
-  /* ---- Corner rounding ---- */
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1.25rem;
-  --radius-pill: 999px;
-
-  /* ---- Depth ---- */
-  --shadow-card: 0 1px 2px rgb(23 32 51 / 0.06), 0 4px 16px rgb(23 32 51 / 0.05);
+  color-scheme: dark;
+  --background: #0B1622;
+  --foreground: #EAF2F8;
+  --card: #12202F;
+  --card-foreground: #EAF2F8;
+  --muted: #08111A;
+  --muted-foreground: #A9B8C8;
+  --border: #2A3D52;
+  --input: #6A84A2;
+  --primary: #3CD6BA;
+  --primary-foreground: #06231D;
+  --secondary: #17304A;
+  --secondary-foreground: #8FC8F0;
+  --ring: #F6C25C;
+  --progress: #F6C25C;
+  --progress-foreground: #2B1D00;
+  --progress-soft: #3A2F17;
+  --success: #6FD3A0;
+  --success-soft: #16382A;
+  --success-foreground: #06231D;
+  --retry: #D4A5E6;
+  --retry-soft: #34233D;
+  --retry-foreground: #1F1027;
+  --surface-raised: #1A2B3D;
+  --surface-sunken: #08111A;
+  --line-strong: #6A84A2;
+  --ink-faint: #8A9DB2;
+  --brand-soft: #0F332E;
+  --brand-ink: #3CD6BA;
+  --xp: #8FC8F0;
+  --xp-soft: #17304A;
+  --streak: #FFA466;
+  --streak-soft: #3B2416;
+  --gold: #F6C25C;
+  --on-gold: #2B1D00;
+  --navy: #22364A;
+  --navy-2: #415A78;
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.35), 0 6px 20px rgba(0,0,0,0.25);
+  --shadow-raised: 0 8px 32px rgba(0,0,0,0.45);
+  --glow-brand: 0 0 0 1px rgba(60,214,186,0.55), 0 0 24px rgba(60,214,186,0.35);
+  --glow-gold: 0 0 0 1px rgba(246,194,92,0.6), 0 0 22px rgba(246,194,92,0.35);
+  --ring-focus: 0 0 0 2px #0B1622, 0 0 0 5px #F6C25C;
+  --logo-tile: #F7F5F0;
 }
 
-/* ---- Colours: dark mode (follows the device setting) ---- */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #11161f;
-    --foreground: #eef1f6;
-    --card: #19202c;
-    --card-foreground: #eef1f6;
-    --muted: #222a37;
-    --muted-foreground: #b3bccb;
-    --border: #2e3747;
-    --input: #3d4759;
-
-    --primary: #7cb8e4;
-    --primary-foreground: #0b1a28;
-    --secondary: #1d3346;
-    --secondary-foreground: #d6e8f5;
-    --ring: #7cb8e4;
-
-    --progress: #f6c25c;
-    --progress-foreground: #2b1d00;
-    --progress-soft: #3a2f17;
-
-    --success: #6fd3a0;
-    --success-soft: #16382a;
-    --retry: #d4a5e6;
-    --retry-soft: #34233d;
-
-    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --background: #F7F5F0;
+    --foreground: #172033;
+    --card: #FFFFFF;
+    --card-foreground: #172033;
+    --muted: #ECE8DF;
+    --muted-foreground: #4A5468;
+    --border: #DCD6C8;
+    --input: #737C8D;
+    --primary: #0B7A68;
+    --primary-foreground: #FFFFFF;
+    --secondary: #E3EEF6;
+    --secondary-foreground: #1F5F8B;
+    --ring: #1F5F8B;
+    --progress: #F4B740;
+    --progress-foreground: #2B1D00;
+    --progress-soft: #FDF1D6;
+    --success: #1E7A4C;
+    --success-soft: #E2F3E9;
+    --success-foreground: #FFFFFF;
+    --retry: #7A4A8C;
+    --retry-soft: #F3E9F6;
+    --retry-foreground: #FFFFFF;
+    --surface-raised: #FFFFFF;
+    --surface-sunken: #ECE8DF;
+    --line-strong: #737C8D;
+    --ink-faint: #5E6878;
+    --brand-soft: #DDF5EF;
+    --brand-ink: #08705F;
+    --xp: #1F5F8B;
+    --xp-soft: #E3EEF6;
+    --streak: #A8470A;
+    --streak-soft: #FFEBDD;
+    --gold: #8A5A00;
+    --on-gold: #2B1D00;
+    --navy: #22364A;
+    --navy-2: #415A78;
+    --shadow-card: 0 1px 2px rgba(23,32,51,0.06), 0 4px 16px rgba(23,32,51,0.06);
+    --shadow-raised: 0 8px 28px rgba(23,32,51,0.14);
+    --glow-brand: 0 0 0 1px rgba(11,122,104,0.45), 0 4px 18px rgba(11,122,104,0.18);
+    --glow-gold: 0 0 0 1px rgba(138,90,0,0.4), 0 4px 16px rgba(244,183,64,0.3);
+    --ring-focus: 0 0 0 2px #F7F5F0, 0 0 0 5px #1F5F8B;
+    --logo-tile: transparent;
   }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #F7F5F0;
+  --foreground: #172033;
+  --card: #FFFFFF;
+  --card-foreground: #172033;
+  --muted: #ECE8DF;
+  --muted-foreground: #4A5468;
+  --border: #DCD6C8;
+  --input: #737C8D;
+  --primary: #0B7A68;
+  --primary-foreground: #FFFFFF;
+  --secondary: #E3EEF6;
+  --secondary-foreground: #1F5F8B;
+  --ring: #1F5F8B;
+  --progress: #F4B740;
+  --progress-foreground: #2B1D00;
+  --progress-soft: #FDF1D6;
+  --success: #1E7A4C;
+  --success-soft: #E2F3E9;
+  --success-foreground: #FFFFFF;
+  --retry: #7A4A8C;
+  --retry-soft: #F3E9F6;
+  --retry-foreground: #FFFFFF;
+  --surface-raised: #FFFFFF;
+  --surface-sunken: #ECE8DF;
+  --line-strong: #737C8D;
+  --ink-faint: #5E6878;
+  --brand-soft: #DDF5EF;
+  --brand-ink: #08705F;
+  --xp: #1F5F8B;
+  --xp-soft: #E3EEF6;
+  --streak: #A8470A;
+  --streak-soft: #FFEBDD;
+  --gold: #8A5A00;
+  --on-gold: #2B1D00;
+  --navy: #22364A;
+  --navy-2: #415A78;
+  --shadow-card: 0 1px 2px rgba(23,32,51,0.06), 0 4px 16px rgba(23,32,51,0.06);
+  --shadow-raised: 0 8px 28px rgba(23,32,51,0.14);
+  --glow-brand: 0 0 0 1px rgba(11,122,104,0.45), 0 4px 18px rgba(11,122,104,0.18);
+  --glow-gold: 0 0 0 1px rgba(138,90,0,0.4), 0 4px 16px rgba(244,183,64,0.3);
+  --ring-focus: 0 0 0 2px #F7F5F0, 0 0 0 5px #1F5F8B;
+  --logo-tile: transparent;
+}
+
+:root {
+  /* ---- Typography ---- */
+  --font-body: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale. Body is 18px on phones; never under 13px. */
+  --text-xs: 0.8125rem;   /* 13px meta */
+  --text-sm: 0.9375rem;   /* 15px label */
+  --text-base: 1.125rem;  /* 18px body-l */
+  --text-lg: 1.3125rem;   /* 21px heading */
+  --text-xl: 1.625rem;    /* 26px title */
+  --text-2xl: 2rem;       /* 32px display-l */
+  --text-3xl: 2.625rem;   /* 42px display-xl */
+  --leading-body: 1.6;
+  --measure: 66ch;
+
+  /* ---- Spacing (base unit 4px) ---- */
+  --spacing: 0.25rem;
+  --space-section: 3rem;
+  --space-page: 1.25rem;  /* 20px page padding at 375px */
+  --tap-min: 44px;
+
+  /* ---- Corner rounding ---- */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* ---- Motion ---- */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 420ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 }

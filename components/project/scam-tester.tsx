@@ -116,14 +116,14 @@ function RuleMessage({ m, parsed, blockAt }: { m: Message; parsed: ParsedRules; 
         <summary className="flex cursor-pointer list-none items-start gap-2 rounded-md p-2 text-sm [&::-webkit-details-marker]:hidden">
           <span className="flex-1 break-words">{m.text}</span>
           <span className="shrink-0 rounded-pill bg-muted px-2 font-semibold tabular-nums">{r.score}</span>
-          <span className={cn("shrink-0 rounded-pill px-2 text-xs font-semibold", r.scam ? "bg-retry text-white" : "bg-secondary text-secondary-foreground")}>
+          <span className={cn("shrink-0 rounded-pill px-2 text-xs font-semibold", r.scam ? "bg-retry text-retry-foreground" : "bg-secondary text-secondary-foreground")}>
             {r.scam ? "SCAM" : "OK"}
           </span>
         </summary>
         <div className="border-t px-2 pb-2 pt-1 text-sm">
           <p>
             Really: <strong>{m.label === "scam" ? "a scam" : "a normal message"}</strong>
-            {tag && <span className="ml-2 rounded-pill bg-retry px-2 text-xs font-semibold text-white">{tag}</span>}
+            {tag && <span className="ml-2 rounded-pill bg-retry px-2 text-xs font-semibold text-retry-foreground">{tag}</span>}
           </p>
           {r.fired.length ? (
             <ul className="mt-1">
@@ -156,14 +156,14 @@ function LearnedMessage({ m, model, cut }: { m: Message; model: Learned; cut: nu
         <summary className="flex cursor-pointer list-none items-start gap-2 rounded-md p-2 text-sm [&::-webkit-details-marker]:hidden">
           <span className="flex-1 break-words">{m.text}</span>
           <span className="shrink-0 rounded-pill bg-muted px-2 font-semibold tabular-nums">{Math.round(pct)}%</span>
-          <span className={cn("shrink-0 rounded-pill px-2 text-xs font-semibold", said ? "bg-retry text-white" : "bg-secondary text-secondary-foreground")}>
+          <span className={cn("shrink-0 rounded-pill px-2 text-xs font-semibold", said ? "bg-retry text-retry-foreground" : "bg-secondary text-secondary-foreground")}>
             {said ? "SCAM" : "OK"}
           </span>
         </summary>
         <div className="border-t px-2 pb-2 pt-1 text-sm">
           <p>
             Really: <strong>{m.label === "scam" ? "a scam" : "a normal message"}</strong>
-            {wrong && <span className="ml-2 rounded-pill bg-retry px-2 text-xs font-semibold text-white">{m.label === "scam" ? "Missed scam" : "False alarm"}</span>}
+            {wrong && <span className="ml-2 rounded-pill bg-retry px-2 text-xs font-semibold text-retry-foreground">{m.label === "scam" ? "Missed scam" : "False alarm"}</span>}
           </p>
           <p className="mt-1">
             Words that looked most scammy to it:{" "}

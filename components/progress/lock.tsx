@@ -118,7 +118,7 @@ export function CardCheck({ lesson }: { lesson: number }) {
   if (!done?.includes(lesson)) return null;
   return (
     <span className="ml-auto inline-flex items-center gap-1.5 rounded-pill bg-success-soft py-1 pl-1 pr-3 font-semibold text-success">
-      <span className="flex size-6 items-center justify-center rounded-pill bg-success text-white">
+      <span className="flex size-6 items-center justify-center rounded-pill bg-success text-success-foreground">
         <Check aria-hidden="true" className="size-4" strokeWidth={3} />
       </span>
       Done

@@ -31,7 +31,7 @@ export function ClearDeviceButton() {
         <div className="mt-3 flex flex-wrap gap-3">
           <Button
             type="button"
-            className="bg-retry text-white hover:bg-retry/90"
+            className="bg-retry text-retry-foreground hover:bg-retry/90"
             onClick={() => {
               clearThisDevice();
               setStep("done");

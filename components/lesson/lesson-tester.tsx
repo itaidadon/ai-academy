@@ -64,7 +64,7 @@ function CatchMeUp({ data, done, label }: { data: ScamTesterData; done: string[]
             replaced. This can&apos;t be undone.
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <Button type="button" className="bg-retry text-white hover:bg-retry/90" onClick={load}>
+            <Button type="button" className="bg-retry text-retry-foreground hover:bg-retry/90" onClick={load}>
               Yes, replace my work
             </Button>
             <Button

@@ -158,8 +158,8 @@ function ItemRow({ r, data }: { r: Row; data: ThresholdData }) {
         <span className={cn("rounded-pill px-2 font-semibold", r.it.positive ? "bg-retry-soft text-retry" : "bg-secondary text-secondary-foreground")}>
           {r.it.positive ? w.positive : w.negative}
         </span>
-        {r.outcome === "falseAlarm" && <span className="rounded-pill bg-retry px-2 font-semibold text-white">False alarm</span>}
-        {r.outcome === "miss" && <span className="rounded-pill bg-retry px-2 font-semibold text-white">Missed</span>}
+        {r.outcome === "falseAlarm" && <span className="rounded-pill bg-retry px-2 font-semibold text-retry-foreground">False alarm</span>}
+        {r.outcome === "miss" && <span className="rounded-pill bg-retry px-2 font-semibold text-retry-foreground">Missed</span>}
       </div>
     </li>
   );
