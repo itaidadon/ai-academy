@@ -1,0 +1,33 @@
+# Downloads the Train & Test card photos into content/card-photos/ on THIS preview branch only.
+# Runs when tools/photos/ changes on the card-photos branch (no button to press), or by hand from the
+# Actions tab once this file is on the default branch. Uses only the built-in GITHUB_TOKEN; no secrets.
+name: Card photos (preview branch only)
+
+on:
+  push:
+    branches: [card-photos]
+    paths: ["tools/photos/**", ".github/workflows/card-photos.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    if: github.ref == 'refs/heads/card-photos'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow==11.0.0
+      - run: python tools/photos/fetch.py
+      - name: Commit the photos to card-photos
+        run: |
+          git config user.name "AI Academy Builder"
+          git config user.email "noreply@anthropic.com"
+          git add content/card-photos
+          git diff --cached --quiet && { echo "No changes."; exit 0; }
+          git commit -m "Card photos: 480px WebP + credits.json (fetched by the card-photos workflow)"
+          git push origin HEAD:card-photos
