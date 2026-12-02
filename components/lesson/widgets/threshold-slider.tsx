@@ -122,18 +122,38 @@ export function ThresholdSlider({ data }: { data: ThresholdData }) {
 }
 
 /** Dots for every item along the score scale, with the line drawn across. Decorative: the lists below say the same in words. */
+/** Column header over the message lists (Itai asked for "e-Mail subject"; the cards are full messages and texts). */
+const MESSAGE_COLUMN = "Message";
+
+/** One colour per kind, everywhere in this widget: real = success green, scam = retry purple. */
+const KIND = {
+  real: { dot: "bg-success", tag: "bg-success-soft text-success" },
+  scam: { dot: "bg-retry", tag: "bg-retry-soft text-retry" },
+} as const;
+
 function ScoreStrip({ data, line, pct }: { data: ThresholdData; line: number; pct: (v: number) => number }) {
   return (
-    <div aria-hidden="true" className="relative mx-12 mt-3 h-8 rounded-pill bg-muted">
+    <>
+    {/* Legend for the dots (the lists below say each message's kind in words too). */}
+    <p className="mx-12 mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold">
+      <span className="flex items-center gap-1.5">
+        <span aria-hidden="true" className={cn("inline-block size-3 rounded-full", KIND.real.dot)} /> {data.words.negative} message
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span aria-hidden="true" className={cn("inline-block size-3 rounded-full", KIND.scam.dot)} /> {data.words.positive}
+      </span>
+    </p>
+    <div aria-hidden="true" className="relative mx-12 mt-2 h-8 rounded-pill bg-muted">
       {data.items.map((it) => (
         <span
           key={it.id}
-          className={cn("absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card", it.positive ? "bg-retry" : "bg-primary")}
+          className={cn("absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card", it.positive ? KIND.scam.dot : KIND.real.dot)}
           style={{ left: `${pct(it.score)}%` }}
         />
       ))}
       <span className="absolute -top-1 h-10 w-1 -translate-x-1/2 rounded-pill bg-foreground" style={{ left: `${Math.min(100, Math.max(0, pct(line)))}%` }} />
     </div>
+    </>
   );
 }
 
@@ -141,27 +161,27 @@ type Row = { it: TSItem; flagged: boolean; outcome: Outcome };
 
 function ItemRow({ r, data }: { r: Row; data: ThresholdData }) {
   const w = data.words;
+  const wrong = r.outcome !== "correct";
   return (
-    <li className={cn("rounded-md border-2 bg-card p-2 text-sm", r.outcome === "correct" ? "border-transparent" : "border-retry")}>
-      <div className="flex items-start gap-2">
-        {r.it.emoji && <span aria-hidden="true">{r.it.emoji}</span>}
-        <span className="flex-1">
-          {r.it.text}
-          {r.it.count > 1 && <strong className="ml-1">×{r.it.count}</strong>}
-        </span>
-        <span className="shrink-0 rounded-pill bg-muted px-2 font-semibold tabular-nums" title={w.score}>
-          <span className="sr-only">{w.score} </span>
-          {r.it.score}
-        </span>
-      </div>
-      <div className="mt-1 flex flex-wrap gap-1 text-xs">
-        <span className={cn("rounded-pill px-2 font-semibold", r.it.positive ? "bg-retry-soft text-retry" : "bg-secondary text-secondary-foreground")}>
-          {r.it.positive ? w.positive : w.negative}
-        </span>
-        {r.outcome === "falseAlarm" && <span className="rounded-pill bg-retry px-2 font-semibold text-retry-foreground">False alarm</span>}
-        {r.outcome === "miss" && <span className="rounded-pill bg-retry px-2 font-semibold text-retry-foreground">Missed</span>}
-      </div>
-    </li>
+    <tr className="align-top">
+      <td className={cn("rounded-l-md border-y-2 border-l-2 bg-card p-2 text-sm", wrong ? "border-retry" : "border-transparent")}>
+        <div className="flex items-start gap-2">
+          {r.it.emoji && <span aria-hidden="true">{r.it.emoji}</span>}
+          <span className="flex-1">
+            {r.it.text}
+            {r.it.count > 1 && <strong className="ml-1">×{r.it.count}</strong>}
+          </span>
+        </div>
+        <div className="mt-1 flex flex-wrap gap-1 text-xs">
+          <span className={cn("rounded-pill px-2 font-semibold", r.it.positive ? KIND.scam.tag : KIND.real.tag)}>{r.it.positive ? w.positive : w.negative}</span>
+          {r.outcome === "falseAlarm" && <span className="rounded-pill bg-retry px-2 font-semibold text-retry-foreground">False alarm</span>}
+          {r.outcome === "miss" && <span className="rounded-pill bg-retry px-2 font-semibold text-retry-foreground">Missed</span>}
+        </div>
+      </td>
+      <td className={cn("rounded-r-md border-y-2 border-r-2 bg-card p-2 text-right text-sm", wrong ? "border-retry" : "border-transparent")}>
+        <span className="inline-block rounded-pill bg-muted px-2 font-semibold tabular-nums">{r.it.score}</span>
+      </td>
+    </tr>
   );
 }
 
@@ -175,11 +195,21 @@ function MessageColumns({ data, rows, flaggedCount, total }: { data: ThresholdDa
         {title} <span className="font-normal text-muted-foreground">({n})</span>
       </h3>
       {list.length ? (
-        <ul className="mt-2 grid gap-2">
-          {list.map((r) => (
-            <ItemRow key={r.it.id} r={r} data={data} />
-          ))}
-        </ul>
+        // A real table, so screen readers pair each spam score with its message.
+        <table className="mt-2 w-full border-separate border-spacing-y-2">
+          <caption className="sr-only">{title}</caption>
+          <thead>
+            <tr className="text-left text-[13px] text-muted-foreground">
+              <th scope="col" className="px-2 font-semibold">{MESSAGE_COLUMN}</th>
+              <th scope="col" className="px-2 text-right font-semibold">{data.words.score}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {list.map((r) => (
+              <ItemRow key={r.it.id} r={r} data={data} />
+            ))}
+          </tbody>
+        </table>
       ) : (
         <p className="mt-2 text-sm text-muted-foreground">Nothing here.</p>
       )}

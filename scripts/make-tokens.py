@@ -37,6 +37,12 @@ def theme(m):
         "navy": c("navy"), "navy-2": c("navy-2"),
         "shadow-card": s("shadow-card"), "shadow-raised": s("shadow-raised"),
         "glow-brand": s("glow-brand"), "glow-gold": s("glow-gold"), "ring-focus": s("ring-focus"),
+        # Fidelity pass (Dec 2): decoration only; soft shadows in light.
+        "grid-line": c("grid-line"), "highlight": c("highlight"), "gold-fill": c("gold-fill"),
+        "glow-xp": s("glow-xp"), "glow-streak": s("glow-streak"), "glow-path": s("glow-path"),
+        "glow-bucket-learn": s("glow-bucket-learn"), "glow-bucket-rule": s("glow-bucket-rule"),
+        # SVG glows (rings, the map path) as a blur size: none in light, per the design system.
+        "svg-glow": "6px" if m == "dark" else "0px",
         # Behind the header logo: light tile in dark so the mark's navy parts stay clear.
         "logo-tile": "#F7F5F0" if m == "dark" else "transparent",
     }

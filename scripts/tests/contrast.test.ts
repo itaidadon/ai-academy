@@ -51,6 +51,7 @@ const text: [string, string[]][] = [
   ["success", ["success-soft", "card"]],
   ["retry", ["retry-soft", "card"]],
   ["ink-faint", ["surface-sunken"]],
+  ["on-gold", ["highlight", "gold-fill"]],
 ];
 const marks: [string, string[]][] = [
   ["line-strong", surfaces],

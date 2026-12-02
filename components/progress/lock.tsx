@@ -127,14 +127,16 @@ export function CardCheck({ lesson }: { lesson: number }) {
 }
 
 /** Under a unit's title on the home page: "3 of 8 done" and a small bar. */
-export function UnitProgress({ lessons }: { lessons: number[] }) {
+export function UnitProgress({ lessons, pill = false }: { lessons: number[]; pill?: boolean }) {
   const done = useDoneLessons();
   const count = done ? lessons.filter((n) => done.includes(n)).length : 0;
   const total = lessons.length;
   return (
     <div className="mt-1 flex max-w-sm flex-col gap-2">
       <Progress value={total ? (count / total) * 100 : 0} label={`Lessons done in this unit: ${count} of ${total}`} />
-      <span className="shrink-0 text-[13px] font-bold tabular-nums text-muted-foreground">{done ? `${count} of ${total} done` : `${total} lessons`}</span>
+      <span className={pill ? "self-start rounded-pill border-[1.5px] border-line-strong px-2.5 py-0.5 text-[13px] font-bold tabular-nums" : "shrink-0 text-[13px] font-bold tabular-nums text-muted-foreground"}>
+        {done ? `${count} of ${total} done` : `${total} lessons`}
+      </span>
     </div>
   );
 }

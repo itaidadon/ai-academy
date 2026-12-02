@@ -91,7 +91,7 @@ export function CourseMap({ units, children }: { units: MapUnit[]; children?: Re
       <h1 className="text-[28px] font-extrabold leading-9 sm:text-3xl">Course map</h1>
       <p className="mt-1 text-sm font-bold text-muted-foreground">{done ? `${count} of ${all.length} lessons done` : `${all.length} lessons`}</p>
       <UnitBar list={nav} inView={inView} />
-      <div className="mt-6 grid gap-10">
+      <div className="ls-mapgrid -mx-[var(--space-page)] mt-6 grid gap-10 px-[var(--space-page)] py-4 sm:-mx-4 sm:rounded-lg sm:px-4">
         {units.map((u) => {
           const hasCurrent = u.lessons.some((l) => l.n === current);
           return (
@@ -99,7 +99,7 @@ export function CourseMap({ units, children }: { units: MapUnit[]; children?: Re
               <div
                 className={cn(
                   "flex flex-col gap-1.5 rounded-lg px-4 py-3 sm:px-6 sm:py-4",
-                  hasCurrent ? "bg-brand-soft" : "border bg-card shadow-card"
+                  hasCurrent ? "bg-brand-soft shadow-card" : "border bg-card shadow-card"
                 )}
               >
                 <div className="flex flex-wrap items-center gap-2">
@@ -116,7 +116,7 @@ export function CourseMap({ units, children }: { units: MapUnit[]; children?: Re
                 </h2>
                 <div className="flex items-center gap-4">
                   <div className="flex-1">
-                    <UnitProgress lessons={u.lessons.map((l) => l.n)} />
+                    <UnitProgress lessons={u.lessons.map((l) => l.n)} pill />
                   </div>
                   <Link
                     href={`/units/${u.unit}`}
@@ -158,7 +158,8 @@ export function CourseMap({ units, children }: { units: MapUnit[]; children?: Re
                             fill="none"
                             vectorEffect="non-scaling-stroke"
                             stroke={solidLink(st, stateOf(next)) ? "var(--primary)" : "var(--line-strong)"}
-                            strokeWidth={solidLink(st, stateOf(next)) ? 4 : 2.5}
+                            strokeWidth={solidLink(st, stateOf(next)) ? 5 : 2.5}
+                            style={solidLink(st, stateOf(next)) ? { filter: "drop-shadow(0 0 var(--svg-glow) var(--primary))" } : undefined}
                             strokeDasharray={solidLink(st, stateOf(next)) ? undefined : "2 7"}
                             strokeLinecap="round"
                           />
@@ -203,7 +204,7 @@ function PathRow({ lesson: l, i, state, missing }: { lesson: MapLesson; i: numbe
     <Link
       href={`/lessons/${l.slug}`}
       className="group relative flex items-center rounded-md hover:bg-surface-raised/60"
-      style={{ minHeight: size + 8 }}
+      style={{ minHeight: size + 8, marginTop: state === "current" ? 26 : undefined }}
     >
       {/* Text first in the DOM (screen readers hear "Lesson 1.5, Fair or unfair?, You are here"). */}
       <span
@@ -221,14 +222,19 @@ function PathRow({ lesson: l, i, state, missing }: { lesson: MapLesson; i: numbe
         aria-hidden="true"
         className={cn(
           "absolute top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-pill font-extrabold",
-          state === "done" && "border-2 border-primary bg-brand-soft text-brand-ink",
-          state === "current" && "bg-primary text-primary-foreground shadow-glow-brand outline-2 outline-offset-2 outline-primary outline",
+          state === "done" && "node-done-glow border-2 border-primary bg-brand-soft text-brand-ink",
+          state === "current" && "node-here-glow bg-primary text-primary-foreground outline-2 outline-offset-2 outline-primary outline",
           state === "open" && "border-2 border-line-strong bg-card text-foreground",
           state === "locked" && "border-2 border-dashed border-line-strong bg-surface-sunken text-ink-faint"
         )}
         style={{ left: `${x}%`, width: size, height: size }}
       >
         {state === "done" ? <Check className="size-6" strokeWidth={3} /> : state === "locked" ? <Lock className="size-5" /> : l.label}
+        {state === "current" && (
+          <span className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-pill bg-primary px-2.5 py-0.5 text-[13px] font-extrabold tracking-[0.08em] text-primary-foreground">
+            YOU ARE HERE
+          </span>
+        )}
       </span>
     </Link>
   );
@@ -237,7 +243,7 @@ function PathRow({ lesson: l, i, state, missing }: { lesson: MapLesson; i: numbe
 /** Under "You are here": the lesson's card with one Start button. */
 function NodeCard({ lesson: l }: { lesson: MapLesson }) {
   return (
-    <div className="mt-2 rounded-lg border-[1.5px] border-primary bg-card p-4 shadow-raised">
+    <div className="node-card mt-2 rounded-lg border-[1.5px] border-primary bg-card p-4">
       <p className="flex items-center gap-1 text-[13px] font-semibold text-muted-foreground">
         {l.label} · <Clock aria-hidden="true" className="size-3.5" /> {l.minutes} min · +10 XP
       </p>

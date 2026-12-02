@@ -1,19 +1,23 @@
 "use client";
 
-import { Diamond, Flame, Lock, Snowflake, Trophy } from "lucide-react";
+import { Diamond, Snowflake } from "lucide-react";
+import { Medallion } from "@/components/rewards/medallion";
+import { Flame2 } from "@/components/rewards/flame";
+import { ProgressRing } from "@/components/rewards/progress-ring";
 import { useNow, useRewards } from "@/lib/rewards-client";
 import { localIsoDate, showDate, totalPoints, type Badge } from "@/lib/rewards";
-import { EMPTY_STREAK, viewStreak } from "@/lib/streak";
+import { EMPTY_STREAK, STEADY_WEEK, viewStreak } from "@/lib/streak";
 import { cn } from "@/lib/utils";
 
 /** Badges page: the trophy shelf (earned in gold, the rest gray with how to earn them), XP, and the day streak. */
-export function BadgesList({ badges }: { badges: Badge[] }) {
+export function BadgesList({ badges, maxXp }: { badges: Badge[]; maxXp: number }) {
   const r = useRewards();
   const has = (id: string) => !!r && `badge:${id}` in r.earned;
   const got = badges.filter((b) => has(b.id)).length;
   return (
     <div className="grid gap-6">
       <p className="-mt-2 text-sm font-semibold text-muted-foreground">{r ? `${got} of ${badges.length} earned` : `${badges.length} badges`}</p>
+      <RingsRow got={got} total={badges.length} maxXp={maxXp} />
       <TrophyShelf badges={badges} />
 
       <section aria-labelledby="xp-title" className="rounded-lg border bg-card p-4 shadow-card sm:p-6">
@@ -52,14 +56,7 @@ export function TrophyShelf({ badges }: { badges: Badge[] }) {
           const on = has(b.id);
           return (
             <li key={b.id} className="flex flex-col items-center gap-2 text-center">
-              <span
-                className={cn(
-                  "flex size-16 items-center justify-center rounded-pill",
-                  on ? "border-[3px] border-gold bg-progress-soft text-gold" : "border-2 border-dashed border-line-strong bg-surface-sunken text-ink-faint"
-                )}
-              >
-                {on ? <Trophy aria-hidden="true" className="size-7" /> : <Lock aria-hidden="true" className="size-6" />}
-              </span>
+              <Medallion earned={on} />
               <span className={cn("block text-sm font-bold leading-tight", !on && "text-muted-foreground")}>
                 {b.name}
                 <span className="sr-only">{on ? " (earned)" : " (not earned yet)"}</span>
@@ -69,6 +66,36 @@ export function TrophyShelf({ badges }: { badges: Badge[] }) {
           );
         })}
       </ul>
+  );
+}
+
+/** XP, Badge progress and Streak glow rings, each with its words and number. */
+function RingsRow({ got, total, maxXp }: { got: number; total: number; maxXp: number }) {
+  const r = useRewards();
+  const now = useNow();
+  const ready = !!r && now !== null;
+  const xp = r ? totalPoints(r) : 0;
+  const v = ready ? viewStreak(r.streak ?? EMPTY_STREAK, localIsoDate(new Date(now)), now) : null;
+  const days = v?.alive ? v.count : 0;
+  const toward = Math.min(days, STEADY_WEEK);
+  return (
+    <ul className="grid grid-cols-3 gap-2 rounded-lg border bg-card p-4 text-center shadow-card">
+      <li className="flex flex-col items-center gap-1.5">
+        <ProgressRing value={xp} max={maxXp} tone="xp">{ready ? xp : "…"}</ProgressRing>
+        <span className="text-sm font-bold">XP</span>
+      </li>
+      <li className="flex flex-col items-center gap-1.5">
+        <ProgressRing value={got} max={total} tone="gold">{ready ? `${got}/${total}` : "…"}</ProgressRing>
+        <span className="text-sm font-bold">Badge progress</span>
+      </li>
+      <li className="flex flex-col items-center gap-1.5">
+        <ProgressRing value={toward} max={STEADY_WEEK} tone="streak"><Flame2 size={22} /></ProgressRing>
+        <span className="text-sm font-bold">
+          Streak glow · {toward}/{STEADY_WEEK}
+          <span className="sr-only"> days toward Steady week</span>
+        </span>
+      </li>
+    </ul>
   );
 }
 
@@ -83,7 +110,7 @@ function StreakNote() {
   return (
     <section aria-labelledby="streak-title" className="rounded-lg bg-streak-soft p-4 sm:p-6">
       <h2 id="streak-title" className="flex items-center gap-2 text-[21px] font-bold leading-7">
-        <Flame aria-hidden="true" className="size-5 text-streak" />
+        <Flame2 size={20} />
         {ready ? `Day streak: ${days} ${days === 1 ? "day" : "days"} · best ${v.best} ${v.best === 1 ? "day" : "days"}` : "Day streak"}
       </h2>
       <p className="mt-2">

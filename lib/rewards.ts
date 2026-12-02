@@ -219,3 +219,9 @@ export function applyStreakDay(r: Rewards, today: string, now: number): { reward
   if (result.streak.count >= STEADY_WEEK) ({ rewards, newly } = award(rewards, ["badge:steady-week"], today));
   return { rewards, result, newly };
 }
+
+/** The most XP the site's content can give: every lesson and unit, the 3 tester firsts, every Go deeper. For the XP ring. */
+export function maxPoints(units: UnitLessons[], opts: { tester: boolean; deeperLessons: number }): number {
+  const lessons = units.reduce((n, u) => n + u.lessons.length, 0);
+  return lessons * pointsFor("lesson:0") + units.length * pointsFor("unit:0") + (opts.tester ? 3 * pointsFor("first:train") : 0) + opts.deeperLessons * pointsFor("deeper:0");
+}

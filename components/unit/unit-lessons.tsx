@@ -22,7 +22,7 @@ export function UnitLessons({ lessons }: { lessons: UnitLesson[] }) {
               <span
                 aria-hidden="true"
                 className={cn(
-                  "flex size-8 shrink-0 items-center justify-center rounded-pill text-[12px] font-extrabold",
+                  "flex size-8 shrink-0 items-center justify-center rounded-pill text-[13px] font-extrabold",
                   isDone ? "bg-success-soft text-success" : locked ? "border-[1.5px] border-dashed border-line-strong text-ink-faint" : "border-[1.5px] border-line-strong"
                 )}
               >

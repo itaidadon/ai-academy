@@ -40,6 +40,8 @@
   --color-streak-soft: var(--streak-soft);
   --color-gold: var(--gold);
   --color-on-gold: var(--on-gold);
+  --color-highlight: var(--highlight);
+  --color-gold-fill: var(--gold-fill);
 
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
@@ -60,6 +62,8 @@
   --shadow-raised: var(--shadow-raised);
   --shadow-glow-brand: var(--glow-brand);
   --shadow-glow-gold: var(--glow-gold);
+  --shadow-glow-xp: var(--glow-xp);
+  --shadow-glow-streak: var(--glow-streak);
 }
 
 @layer base {
@@ -136,8 +140,8 @@ html[data-age="ask"] #site-content, html[data-age="ask"] .header-extras { displa
 
 /* Lesson-end sheet: rises from the bottom; with reduced motion it just appears. */
 @keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-.lesson-end-sheet[open] { animation: sheet-up var(--dur-slow) var(--ease-out); }
-@media (prefers-reduced-motion: reduce) { .lesson-end-sheet[open] { animation: none; } }
+.lesson-end-sheet[open] .lesson-end-panel { animation: sheet-up var(--dur-slow) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .lesson-end-sheet[open] .lesson-end-panel { animation: none; } }
 
 /* /course sidebar (1024px+): 300px open, 72px rail. The saved pick is applied in <head> (data-course-nav). */
 .unit-sidebar { width: 300px; }
@@ -148,3 +152,14 @@ html[data-course-nav="rail"] .unit-sidebar { overflow: visible; }
 @keyframes unit-list-in { from { opacity: 0; } to { opacity: 1; } }
 .unit-list, .unit-scrim { animation: unit-list-in var(--dur-fast) var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .unit-list, .unit-scrim { animation: none; } }
+
+/* Fidelity pass (Dec 2): glows are decoration only (soft shadows in light); nothing pulses. */
+@keyframes ring-fill { from { stroke-dashoffset: var(--ring-c); } }
+.ring-fill { animation: ring-fill var(--dur-slow) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .ring-fill { animation: none; } }
+.ls-hl { background: var(--highlight); color: var(--on-gold); padding: 0 10px; border-radius: 12px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.ls-mapgrid { background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 24px 24px; }
+/* Course map neon (dark); in light --svg-glow is 0, so these are plain. */
+.node-done-glow { box-shadow: 0 0 calc(var(--svg-glow) * 2) color-mix(in srgb, var(--primary) 45%, transparent); }
+.node-here-glow { box-shadow: var(--glow-brand); }
+.node-card { box-shadow: var(--shadow-raised), 0 0 calc(var(--svg-glow) * 3) color-mix(in srgb, var(--primary) 25%, transparent); }

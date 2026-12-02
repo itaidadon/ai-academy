@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Diamond, Flame, Snowflake } from "lucide-react";
+import { Diamond, Snowflake } from "lucide-react";
+import { Flame2 } from "@/components/rewards/flame";
 import { useNow, useRewards } from "@/lib/rewards-client";
 import { localIsoDate, totalPoints } from "@/lib/rewards";
 import { EMPTY_STREAK, viewStreak } from "@/lib/streak";
@@ -26,11 +27,11 @@ export function StatChips() {
   const streakLabel = `${days} day streak${skipUsed ? ", this week's skip used" : ""}. See badges and streak`;
   return (
     <span className="flex items-center gap-2">
-      <Link href="/badges" aria-label={streakLabel} className={cn(chip, "bg-streak-soft text-streak")}>
-        <Flame aria-hidden="true" className="size-4" /> {days}
+      <Link href="/badges" aria-label={streakLabel} className={cn(chip, "bg-streak-soft text-streak shadow-glow-streak ring-1 ring-inset ring-streak/40")}>
+        <Flame2 size={16} /> {days}
         {skipUsed && <Snowflake aria-hidden="true" className="size-3.5 text-xp" />}
       </Link>
-      <Link href="/badges" aria-label={`${xp} XP. See badges and XP`} className={cn(chip, "bg-xp-soft text-xp")}>
+      <Link href="/badges" aria-label={`${xp} XP. See badges and XP`} className={cn(chip, "bg-xp-soft text-xp shadow-glow-xp ring-1 ring-inset ring-xp/40")}>
         <Diamond aria-hidden="true" className="size-4" /> {xp} XP
       </Link>
     </span>

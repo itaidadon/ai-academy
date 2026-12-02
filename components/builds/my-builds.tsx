@@ -13,6 +13,7 @@ import { NOT_YET } from "@/lib/built-text";
 import { useTester } from "@/components/project/scam-tester";
 import { Progress } from "@/components/ui/progress";
 import { TrophyShelf } from "@/components/rewards/badges-list";
+import { PollPreview } from "@/components/home/poll-preview";
 
 const card = "rounded-lg border bg-card p-4 shadow-card sm:p-6";
 const eyebrow = "text-[13px] font-bold uppercase tracking-[0.08em] text-muted-foreground";
@@ -109,6 +110,7 @@ export function PollBuild({ unit, labHref }: { unit: BuildUnit; labHref: string 
       <h2 id="build-4-title" className="mt-1 text-[21px] font-bold leading-7">
         {unit.title}
       </h2>
+      {unit.unit === 4 && <PollPreview caption="Example: what a finished poll can look like" />}
       <Progress value={total ? (count / total) * 100 : 0} label={`Unit ${unit.unit} lessons done: ${count} of ${total}`} className="mt-3" />
       <p className="mt-4">
         {next ? (

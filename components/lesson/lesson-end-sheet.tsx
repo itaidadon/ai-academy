@@ -2,12 +2,15 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Diamond, Flame, Trophy, X } from "lucide-react";
+import { ArrowRight, BookOpen, X } from "lucide-react";
+import { Flame2 } from "@/components/rewards/flame";
+import { Medallion } from "@/components/rewards/medallion";
+import { ProgressRing } from "@/components/rewards/progress-ring";
+import { Confetti } from "@/components/lesson/confetti";
 import { EARNED_EVENT, LESSON_END_EVENT, LESSON_END_SHOWN, LESSON_END_START, useNow, useRewards } from "@/lib/rewards-client";
 import { useDoneLessons } from "@/lib/progress-client";
 import { localIsoDate, pointsFor, totalPoints, type Badge } from "@/lib/rewards";
-import { EMPTY_STREAK, viewStreak } from "@/lib/streak";
-import { Progress } from "@/components/ui/progress";
+import { EMPTY_STREAK, STEADY_WEEK, viewStreak } from "@/lib/streak";
 
 type Word = { term: string; short: string };
 export type LessonEndProps = {
@@ -17,6 +20,7 @@ export type LessonEndProps = {
   unit: { unit: number; title: string; lessons: number[]; badge: Badge | null } | null;
   badges: Badge[];
   next: { href: string; label: string } | null;
+  maxXp: number;
 };
 
 /**
@@ -24,11 +28,12 @@ export type LessonEndProps = {
  * progress) and the next step. Opens when the lesson's quiz is all right; a native <dialog>, so focus
  * stays inside, Escape closes it, and the page behind can't be used until it's closed.
  */
-export function LessonEndSheet({ lesson, words, wordLessons, unit, badges, next }: LessonEndProps) {
+export function LessonEndSheet({ lesson, words, wordLessons, unit, badges, next, maxXp }: LessonEndProps) {
   const ref = React.useRef<HTMLDialogElement>(null);
   // What this lesson end earned: only events between the quiz's "start" and "end" signals count.
   const collecting = React.useRef<string[] | null>(null);
   const [newly, setNewly] = React.useState<string[] | null>(null);
+  const [burst, setBurst] = React.useState(0);
   const r = useRewards();
   const done = useDoneLessons();
   const now = useNow();
@@ -54,6 +59,7 @@ export function LessonEndSheet({ lesson, words, wordLessons, unit, badges, next 
         }
       }
       if (d.open) window.dispatchEvent(new Event(LESSON_END_SHOWN));
+      setBurst((b) => b + 1);
     };
     window.addEventListener(LESSON_END_START, onStart);
     window.addEventListener(EARNED_EVENT, onEarned);
@@ -74,6 +80,7 @@ export function LessonEndSheet({ lesson, words, wordLessons, unit, badges, next 
   const unitDone = unit && done ? unit.lessons.filter((n) => done.includes(n)).length : 0;
   const unitBadgeEarned = !!(unit?.badge && r && `badge:${unit.badge.id}` in r.earned);
   const wordsKnown = done ? wordLessons.filter((n) => done.includes(n)).length : 0;
+  const total = r ? totalPoints(r) : 0;
   const close = () => ref.current?.close();
 
   return (
@@ -81,11 +88,14 @@ export function LessonEndSheet({ lesson, words, wordLessons, unit, badges, next 
       ref={ref}
       aria-labelledby="lesson-end-title"
       onClick={(e) => {
-        if (e.target === ref.current) close(); // a tap on the dimmed page closes it
+        if (e.target === ref.current) close(); // a tap outside the sheet closes it
       }}
-      className="lesson-end-sheet fixed inset-x-0 bottom-0 top-auto m-0 mx-auto max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-lg border border-b-0 bg-surface-raised p-0 text-foreground shadow-raised backdrop:bg-black/60"
+      // The dialog fills the screen (transparent); the sheet is centered in it, with the confetti behind it.
+      className="lesson-end-sheet fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none items-center justify-center bg-transparent p-3 text-foreground backdrop:bg-black/60 open:flex"
     >
-      <div className="flex flex-col gap-4 p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+      <Confetti run={burst} big={newBadges.length > 0} />
+      <div className="lesson-end-panel relative z-10 flex max-h-[calc(100dvh-24px)] w-full max-w-lg flex-col overflow-hidden rounded-lg border bg-surface-raised shadow-raised">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5">
         <div className="flex items-center justify-between gap-2">
           <h2 id="lesson-end-title" className="font-sans text-[13px] font-bold uppercase tracking-[0.08em] text-brand-ink">
             Lesson {lesson.label} done{firstTime ? "" : " again"}
@@ -95,38 +105,71 @@ export function LessonEndSheet({ lesson, words, wordLessons, unit, badges, next 
           </button>
         </div>
 
-        <div className="text-center">
-          <Diamond aria-hidden="true" className="mx-auto size-9 text-xp" />
-          <p className="mt-1 font-display text-[40px] font-extrabold leading-none text-xp">{xp > 0 ? `+${xp} XP` : "+0 XP"}</p>
+        <div className="flex flex-col items-center text-center">
+          <ProgressRing value={Math.min(days, STEADY_WEEK)} max={STEADY_WEEK} tone="streak" size={112}>
+            <Flame2 size={44} />
+          </ProgressRing>
+          <p className="mt-3 rounded-pill border border-streak bg-streak-soft px-3 py-1 text-sm font-bold text-streak">
+            {days === 0
+              ? "Day streak: start one today"
+              : `Streak: ${days} ${days === 1 ? "day" : "days"}${days < STEADY_WEEK ? ` · ${STEADY_WEEK - days} more for Steady week` : ""}`}
+          </p>
+          <p className="mt-3 font-display text-[34px] font-extrabold leading-none">
+            <span className="text-gold">{xp > 0 ? `+${xp} XP` : "+0 XP"}</span> earned
+          </p>
           <p className="mt-2 text-muted-foreground">
             {xp > 0 ? lesson.summary : "A redo earns nothing new, and nothing is ever taken away. Nice practice."}
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          <p className="flex flex-col rounded-md bg-streak-soft p-3">
-            <span className="flex items-center gap-1.5 font-display text-xl font-extrabold text-streak">
-              <Flame aria-hidden="true" className="size-5" /> {days} {days === 1 ? "day" : "days"}
-            </span>
-            <span className="text-sm">Day streak · today counts</span>
+        <ul className="grid grid-cols-3 gap-2 text-center">
+          <li className="flex flex-col items-center gap-1">
+            <ProgressRing value={total} max={maxXp} tone="xp" size={60}>{total}</ProgressRing>
+            <span className="text-[13px] font-bold">XP total</span>
+          </li>
+          {unit?.badge && (
+            <li className="flex flex-col items-center gap-1">
+              <ProgressRing value={unitDone} max={unit.lessons.length} tone="gold" size={60}>
+                {unitDone}/{unit.lessons.length}
+              </ProgressRing>
+              <span className="text-[13px] font-bold">
+                Badge progress
+                <span className="sr-only">: {unit.badge.name}, {unitDone} of {unit.lessons.length} lessons</span>
+              </span>
+            </li>
+          )}
+          <li className="flex flex-col items-center gap-1">
+            <ProgressRing value={wordsKnown} max={wordLessons.length} tone="brand" size={60}>
+              <span className="text-[13px]">{wordsKnown}/{wordLessons.length}</span>
+            </ProgressRing>
+            <span className="text-[13px] font-bold">Word vault</span>
+          </li>
+        </ul>
+
+        {unit?.badge && !unitBadgeEarned && (
+          <p className="-mt-1 text-center text-sm text-muted-foreground">
+            <strong className="text-foreground">{unit.badge.name}</strong> badge: {unitDone} of {unit.lessons.length} lessons
           </p>
-          <p className="flex flex-col rounded-md bg-xp-soft p-3">
-            <span className="flex items-center gap-1.5 font-display text-xl font-extrabold text-xp">
-              <Diamond aria-hidden="true" className="size-5" /> {r ? totalPoints(r) : 0} XP
-            </span>
-            <span className="text-sm">Your total</span>
+        )}
+
+        {newBadges.map((b) => (
+          <p key={b.id} className="flex items-center gap-3 rounded-md bg-progress-soft p-3">
+            <Medallion earned size={48} />
+            <strong>Badge earned: {b.name}</strong>
           </p>
-        </div>
+        ))}
 
         {firstTime && words.length > 0 && (
-          <section aria-labelledby="lesson-end-words" className="rounded-md border-[1.5px] border-primary p-4">
-            <h3 id="lesson-end-words" className="flex items-center gap-1.5 font-sans text-[13px] font-bold text-brand-ink">
-              <BookOpen aria-hidden="true" className="size-4" /> New in your word vault · {wordsKnown} of {wordLessons.length}
+          <section aria-labelledby="lesson-end-words" className="text-center">
+            <h3 id="lesson-end-words" className="font-sans text-[13px] font-bold text-muted-foreground">
+              Newly unlocked in your word vault · {wordsKnown} of {wordLessons.length}
             </h3>
-            <dl className="mt-2 grid gap-2">
+            <dl className="mt-2 grid gap-3">
               {words.map((w) => (
-                <div key={w.term}>
-                  <dt className="font-display text-lg font-bold">{w.term}</dt>
+                <div key={w.term} className="flex flex-col items-center gap-1">
+                  <dt className="inline-flex items-center gap-1.5 rounded-pill border-[1.5px] border-line-strong px-3 py-1 font-bold">
+                    <BookOpen aria-hidden="true" className="size-4" /> {w.term}
+                  </dt>
                   <dd className="text-sm">{w.short}</dd>
                 </div>
               ))}
@@ -134,32 +177,9 @@ export function LessonEndSheet({ lesson, words, wordLessons, unit, badges, next 
           </section>
         )}
 
-        {newBadges.map((b) => (
-          <p key={b.id} className="flex items-center gap-3 rounded-md bg-progress-soft p-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-pill border-[3px] border-gold text-gold">
-              <Trophy aria-hidden="true" className="size-5" />
-            </span>
-            <span>
-              <strong>Badge earned: {b.name}</strong>
-            </span>
-          </p>
-        ))}
-
-        {unit?.badge && !unitBadgeEarned && (
-          <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-pill border-2 border-dashed border-line-strong text-ink-faint">
-              <Trophy className="size-5" />
-            </span>
-            <div className="flex-1">
-              <p className="text-sm">
-                <strong>{unit.badge.name}</strong> badge: {unitDone} of {unit.lessons.length} lessons
-              </p>
-              <Progress value={(unitDone / unit.lessons.length) * 100} label={`${unit.badge.name} badge: ${unitDone} of ${unit.lessons.length} lessons`} className="mt-1" />
-            </div>
-          </div>
-        )}
-
-        <div className="mt-2 grid gap-2">
+      </div>
+        {/* The next step stays in view; the content above scrolls if the screen is short. */}
+        <div className="grid gap-2 border-t border-border p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
           {next && (
             <Link
               href={next.href}

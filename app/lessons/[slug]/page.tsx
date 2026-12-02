@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type * as React from "react";
 import { ArrowLeft, Clock, Crown, Footprints, TriangleAlert, Telescope } from "lucide-react";
-import { getEveryLesson, getLesson } from "@/lib/lessons";
+import { getAllLessons, getEveryLesson, getLesson } from "@/lib/lessons";
 import { TryItSort } from "@/components/lesson/try-it-sort";
 import { Quiz } from "@/components/lesson/quiz";
 import { LessonWidget } from "@/components/lesson/widgets/lesson-widget";
@@ -15,7 +15,7 @@ import { LessonTester } from "@/components/lesson/lesson-tester";
 import { GoDeeper } from "@/components/rewards/go-deeper";
 import { LessonEndSheet } from "@/components/lesson/lesson-end-sheet";
 import { getVaultWords } from "@/lib/glossary";
-import { allBadges } from "@/lib/rewards";
+import { allBadges, maxPoints } from "@/lib/rewards";
 
 // Every lesson page is built ahead of time. Unknown lesson addresses show "not found".
 export const dynamicParams = false;
@@ -85,7 +85,10 @@ export default async function LessonPage({ params }: Props) {
   // Lesson-end sheet: this lesson's vault words, its unit's badge progress, and the next step.
   const vault = getVaultWords();
   const unitInfo = getUnit(lesson.unit ?? undefined);
-  const badges = allBadges(getUnits().map((u) => ({ unit: u.unit, lessons: u.lessons })));
+  const unitList = getUnits().map((u) => ({ unit: u.unit, lessons: u.lessons }));
+  const badges = allBadges(unitList);
+  const shownLessons = new Set(unitList.flatMap((u) => u.lessons));
+  const maxXp = maxPoints(unitList, { tester: getUnits().some((u) => u.tester), deeperLessons: getAllLessons().filter((l) => shownLessons.has(l.order) && l.goDeeper).length });
   const endSheet = (
     <LessonEndSheet
       lesson={{ n: lesson.order, label: lesson.label, summary: lesson.summary }}
@@ -94,6 +97,7 @@ export default async function LessonPage({ params }: Props) {
       unit={unitInfo ? { unit: unitInfo.unit, title: unitInfo.title, lessons: unitInfo.lessons, badge: badges.find((b) => b.id === `unit-${unitInfo.unit}`) ?? null } : null}
       badges={badges}
       next={next ? { href: next.href, label: next.label } : null}
+      maxXp={maxXp}
     />
   );
 
@@ -161,11 +165,15 @@ export default async function LessonPage({ params }: Props) {
         <Link href="/course" className="inline-flex min-h-11 items-center gap-1 rounded-sm text-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
           <ArrowLeft aria-hidden="true" className="size-4" /> Course map
         </Link>
-        <p className="mt-3 flex items-center gap-2 text-[13px] font-semibold tracking-[0.02em] text-muted-foreground">
-          <span>Lesson {lesson.label}</span>
-          <span aria-hidden="true">·</span>
+        <p className="mt-3 flex flex-wrap items-center gap-2 text-[13px] font-semibold tracking-[0.02em] text-muted-foreground">
+          {/* Gold eyebrow pill "UNIT 1 · 1.1"; screen readers hear "Lesson 1.1". */}
+          <span className="rounded-pill bg-highlight px-2.5 py-0.5 font-extrabold tracking-[0.06em] text-on-gold">
+            <span className="sr-only">Lesson {lesson.label}</span>
+            <span aria-hidden="true">{lesson.unit ? `UNIT ${lesson.unit} · ` : ""}{lesson.label}</span>
+          </span>
           <Clock aria-hidden="true" className="size-4" />
           <span>{lesson.minutes} min</span>
+          {!lesson.draft && <span className="rounded-pill bg-progress-soft px-2.5 py-0.5 font-extrabold text-gold ring-1 ring-inset ring-gold/50">+10 XP</span>}
         </p>
         {lesson.premium && (
           <Badge variant="premium" className="mt-2">

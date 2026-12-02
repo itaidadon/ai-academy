@@ -5,6 +5,7 @@ import { UpNext, type UpNextLesson } from "@/components/home/up-next";
 import { StreakCard } from "@/components/home/streak-card";
 import { HomeTiles } from "@/components/home/home-tiles";
 import { LabCardAction } from "@/components/home/lab-card-action";
+import { PollPreview } from "@/components/home/poll-preview";
 import { NewThisWeekBanner } from "@/components/progress/new-this-week";
 import { allBadges } from "@/lib/rewards";
 import { getVaultWords } from "@/lib/glossary";
@@ -40,7 +41,7 @@ export default function HomePage() {
       <div className="mx-auto flex max-w-2xl flex-col gap-5">
         <section aria-labelledby="home-title">
           <h1 id="home-title" className="text-[32px] font-extrabold leading-[1.1] sm:text-[40px]">
-            Understand AI by <span className="text-primary">trying it.</span>
+            Understand AI by <span className="ls-hl">trying it.</span>
           </h1>
           <p className="mt-3 text-lg text-muted-foreground">
             Short lessons that start with something to do, not a wall of text. {minMinutes} to {maxMinutes} minutes each.
@@ -58,6 +59,7 @@ export default function HomePage() {
             <h2 id="lab-title" className="mt-2 text-[21px] font-bold leading-7">
               Unit {lab.unit}: {lab.title}
             </h2>
+            {lab.unit === 4 && <PollPreview />}
             {lab.blurb && <p className="mt-2 text-muted-foreground">{lab.blurb}</p>}
             <p className="mt-2 text-sm text-muted-foreground">
               {lab.lessons.length} lessons · {labMin === labMax ? labMin : `${labMin} to ${labMax}`} min each
