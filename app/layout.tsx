@@ -10,6 +10,8 @@ import { getUnits } from "@/lib/units";
 import { allBadges } from "@/lib/rewards";
 import { AGE_KEY, OPEN_PATHS } from "@/lib/age-gate";
 import { APPLE_TOUCH_ICON, LOGO_MARK, PRODUCT_NAME } from "@/lib/brand";
+import { themeScript } from "@/lib/theme";
+import { ThemeSwitch } from "@/components/theme/theme-switch";
 
 // Runs before the page shows: if this device hasn't answered the age question, hide the content
 // so it doesn't flash before the question appears. /about and /privacy can always be read.
@@ -36,6 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: ageScript }} />
       </head>
       <body className="min-h-dvh antialiased">
@@ -53,6 +56,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             {children}
           </main>
           <footer className="border-t px-[var(--space-page)] pb-24 pt-6 text-center text-sm text-muted-foreground sm:pb-6">
+            <div className="mb-5">
+              <ThemeSwitch />
+            </div>
+            <div className="footer-meta">
             {PRODUCT_NAME} · beta preview ·{" "}
             <Link href="/about" className="inline-flex min-h-11 items-center rounded-sm px-1 font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
               About
@@ -62,6 +69,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               Privacy
             </Link>
             <FooterAge />
+            </div>
           </footer>
           <TabBar />
         </div>
