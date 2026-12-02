@@ -1,5 +1,6 @@
 "use client";
 
+import { prefersLessMotion } from "@/lib/motion";
 import * as React from "react";
 import { Check, ChevronDown, Crown, Lock, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { CLEARED_EVENT } from "@/lib/age-client";
@@ -98,7 +99,7 @@ export function jumpToUnit(unit: number) {
   if (!h) return;
   // The picked unit stays marked even if the page can't scroll far enough to bring it to the top.
   window.dispatchEvent(new CustomEvent(UNIT_JUMP_EVENT, { detail: { unit } }));
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = prefersLessMotion();
   h.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
   h.focus({ preventScroll: true });
   history.replaceState(null, "", `#unit-${unit}-title`);

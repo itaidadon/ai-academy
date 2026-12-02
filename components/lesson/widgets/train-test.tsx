@@ -1,5 +1,6 @@
 "use client";
 
+import { prefersLessMotion } from "@/lib/motion";
 import * as React from "react";
 import { Brain, Check, CircleHelp, FlaskConical, Plus, Wrench, X } from "lucide-react";
 import type { TrainTestData, TTCard } from "@/lib/widgets";
@@ -137,7 +138,7 @@ export function TrainTest({ data }: { data: TrainTestData }) {
     const first = data.train.find((c) => trained?.wrong.includes(c.id) && labels[c.id] !== c.answer) ?? data.train.find((c) => trained?.wrong.includes(c.id));
     const el = first ? cardRefs.current[first.id] : null;
     if (!el) return;
-    el.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    el.scrollIntoView({ block: "center", behavior: prefersLessMotion() ? "auto" : "smooth" });
     el.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
   }
   const fill = (t: string, ok: number, total: number) =>

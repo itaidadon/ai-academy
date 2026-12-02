@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import type { CourseLesson } from "@/lib/progress";
 import { UpNext, type UpNextLesson } from "@/components/home/up-next";
 import { StreakCard } from "@/components/home/streak-card";
+import { HomeGreeting } from "@/components/me/me-button";
 import { HomeTiles } from "@/components/home/home-tiles";
 import { LabCardAction } from "@/components/home/lab-card-action";
 import { PollPreview } from "@/components/home/poll-preview";
@@ -40,6 +41,7 @@ export default function HomePage() {
     <>
       <div className="mx-auto flex max-w-2xl flex-col gap-5">
         <section aria-labelledby="home-title">
+          <HomeGreeting />
           <h1 id="home-title" className="text-[32px] font-extrabold leading-[1.1] sm:text-[40px]">
             Understand AI by <span className="ls-hl">trying it.</span>
           </h1>

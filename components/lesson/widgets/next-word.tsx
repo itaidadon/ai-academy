@@ -1,5 +1,6 @@
 "use client";
 
+import { prefersLessMotion } from "@/lib/motion";
 import * as React from "react";
 import { ArrowLeft, ArrowRight, Check, Dices, FastForward, MessageCircle, Plus, Undo2 } from "lucide-react";
 import type { NextWordData, NWOption } from "@/lib/widgets";
@@ -205,7 +206,7 @@ function Chat({ data }: { data: NextWordData }) {
   function ask(id: string) {
     setActive(id);
     setShowBetter(false);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = prefersLessMotion();
     const len = data.chat.find((c) => c.id === id)!.answer.split(/\s+/).length;
     setShownWords(reduce ? len : 0);
   }

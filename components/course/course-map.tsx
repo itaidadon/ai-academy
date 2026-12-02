@@ -1,5 +1,6 @@
 "use client";
 
+import { prefersLessMotion } from "@/lib/motion";
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Clock, Crown, Lock } from "lucide-react";
@@ -41,7 +42,7 @@ export function CourseMap({ units, children }: { units: MapUnit[]; children?: Re
   React.useEffect(() => {
     if (scrolled.current || current === null || !here.current) return;
     scrolled.current = true;
-    if (window.location.hash || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.location.hash || prefersLessMotion()) return;
     here.current.scrollIntoView({ block: "center", behavior: "smooth" });
   }, [current]);
 

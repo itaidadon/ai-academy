@@ -24,7 +24,7 @@ Each lesson takes about 6 to 8 minutes.
 
 ## Safety and privacy
 
-- **No account in the app.** There's no name and no email to give. Your progress stays in your browser, on your device. No ads.
+- **No account in the app.** There's no real name and no email to give. Your progress stays in your browser, on your device. You can set an optional nickname on your Me page, and it stays on your device too. No ads.
 - **Ages 13 and up.**
 - **Outside AI accounts are optional.** Some lessons offer extra steps with an outside tool, like ChatGPT or GitHub. Every one has a way to skip it. Under 18? Ask a parent's permission first.
 

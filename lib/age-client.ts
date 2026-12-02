@@ -8,9 +8,12 @@ export type AgeStatus = "unknown" | "ask" | AgeRange;
 /** Fired on window after "Clear my progress on this device", so in-memory stores (e.g. project 1) reload. */
 export const CLEARED_EVENT = "ai-academy:cleared";
 
-/** Saved view settings applied in <head> (course map unit list) go back to their defaults at once. */
+/** Saved view settings applied in <head> (unit list, theme, motion) go back to the device defaults at once. */
 function dropDeviceViewSettings() {
-  delete document.documentElement.dataset.courseNav;
+  const d = document.documentElement.dataset;
+  delete d.courseNav;
+  delete d.theme;
+  delete d.motion;
 }
 
 const listeners = new Set<() => void>();

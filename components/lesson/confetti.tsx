@@ -1,11 +1,10 @@
 "use client";
 
+import { prefersLessMotion } from "@/lib/motion";
 import * as React from "react";
 
 /** True when the learner asked for less motion: the OS setting, or (from #21) <html data-motion="reduce">. */
-export function wantsLessMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce";
-}
+export const wantsLessMotion = prefersLessMotion;
 
 type Bit = { x: number; y: number; vx: number; vy: number; r: number; rot: number; vr: number; color: string; w: number; h: number };
 const MS = 1500;

@@ -15,10 +15,10 @@ export default function PrivacyPage() {
       <h1 className="text-2xl font-extrabold sm:text-3xl">Privacy</h1>
       <p className="text-lg text-muted-foreground">The short version: during the beta, everything stays on your device.</p>
 
-      <h2 className="mt-8 text-xl font-bold">No account, no name, no email</h2>
+      <h2 className="mt-8 text-xl font-bold">No account, no email</h2>
       <p>
-        You don&apos;t sign up for anything. The app never asks for your name or email address, and there&apos;s no
-        account to make.
+        You don&apos;t sign up for anything. The app never asks for your real name or email address, and there&apos;s no
+        account to make. You can pick a nickname (not your real name); it stays on this device.
       </p>
 
       <h2 className="mt-8 text-xl font-bold">What&apos;s saved, and where</h2>
@@ -37,10 +37,16 @@ export default function PrivacyPage() {
           <strong>Your XP, badges and day streak</strong>, from the lessons you finish and the buttons you press.
         </li>
         <li>
-          <strong>Your theme</strong> (Dark or Light), only if you pick one at the bottom of the page.
+          <strong>Your theme</strong> (Dark or Light), only if you pick one on the Me page.
+        </li>
+        <li>
+          <strong>Reduce motion</strong>, only if you turn it on on the Me page.
         </li>
         <li>
           <strong>Your course map unit list</strong> (open or collapsed, on wider screens), only if you change it.
+        </li>
+        <li>
+          <strong>Your nickname and avatar</strong>, only if you pick them on the Me page. Use a nickname, not your real name.
         </li>
       </ul>
       <p>
@@ -52,7 +58,7 @@ export default function PrivacyPage() {
       <p>The beta feedback form is optional and run by Google Forms. Anything you type there goes to Google and our team, not to the app.</p>
 
       <h2 className="mt-8 text-xl font-bold">How to clear it</h2>
-      <p>Press this button. It removes your finished lessons, your progress, your XP, badges and streak, your theme pick, your unit list setting and your age choice from this device.</p>
+      <p>Press this button. It removes your finished lessons, your project work, your XP, badges and streak, your nickname and avatar, your theme, motion and unit list settings, and your age choice from this device.</p>
       <div>
         <ClearDeviceButton />
       </div>

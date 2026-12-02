@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Moon, Sun } from "lucide-react";
+import { Monitor, Moon, Sun } from "lucide-react";
 import { CLEARED_EVENT } from "@/lib/age-client";
 import { THEME_KEY, isTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -58,48 +58,76 @@ function snapshot(): string {
   return readPick() ?? (window.matchMedia(DARK_QUERY).matches ? "device-dark" : "device-light");
 }
 
-/** Footer: Dark / Light. Follows the device until the learner picks; the pick stays on this device. */
-export function ThemeSwitch() {
+type Choice = "device" | Theme;
+
+/**
+ * Me page: Theme as a radio group (Device / Dark / Light). Device removes the saved pick and follows
+ * the phone or computer; Dark and Light are saved on this device. Arrow keys move between choices.
+ */
+export function ThemePicker() {
   const state = React.useSyncExternalStore(subscribe, snapshot, () => null);
-  const shown: Theme | null = state === null ? null : state.endsWith("dark") ? "dark" : "light";
-  const pick = (t: Theme) => {
+  const current: Choice | null = state === null ? null : state === "dark" || state === "light" ? state : "device";
+  const choose = (c: Choice) => {
     try {
-      storage()?.setItem(THEME_KEY, t);
+      if (c === "device") storage()?.removeItem(THEME_KEY);
+      else storage()?.setItem(THEME_KEY, c);
     } catch {
       /* storage blocked: still switch for this visit */
     }
-    apply(t);
+    apply(c === "device" ? null : c);
     window.dispatchEvent(new Event(PICK_EVENT));
   };
+  const opts: { c: Choice; label: string; Icon: typeof Moon }[] = [
+    { c: "device", label: "Device", Icon: Monitor },
+    { c: "dark", label: "Dark", Icon: Moon },
+    { c: "light", label: "Light", Icon: Sun },
+  ];
+  const refs = React.useRef<(HTMLButtonElement | null)[]>([]);
+  const move = (i: number) => {
+    const j = (i + opts.length) % opts.length;
+    choose(opts[j].c);
+    refs.current[j]?.focus();
+  };
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-2 text-left">
-      <div className="flex items-center justify-between gap-4">
-        <p id="theme-label" className="font-bold text-foreground">
-          Theme
-        </p>
-        <div role="group" aria-labelledby="theme-label" className="flex gap-1 rounded-pill border-[1.5px] border-line-strong p-1">
-          {(["dark", "light"] as const).map((t) => {
-            const on = shown === t;
-            const Icon = t === "dark" ? Moon : Sun;
-            return (
-              <button
-                key={t}
-                type="button"
-                aria-pressed={on}
-                onClick={() => pick(t)}
-                className={cn(
-                  "inline-flex min-h-11 min-w-20 items-center justify-center gap-1.5 rounded-pill px-4 font-bold",
-                  on ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-surface-raised"
-                )}
-              >
-                <Icon aria-hidden="true" className="size-4" />
-                {t === "dark" ? "Dark" : "Light"}
-              </button>
-            );
-          })}
-        </div>
+    <div>
+      <p id="theme-label" className="font-bold">
+        Theme
+      </p>
+      <div role="radiogroup" aria-labelledby="theme-label" aria-describedby="theme-hint" className="mt-2 grid grid-cols-3 gap-1 rounded-pill border-[1.5px] border-line-strong p-1">
+        {opts.map(({ c, label, Icon }, i) => {
+          const on = current === c;
+          return (
+            <button
+              key={c}
+              ref={(el) => {
+                refs.current[i] = el;
+              }}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              tabIndex={on || (current === null && i === 0) ? 0 : -1}
+              onClick={() => choose(c)}
+              onKeyDown={(e) => {
+                const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+                if (step) {
+                  e.preventDefault();
+                  move(i + step);
+                }
+              }}
+              className={cn(
+                "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-pill px-3 font-bold",
+                on ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-surface-raised"
+              )}
+            >
+              <Icon aria-hidden="true" className="size-4" />
+              {label}
+            </button>
+          );
+        })}
       </div>
-      <p className="text-sm text-muted-foreground">Starts on your device setting. Your pick stays on this device.</p>
+      <p id="theme-hint" className="mt-2 text-sm text-muted-foreground">
+        Device follows your phone or computer setting. Your pick stays on this device.
+      </p>
     </div>
   );
 }

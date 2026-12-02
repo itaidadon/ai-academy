@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LOGO_MARK, PRODUCT_NAME } from "@/lib/brand";
 import { StatChips } from "@/components/nav/stat-chips";
 import { TopLinks } from "@/components/nav/tab-bar";
+import { MeButton } from "@/components/me/me-button";
 
 export function SiteHeader() {
   return (
@@ -15,11 +16,13 @@ export function SiteHeader() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={LOGO_MARK} alt="" width={40} height={40} className="size-10 max-w-none -translate-x-[2px] translate-y-[2px]" />
           </span>
-          <span>{PRODUCT_NAME}</span>
+          {/* Phones drop the wordmark so the chips and the Me button fit at 375px; it stays as the link's name. */}
+          <span className="sr-only sm:not-sr-only">{PRODUCT_NAME}</span>
         </Link>
         <span className="header-extras flex flex-1 items-center justify-end gap-2 sm:gap-4">
           <span className="hidden flex-1 sm:block"><TopLinks /></span>
           <StatChips />
+          <MeButton />
         </span>
       </div>
     </header>

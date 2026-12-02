@@ -1,5 +1,6 @@
 "use client";
 
+import { prefersLessMotion } from "@/lib/motion";
 import * as React from "react";
 import { ArrowLeft, ArrowRight, Check, FastForward, Send, Wrench } from "lucide-react";
 import type { CompareData, ComparePair } from "@/lib/widgets";
@@ -15,7 +16,7 @@ import { WidgetFrame } from "./widget-frame";
  */
 
 const prefersReducedMotion = () =>
-  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  prefersLessMotion();
 
 /** Types text out word by word (instantly with reduced motion, or when `skip` is set). */
 function TypedText({ text, skip, onDone }: { text: string; skip: boolean; onDone: () => void }) {

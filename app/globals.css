@@ -132,6 +132,8 @@ html[data-age="ask"] #site-content, html[data-age="ask"] .header-extras { displa
 .age-radio { appearance: none; width: 20px; height: 20px; flex: none; margin: 0; border-radius: 999px; border: 2px solid var(--line-strong); background: transparent; }
 .age-radio:checked { border: 6px solid var(--primary); }
 .age-radio:focus-visible { box-shadow: none !important; }
+/* Me page avatars: the ring is drawn on the round tile, not the hidden radio. */
+.me-radio:focus-visible { box-shadow: none !important; }
 
 /* Course map jumps: smooth only when the learner hasn't asked for reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
@@ -163,3 +165,10 @@ html[data-course-nav="rail"] .unit-sidebar { overflow: visible; }
 .node-done-glow { box-shadow: 0 0 calc(var(--svg-glow) * 2) color-mix(in srgb, var(--primary) 45%, transparent); }
 .node-here-glow { box-shadow: var(--glow-brand); }
 .node-card { box-shadow: var(--shadow-raised), 0 0 calc(var(--svg-glow) * 3) color-mix(in srgb, var(--primary) 25%, transparent); }
+
+/* "Reduce motion" on the Me page: <html data-motion="reduce"> acts like the device's reduce-motion setting. */
+html[data-motion="reduce"], html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

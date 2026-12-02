@@ -5,8 +5,11 @@ import { Trash2 } from "lucide-react";
 import { clearThisDevice } from "@/lib/age-client";
 import { Button } from "@/components/ui/button";
 
-/** Privacy page: removes all of this app's progress and the age choice from this browser. */
-export function ClearDeviceButton() {
+/**
+ * Privacy and Me pages: removes everything this app saved in this browser (it asks first).
+ * tone="plum" is the Me page's full-width plum button; the default is the Privacy page's outline button.
+ */
+export function ClearDeviceButton({ tone = "outline" }: { tone?: "outline" | "plum" }) {
   const [step, setStep] = React.useState<"idle" | "confirm" | "done">("idle");
   const confirmRef = React.useRef<HTMLParagraphElement>(null);
   const doneRef = React.useRef<HTMLParagraphElement>(null);
@@ -18,7 +21,7 @@ export function ClearDeviceButton() {
   if (step === "done") {
     return (
       <p ref={doneRef} tabIndex={-1} role="status" className="rounded-md bg-success-soft p-3 font-semibold">
-        Done. Your finished lessons, progress, XP, badges, streak, theme pick, unit list setting and age choice are cleared from this device.
+        Done. Your finished lessons, project work, XP, badges, streak, nickname, avatar, theme, motion and unit list settings, and age choice are cleared from this device.
       </p>
     );
   }
@@ -26,7 +29,7 @@ export function ClearDeviceButton() {
     return (
       <div className="rounded-md border-2 border-retry bg-retry-soft p-4">
         <p ref={confirmRef} tabIndex={-1} className="font-semibold">
-          Clear everything on this device? Your finished lessons, project work, XP, badges, streak, theme pick, unit list setting and age choice will be gone. This can&apos;t be undone.
+          Clear everything on this device? Your finished lessons, project work, XP, badges, streak, nickname, avatar, theme, motion and unit list settings, and age choice will be gone. This can&apos;t be undone.
         </p>
         <div className="mt-3 flex flex-wrap gap-3">
           <Button
@@ -47,8 +50,14 @@ export function ClearDeviceButton() {
     );
   }
   return (
-    <Button type="button" variant="outline" onClick={() => setStep("confirm")}>
-      <Trash2 aria-hidden="true" /> Clear my progress on this device
-    </Button>
+    tone === "plum" ? (
+      <Button type="button" variant="outline" className="min-h-12 w-full border-2 border-retry bg-retry-soft text-foreground hover:bg-retry-soft/80" onClick={() => setStep("confirm")}>
+        <Trash2 aria-hidden="true" /> Clear my progress…
+      </Button>
+    ) : (
+      <Button type="button" variant="outline" onClick={() => setStep("confirm")}>
+        <Trash2 aria-hidden="true" /> Clear my progress on this device
+      </Button>
+    )
   );
 }
