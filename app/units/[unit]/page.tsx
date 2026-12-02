@@ -4,11 +4,12 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, BookOpen, Crown, Hammer, Lightbulb, MoveRight } from "lucide-react";
 import { getUnit, getUnits } from "@/lib/units";
 import { getAllLessons } from "@/lib/lessons";
-import { nextAfterUnit } from "@/lib/locks";
+import { neededFor, nextAfterUnit } from "@/lib/locks";
 import { Quiz } from "@/components/lesson/quiz";
 import { NextNav, UnitProgress } from "@/components/progress/lock";
 import { BuiltText } from "@/components/unit/built-text";
 import { UnitWords } from "@/components/unit/unit-words";
+import { UnitLessons } from "@/components/unit/unit-lessons";
 import { getVaultWords } from "@/lib/glossary";
 import { Badge } from "@/components/ui/badge";
 
@@ -60,6 +61,17 @@ export default async function UnitSummaryPage({ params }: Props) {
         <UnitProgress lessons={u.lessons} />
         </div>
       </header>
+
+      <section aria-labelledby="lessons-title" className="max-w-[calc(var(--measure)+3rem)] rounded-lg border bg-card p-4 shadow-card sm:p-6">
+        <h2 id="lessons-title" className="text-[21px] font-bold leading-7">
+          Lessons
+        </h2>
+        <UnitLessons
+          lessons={lessons
+            .filter((l) => u.lessons.includes(l.order))
+            .map((l) => ({ n: l.order, label: l.label, title: l.title, slug: l.slug, chain: neededFor(l.requires) }))}
+        />
+      </section>
 
       {u.learned && (
         <section aria-labelledby="learned-title" className="max-w-[calc(var(--measure)+3rem)] rounded-lg border bg-card p-4 shadow-card sm:p-6">

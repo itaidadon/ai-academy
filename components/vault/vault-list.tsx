@@ -17,13 +17,21 @@ export type VaultGroup = { unit: number; title: string; words: (VaultWord & { le
 export function VaultList({ groups }: { groups: VaultGroup[] }) {
   const done = useDoneLessons();
   const [query, setQuery] = React.useState("");
+  // All / Learned / Not yet: only filters what's on screen (nothing is saved).
+  const [show, setShow] = React.useState<"all" | "learned" | "notyet">("all");
   const all = groups.flatMap((g) => g.words);
   const isOpen = (w: VaultWord) => !!done?.includes(w.lesson);
   const unlocked = all.filter(isOpen).length;
   const q = query.trim().toLowerCase();
   // Search looks at names, and at meanings only for unlocked words (so locked ones don't give anything away).
   const matches = (w: VaultWord) => !q || w.term.toLowerCase().includes(q) || (isOpen(w) && `${w.short} ${w.example}`.toLowerCase().includes(q));
-  const shown = groups.map((g) => ({ ...g, words: g.words.filter(matches) })).filter((g) => g.words.length);
+  const inFilter = (w: VaultWord) => show === "all" || (show === "learned" ? isOpen(w) : !isOpen(w));
+  const shown = groups.map((g) => ({ ...g, words: g.words.filter((w) => inFilter(w) && matches(w)) })).filter((g) => g.words.length);
+  const filters = [
+    { key: "all", label: "All", n: all.length },
+    { key: "learned", label: "Learned", n: unlocked },
+    { key: "notyet", label: "Not yet", n: all.length - unlocked },
+  ] as const;
   const count = shown.reduce((n, g) => n + g.words.length, 0);
 
   // Open the word named in the address (/vault#machine-learning).
@@ -64,8 +72,26 @@ export function VaultList({ groups }: { groups: VaultGroup[] }) {
             className="min-h-12 w-full rounded-md border-[1.5px] border-line-strong bg-card py-2 pl-10 pr-3"
           />
         </div>
+        {done && (
+          <div role="group" aria-label="Show words" className="mt-3 flex flex-wrap gap-2">
+            {filters.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                aria-pressed={show === f.key}
+                onClick={() => setShow(f.key)}
+                className={cn(
+                  "inline-flex min-h-11 items-center gap-1.5 rounded-pill border-[1.5px] px-3 font-bold sm:px-4",
+                  show === f.key ? "border-primary bg-primary text-primary-foreground" : "border-line-strong hover:bg-surface-raised"
+                )}
+              >
+                {f.label} <span className="tabular-nums">{f.n}</span>
+              </button>
+            ))}
+          </div>
+        )}
         <p aria-live="polite" className="mt-1 text-sm text-muted-foreground">
-          {q ? (count === 1 ? "1 word found" : `${count} words found`) : ""}
+          {q ? (count === 1 ? "1 word found" : `${count} words found`) : show !== "all" ? (count === 1 ? "1 word shown" : `${count} words shown`) : ""}
         </p>
       </div>
 
@@ -128,6 +154,8 @@ export function VaultList({ groups }: { groups: VaultGroup[] }) {
         </section>
       ))}
       {q && count === 0 && <p className="text-muted-foreground">No words match &ldquo;{query.trim()}&rdquo;.</p>}
+      {!q && count === 0 && show === "learned" && <p className="text-muted-foreground">No words learned yet. Finish a lesson to unlock its words.</p>}
+      {!q && count === 0 && show === "notyet" && <p className="text-muted-foreground">You&apos;ve learned every word. Nice work.</p>}
     </div>
   );
 }
