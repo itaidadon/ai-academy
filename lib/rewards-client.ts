@@ -4,11 +4,11 @@ import * as React from "react";
 import { CLEARED_EVENT } from "./age-client";
 import { LESSON_DONE_EVENT } from "./progress-client";
 import { readDone } from "./progress";
-import { REWARDS_KEY, award, backfill, idsFor, readRewards, saveRewards, type RewardEvent, type Rewards, type UnitLessons } from "./rewards";
+import { REWARDS_KEY, award, backfill, idsFor, localIsoDate, readRewards, saveRewards, type RewardEvent, type Rewards, type UnitLessons } from "./rewards";
 
 /** Fired by the tester buttons and Go deeper (lessons use the lesson-done hook). */
 export const REWARD_EVENT = "ai-academy:reward";
-/** Fired after something new was earned. detail: { newly: string[] } (for the toast). */
+/** Fired after something new was earned. detail: { newly: string[], welcome?: true } (for the toast). */
 export const EARNED_EVENT = "ai-academy:earned";
 
 export function emitReward(e: Exclude<RewardEvent, { kind: "lesson" }>) {
@@ -22,7 +22,8 @@ function storage(): Storage | null {
     return null;
   }
 }
-const todayIso = () => new Date().toISOString().slice(0, 10);
+/** Earned dates use the learner's own calendar day (their time zone), not UTC. */
+const todayIso = () => localIsoDate();
 
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
@@ -68,9 +69,14 @@ export function useRewardsEngine(units: UnitLessons[]) {
   React.useEffect(() => {
     const s = storage();
     const doneNow = readDone(s);
+    let welcome: number | null = null;
     if (!readRewards(s) && doneNow.length) {
-      saveRewards(s, backfill(doneNow, units, todayIso()));
+      const credit = backfill(doneNow, units, todayIso());
+      saveRewards(s, credit);
       notify();
+      // One calm toast for the first-load credit. Sent a moment later so the toast is listening.
+      const newly = Object.keys(credit.earned);
+      if (newly.length) welcome = window.setTimeout(() => window.dispatchEvent(new CustomEvent(EARNED_EVENT, { detail: { newly, welcome: true } })), 0);
     }
     const handle = (e: RewardEvent) => {
       // No rewards saved yet: first give credit for what was finished before (not this event's lesson).
@@ -90,6 +96,7 @@ export function useRewardsEngine(units: UnitLessons[]) {
     window.addEventListener(LESSON_DONE_EVENT, onLesson);
     window.addEventListener(REWARD_EVENT, onReward);
     return () => {
+      if (welcome !== null) window.clearTimeout(welcome);
       window.removeEventListener(LESSON_DONE_EVENT, onLesson);
       window.removeEventListener(REWARD_EVENT, onReward);
     };

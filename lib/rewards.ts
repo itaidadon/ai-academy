@@ -160,11 +160,15 @@ export function saveRewards(s: StorageLike | null, r: Rewards) {
   }
 }
 
-/** Toast text: "Lesson done · +10", "Badge: Sharp filter"; several merge into one line. */
-export function toastText(newly: string[], badges: Badge[]): string {
+/**
+ * Toast text: "Lesson done · +10", "Badge: Sharp filter"; several merge into one line.
+ * welcome: the first-load credit for lessons finished before rewards launched.
+ */
+export function toastText(newly: string[], badges: Badge[], welcome = false): string {
   const pts = newly.reduce((n, id) => n + pointsFor(id), 0);
   const parts: string[] = [];
-  if (newly.some((id) => id.startsWith("lesson:"))) parts.push(`Lesson done · +${pts}`);
+  if (welcome) parts.push(pts ? `Points for lessons you already finished · +${pts}` : "Badges for lessons you already finished");
+  else if (newly.some((id) => id.startsWith("lesson:"))) parts.push(`Lesson done · +${pts}`);
   else if (newly.some((id) => id.startsWith("unit:"))) parts.push(`Unit done · +${pts}`);
   else if (pts) parts.push(`+${pts} points`);
   for (const id of newly.filter((x) => x.startsWith("badge:"))) {
@@ -172,4 +176,18 @@ export function toastText(newly: string[], badges: Badge[]): string {
     if (b) parts.push(`Badge: ${b.name}`);
   }
   return parts.join(" · ");
+}
+
+/** A date as YYYY-MM-DD in a time zone (default: this device's), not UTC. */
+export function localIsoDate(d: Date = new Date(), timeZone?: string): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+}
+
+/** "Dec 1" (or "Dec 1, 2027" in another year) from a saved YYYY-MM-DD, read as a calendar date. */
+export function showDate(iso: string, now: Date = new Date()): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return iso;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12));
+  const sameYear = Number(m[1]) === now.getFullYear();
+  return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) }).format(d);
 }

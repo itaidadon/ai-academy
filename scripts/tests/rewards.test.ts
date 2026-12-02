@@ -1,6 +1,6 @@
 // Points and badges (curriculum/points-badges.md), incl. anti-farming.
 // Run: node --experimental-strip-types scripts/tests/rewards.test.ts
-import { REWARDS_KEY, allBadges, award, backfill, earnedBadges, idsFor, readRewards, saveRewards, toastText, totalPoints, type RewardEvent, type Rewards } from "../../lib/rewards.ts";
+import { REWARDS_KEY, allBadges, award, backfill, earnedBadges, idsFor, localIsoDate, readRewards, saveRewards, showDate, toastText, totalPoints, type RewardEvent, type Rewards } from "../../lib/rewards.ts";
 import { APP_PREFIX, clearAppData, forgetEverything } from "../../lib/age-gate.ts";
 
 let fails = 0;
@@ -105,6 +105,24 @@ eq("toast: lesson", toastText(["lesson:3", "badge:first-step"], badges), "Lesson
 eq("toast: unit", toastText(["lesson:8", "unit:1", "badge:unit-1"], badges), "Lesson done · +35 · Badge: How AI learns");
 eq("toast: badge only", toastText(["badge:sharp-filter"], badges), "Badge: Sharp filter");
 eq("toast: points only", toastText(["first:final"], badges), "+5 points");
+
+// --- First-load credit gets one calm toast
+{
+  const credit = backfill([...range(1, 8), 9], units, D);
+  eq("welcome toast: points and badges merged in one line", toastText(Object.keys(credit.earned), badges, true), "Points for lessons you already finished · +115 · Badge: First step · Badge: How AI learns");
+  eq("welcome toast, badges only (points switch off)", toastText(Object.keys(backfill(range(1, 8), units, D, false).earned), badges, true), "Badges for lessons you already finished · Badge: First step · Badge: How AI learns");
+}
+
+// --- Earned dates: the learner's own calendar day, not UTC
+{
+  const evening = new Date("2026-12-02T03:00:00Z"); // Dec 1, 7pm in California
+  eq("local date: Dec 1 evening in Pacific is still Dec 1", localIsoDate(evening, "America/Los_Angeles"), "2026-12-01");
+  eq("local date: same moment is already Dec 2 in London", localIsoDate(evening, "Europe/London"), "2026-12-02");
+  eq("local date: same moment is Dec 2 in Tokyo", localIsoDate(evening, "Asia/Tokyo"), "2026-12-02");
+  eq("shown as 'Dec 1' (a calendar day, no time zone shift)", showDate("2026-12-01", new Date("2026-12-05T12:00:00Z")), "Dec 1");
+  eq("another year shows the year", showDate("2025-12-31", new Date("2026-12-05T12:00:00Z")), "Dec 31, 2025");
+  eq("odd saved text is shown as is", showDate("soon"), "soon");
+}
 
 // --- Storage: one ai-academy: key; wiped by Clear and by the under-13 answer
 class FakeStorage {

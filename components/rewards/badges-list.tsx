@@ -2,7 +2,7 @@
 
 import { Award, Lock } from "lucide-react";
 import { useRewards } from "@/lib/rewards-client";
-import { totalPoints, type Badge } from "@/lib/rewards";
+import { showDate, totalPoints, type Badge } from "@/lib/rewards";
 import { cn } from "@/lib/utils";
 
 /** Badges page: earned ones in colour, the rest gray with how to earn them. */
@@ -33,7 +33,7 @@ export function BadgesList({ badges }: { badges: Badge[] }) {
                   {b.name}
                   <span className="sr-only">{on ? " (earned)" : " (not earned yet)"}</span>
                 </span>
-                <span className="block text-sm">{on ? `Earned ${r!.earned[`badge:${b.id}`]}` : b.how}</span>
+                <span className="block text-sm">{on ? `Earned ${showDate(r!.earned[`badge:${b.id}`])}` : b.how}</span>
               </span>
             </li>
           );

@@ -17,7 +17,8 @@ export function RewardsHost({ units, badges }: { units: UnitLessons[]; badges: B
 
   React.useEffect(() => {
     const onEarned = (ev: Event) => {
-      const line = toastText((ev as CustomEvent<{ newly: string[] }>).detail.newly, badges);
+      const d = (ev as CustomEvent<{ newly: string[]; welcome?: boolean }>).detail;
+      const line = toastText(d.newly, badges, !!d.welcome);
       if (!line) return;
       setText((prev) => (prev ? [...new Set([...prev.split(" · "), ...line.split(" · ")])].join(" · ") : line));
       if (timer.current) window.clearTimeout(timer.current);
