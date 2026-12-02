@@ -14,28 +14,7 @@ export function BadgesList({ badges }: { badges: Badge[] }) {
   return (
     <div className="grid gap-6">
       <p className="-mt-2 text-sm font-semibold text-muted-foreground">{r ? `${got} of ${badges.length} earned` : `${badges.length} badges`}</p>
-      <ul className="grid grid-cols-3 gap-x-2 gap-y-5 rounded-lg border bg-card p-4 shadow-card sm:grid-cols-4 sm:p-6">
-        {badges.map((b) => {
-          const on = has(b.id);
-          return (
-            <li key={b.id} className="flex flex-col items-center gap-2 text-center">
-              <span
-                className={cn(
-                  "flex size-16 items-center justify-center rounded-pill",
-                  on ? "border-[3px] border-gold bg-progress-soft text-gold" : "border-2 border-dashed border-line-strong bg-surface-sunken text-ink-faint"
-                )}
-              >
-                {on ? <Trophy aria-hidden="true" className="size-7" /> : <Lock aria-hidden="true" className="size-6" />}
-              </span>
-              <span className={cn("block text-sm font-bold leading-tight", !on && "text-muted-foreground")}>
-                {b.name}
-                <span className="sr-only">{on ? " (earned)" : " (not earned yet)"}</span>
-              </span>
-              <span className="block text-[13px] leading-snug text-muted-foreground">{on ? `Earned ${showDate(r!.earned[`badge:${b.id}`])}` : b.how}</span>
-            </li>
-          );
-        })}
-      </ul>
+      <TrophyShelf badges={badges} />
 
       <section aria-labelledby="xp-title" className="rounded-lg border bg-card p-4 shadow-card sm:p-6">
         <h2 id="xp-title" className="flex items-center gap-2 text-[21px] font-bold leading-7">
@@ -60,6 +39,36 @@ export function BadgesList({ badges }: { badges: Badge[] }) {
 
       <StreakNote />
     </div>
+  );
+}
+
+/** The trophy shelf: every badge, earned ones in gold with the date, the rest gray with how to earn them. */
+export function TrophyShelf({ badges }: { badges: Badge[] }) {
+  const r = useRewards();
+  const has = (id: string) => !!r && `badge:${id}` in r.earned;
+  return (
+      <ul className="grid grid-cols-3 gap-x-2 gap-y-5 rounded-lg border bg-card p-4 shadow-card sm:grid-cols-4 sm:p-6">
+        {badges.map((b) => {
+          const on = has(b.id);
+          return (
+            <li key={b.id} className="flex flex-col items-center gap-2 text-center">
+              <span
+                className={cn(
+                  "flex size-16 items-center justify-center rounded-pill",
+                  on ? "border-[3px] border-gold bg-progress-soft text-gold" : "border-2 border-dashed border-line-strong bg-surface-sunken text-ink-faint"
+                )}
+              >
+                {on ? <Trophy aria-hidden="true" className="size-7" /> : <Lock aria-hidden="true" className="size-6" />}
+              </span>
+              <span className={cn("block text-sm font-bold leading-tight", !on && "text-muted-foreground")}>
+                {b.name}
+                <span className="sr-only">{on ? " (earned)" : " (not earned yet)"}</span>
+              </span>
+              <span className="block text-[13px] leading-snug text-muted-foreground">{on ? `Earned ${showDate(r!.earned[`badge:${b.id}`])}` : b.how}</span>
+            </li>
+          );
+        })}
+      </ul>
   );
 }
 

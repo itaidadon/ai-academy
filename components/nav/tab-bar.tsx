@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Award, BookOpen, House, Route } from "lucide-react";
+import { BookOpen, House, Route, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** The app's four places. */
 export const TABS = [
   { href: "/", label: "Home", icon: House, match: (p: string) => p === "/" },
-  { href: "/course", label: "Course", icon: Route, match: (p: string) => p.startsWith("/lessons") || p.startsWith("/units") || p.startsWith("/projects") || p.startsWith("/course") },
+  { href: "/course", label: "Course", icon: Route, match: (p: string) => p.startsWith("/lessons") || p.startsWith("/units") || p.startsWith("/projects") || p.startsWith("/course") || p.startsWith("/lab") },
   { href: "/vault", label: "Words", icon: BookOpen, match: (p: string) => p.startsWith("/vault") },
-  { href: "/badges", label: "Badges", icon: Award, match: (p: string) => p.startsWith("/badges") },
+  { href: "/builds", label: "My builds", icon: Trophy, match: (p: string) => p.startsWith("/builds") || p.startsWith("/badges") },
 ] as const;
 
 /** Phones: a bottom tab bar. Tablet and up: the same links sit in the header (TopLinks). */
