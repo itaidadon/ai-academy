@@ -15,11 +15,6 @@ OUT = os.path.join(ROOT, "content", "card-photos")
 WIDTH, LIMIT = 480, 40 * 1024
 UA = "Mozilla/5.0 (photo fetch for a self-hosted learning app)"
 
-cards = json.load(open(os.path.join(HERE, "card-photos.json")))
-bad = [c["card"] for c in cards if "plus.unsplash.com" in c["url"]]
-if bad:
-    sys.exit(f"STOP: Unsplash+ (plus.unsplash.com) photos aren't free to use: {bad}")
-
 def source_url(u: str) -> str:
     # Ask the photo CDN for a 960px JPEG (enough for 480px at 2x quality before our own resize).
     if "images.unsplash.com" in u:
@@ -52,23 +47,34 @@ def webp(raw: bytes) -> bytes:
             break
     return best
 
-os.makedirs(OUT, exist_ok=True)
-files, credits, over = {}, [], []
-for c in cards:
-    key = c["photo_key"]
-    if key not in files:
-        name = f"{c['lesson'][:2]}-{c['set']}-{c['slug']}.webp"
-        if name in files.values():
-            sys.exit(f"STOP: two photos would both be called {name}")
-        data = webp(fetch(c["url"]))
-        open(os.path.join(OUT, name), "wb").write(data)
-        files[key] = name
-        if len(data) > LIMIT:
-            over.append(f"{name} ({len(data) // 1024} KB)")
-        print(f"{name}: {len(data) // 1024} KB")
-    credits.append({"lesson": c["lesson"], "set": c["set"], "card": c["card"], "file": files[key], "source_page": c["page"], "license": c["license"], "photographer": c["photographer"], "confidence": c["confidence"]})
 
-json.dump(credits, open(os.path.join(OUT, "credits.json"), "w"), indent=1, ensure_ascii=False)
-print(f"\n{len(files)} photos for {len(credits)} cards in content/card-photos/")
-if over:
-    print("Over 40 KB even at the lowest quality tried:", ", ".join(over))
+def main():
+    cards = json.load(open(os.path.join(HERE, "card-photos.json")))
+
+    bad = [c["card"] for c in cards if "plus.unsplash.com" in c["url"]]
+    if bad:
+        sys.exit(f"STOP: Unsplash+ (plus.unsplash.com) photos aren't free to use: {bad}")
+
+    os.makedirs(OUT, exist_ok=True)
+    files, credits, over = {}, [], []
+    for c in cards:
+        key = c["photo_key"]
+        if key not in files:
+            name = f"{c['lesson'][:2]}-{c['set']}-{c['slug']}.webp"
+            if name in files.values():
+                sys.exit(f"STOP: two photos would both be called {name}")
+            data = webp(fetch(c["url"]))
+            open(os.path.join(OUT, name), "wb").write(data)
+            files[key] = name
+            if len(data) > LIMIT:
+                over.append(f"{name} ({len(data) // 1024} KB)")
+            print(f"{name}: {len(data) // 1024} KB")
+        credits.append({"lesson": c["lesson"], "set": c["set"], "card": c["card"], "file": files[key], "source_page": c["page"], "license": c["license"], "photographer": c["photographer"], "confidence": c["confidence"]})
+
+    json.dump(credits, open(os.path.join(OUT, "credits.json"), "w"), indent=1, ensure_ascii=False)
+    print(f"\n{len(files)} photos for {len(credits)} cards in content/card-photos/")
+    if over:
+        print("Over 40 KB even at the lowest quality tried:", ", ".join(over))
+
+if __name__ == "__main__":
+    main()

@@ -22,7 +22,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pillow==11.0.0
-      - run: python tools/photos/fetch.py
+      - name: Round 1 photos (only if not fetched yet)
+        run: test -f content/card-photos/credits.json || python tools/photos/fetch.py
+      - name: Round 2 candidates (3 per rejected card)
+        run: test ! -f tools/photos/card-photos-round2.json || python tools/photos/fetch_candidates.py
       - name: Commit the photos to card-photos
         run: |
           git config user.name "AI Academy Builder"
