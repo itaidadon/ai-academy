@@ -57,15 +57,15 @@ breaksSort:
     flies: "Flies"
     noFly: "Doesn't fly"
   items:
-    - text: "Sparrow"
+    - text: "🐦 Sparrow"
       icon: bird-sparrow
       answer: flies
       why: "Wings, and it flies. The rule works here."
-    - text: "Eagle"
+    - text: "🦅 Eagle"
       icon: bird-eagle
       answer: flies
       why: "Wings, and it flies. The rule works again."
-    - text: "Penguin"
+    - text: "🐧 Penguin"
       icon: bird-penguin
       answer: noFly
       why: "It has wings but can't fly. It uses them to swim. The rule fails."
@@ -73,19 +73,19 @@ breaksSort:
       icon: bird-ostrich
       answer: noFly
       why: "It has wings but is far too heavy to fly. It runs instead. The rule fails."
-    - text: "Bat"
+    - text: "🦇 Bat"
       icon: bat
       answer: flies
       why: "No feathers, but it has wings and it flies. The rule works, but only by luck."
-    - text: "Plane"
+    - text: "✈️ Plane"
       icon: plane
       answer: flies
       why: "The rule says yes, but only thanks to the engines. A plane parked at the gate has wings too, and it isn't flying anywhere."
-    - text: "Chicken"
+    - text: "🐔 Chicken"
       icon: chicken
       answer: flies
       why: "It can flap up for a short hop, so a little. It can't fly far. People argue about this one, and that's the point: rules struggle with fuzzy cases."
-    - text: "Butterfly"
+    - text: "🦋 Butterfly"
       icon: butterfly
       answer: flies
       why: "Wings, and it flies. The rule works."
