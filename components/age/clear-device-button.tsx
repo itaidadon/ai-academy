@@ -5,7 +5,7 @@ import { Trash2 } from "lucide-react";
 import { clearThisDevice } from "@/lib/age-client";
 import { Button } from "@/components/ui/button";
 
-/** Privacy page: removes all AI Academy progress and the age choice from this browser. */
+/** Privacy page: removes all of this app's progress and the age choice from this browser. */
 export function ClearDeviceButton() {
   const [step, setStep] = React.useState<"idle" | "confirm" | "done">("idle");
   const confirmRef = React.useRef<HTMLParagraphElement>(null);

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { ClearDeviceButton } from "@/components/age/clear-device-button";
+import { PRODUCT_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "What AI Academy keeps about you during the beta (almost nothing), and how to clear it.",
+  description: `What ${PRODUCT_NAME} keeps about you during the beta (almost nothing), and how to clear it.`,
 };
 
 const CONTACT = "itaidadon@gmail.com";

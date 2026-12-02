@@ -73,7 +73,7 @@ eq("isAgeRange: only the three ranges", ["13-15", "16-17", "18+", "under-13", "1
   s.setItem(AGE_KEY, "16-17");
   s.setItem("ai-academy:p1-scam-tester:v1", "{}");
   s.setItem("other-site-thing", "keep");
-  eq("clear: removes all AI Academy items", clearAppData(s), 2);
+  eq("clear: removes all of the app's items (ai-academy: keys)", clearAppData(s), 2);
   eq("clear: other keys kept, age asked again", [[...s.m.keys()], readSavedAge(s)], [["other-site-thing"], null]);
   eq("clear: empty device -> 0", clearAppData(new FakeStorage()), 0);
 }
@@ -88,7 +88,7 @@ eq("isAgeRange: only the three ranges", ["13-15", "16-17", "18+", "under-13", "1
   forgetAge(local); // Change
   const d = saveAge(local, "under-13");
   const removed = d.ok ? 0 : forgetEverything(local, session);
-  eq("under 13 after Change: all AI Academy items deleted (local + session)", [removed, [...local.m.keys()], session.m.size], [2, ["other-site-thing"], 0]);
+  eq("under 13 after Change: all of the app's items deleted (local + session)", [removed, [...local.m.keys()], session.m.size], [2, ["other-site-thing"], 0]);
   eq("under 13 after Change: asked again next time", readSavedAge(local), null);
 }
 eq("forgetEverything: missing stores are fine", forgetEverything(null, null), 0);

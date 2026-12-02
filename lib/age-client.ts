@@ -48,7 +48,7 @@ export function useAgeStatus(): AgeStatus {
   );
 }
 
-/** Saves a 13+ answer. Under 13 stores nothing, and wipes anything AI Academy saved here before. */
+/** Saves a 13+ answer. Under 13 stores nothing, and wipes anything the app saved here before. */
 export function answerAge(choice: string): AgeDecision {
   const d = saveAge(storage(), choice);
   if (d.ok) notify();

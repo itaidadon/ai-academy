@@ -8,6 +8,7 @@ import { AGE_CHOICES, type AgeChoice } from "@/lib/age-gate";
 import { answerAge, useAgeStatus } from "@/lib/age-client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { PRODUCT_NAME } from "@/lib/brand";
 
 /** Pages anyone can read before answering (so people can check what we store first). */
 const OPEN_PAGES = ["/privacy"];
@@ -60,7 +61,7 @@ function Question({ onUnder13 }: { onUnder13: () => void }) {
         Welcome! How old are you?
       </h1>
       <p className="mt-2 text-muted-foreground">
-        AI Academy is for people aged 13 and older. Your answer stays on this device only.{" "}
+        {PRODUCT_NAME} is for people aged 13 and older. Your answer stays on this device only.{" "}
         <Link href="/privacy" className="font-semibold text-primary underline underline-offset-4 hover:no-underline">
           Privacy
         </Link>
@@ -70,7 +71,7 @@ function Question({ onUnder13 }: { onUnder13: () => void }) {
         onSubmit={(e) => {
           e.preventDefault();
           if (!choice) return setHint(true);
-          // Under 13: everything AI Academy saved on this device is deleted, then the refusal shows.
+          // Under 13: everything the app saved on this device is deleted, then the refusal shows.
           const d = answerAge(choice);
           if (!d.ok) onUnder13();
         }}
@@ -119,7 +120,7 @@ function Refusal() {
         <Heart aria-hidden="true" className="size-6 shrink-0 text-retry" /> Thanks for telling us
       </h1>
       <p className="mt-3">
-        AI Academy is made for people aged 13 and older, so it isn&apos;t open to you yet. That&apos;s a rule to keep younger people
+        {PRODUCT_NAME} is made for people aged 13 and older, so it isn&apos;t open to you yet. That&apos;s a rule to keep younger people
         safe online. It&apos;s not about you.
       </p>
       <p className="mt-2">We didn&apos;t save your answer or anything else about you.</p>

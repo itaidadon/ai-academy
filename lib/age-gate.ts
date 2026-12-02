@@ -68,7 +68,7 @@ export function forgetAge(s: StorageLike | null) {
 
 type ListableStorage = StorageLike & { readonly length: number; key(i: number): string | null };
 
-/** Removes everything AI Academy saved on this device (progress and age choice). Returns how many items. */
+/** Removes everything the app saved on this device (progress and age choice). Returns how many items. */
 export function clearAppData(s: ListableStorage | null): number {
   if (!s) return 0;
   const keys: string[] = [];
@@ -85,7 +85,7 @@ export function clearAppData(s: ListableStorage | null): number {
 }
 
 /**
- * Under 13: remove everything AI Academy ever saved on this device (both browser stores), so
+ * Under 13: remove everything the app ever saved on this device (both browser stores), so
  * "we didn't save anything about you" is true even if someone used the app before (e.g. after "Change").
  */
 export function forgetEverything(local: ListableStorage | null, session: ListableStorage | null): number {

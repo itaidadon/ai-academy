@@ -1,4 +1,10 @@
-# AI Academy
+# Model Makers Club (working name)
+
+> **The name:** the product isn't called "AI Academy" any more (Itai, Dec 1). "Model Makers Club" is a
+> **placeholder** until the final name (before Dec 9). The name shown to learners is set in ONE place,
+> `lib/brand.ts` (`PRODUCT_NAME`); the final rename is that one line.
+> **Kept on purpose:** the storage keys (`ai-academy:...`), the GitHub repo name and the
+> `ai-academy` Worker / workers.dev address. Renaming the keys would wipe every tester's progress.
 
 A web app that teaches how AI works, for curious people aged 13 and up.
 Lessons are short and start with something to *do*, not a wall of text.
@@ -543,7 +549,7 @@ or badges can listen to that later, once the Architect's plan is approved.
 ## Age check and privacy (beta: no accounts)
 
 - **First visit:** the app asks "How old are you?" (Under 13 / 13 to 15 / 16 to 17 / 18 or older) before showing anything
-  except `/privacy`. Under 13 gets a kind "not yet" screen: everything AI Academy saved on the device is deleted
+  except `/privacy`. Under 13 gets a kind "not yet" screen: everything the app saved on the device is deleted
   first (also after "Change"), and nothing is saved, so a reload asks again.
   13 and older: the age range is saved in this browser only (`ai-academy:age-range:v1`) and isn't asked again.
 - **Footer:** "Privacy" link, and "Age: … · Change" (forgets the answer and asks again).
