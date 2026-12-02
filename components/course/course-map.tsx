@@ -1,0 +1,199 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { ArrowRight, Check, Clock, Crown, Lock } from "lucide-react";
+import { useDoneLessons } from "@/lib/progress-client";
+import { needsLabel, nextUp } from "@/lib/progress";
+import type { Needed } from "@/lib/locks";
+import { labelSide, linkPath, nodeState, nodeX, solidLink, type NodeState } from "@/lib/course-path";
+import { Badge } from "@/components/ui/badge";
+import { UnitProgress } from "@/components/progress/lock";
+import { NewTag } from "@/components/progress/new-this-week";
+import { cn } from "@/lib/utils";
+
+export type MapLesson = { n: number; label: string; title: string; slug: string; minutes: number; summary: string; chain: Needed[] };
+export type MapUnit = {
+  unit: number;
+  title: string;
+  blurb: string;
+  premium: boolean;
+  releaseOn: string | null;
+  suggestedFirst: { unit: number; title: string }[];
+  lessons: MapLesson[];
+};
+
+const LINK_H = 36; // px between one node row and the next
+
+/** /course: every unit's lessons on one winding path. Done, you are here, open, locked. */
+export function CourseMap({ units }: { units: MapUnit[] }) {
+  const done = useDoneLessons();
+  const all = units.flatMap((u) => u.lessons);
+  const current = done ? nextUp(all.map((l) => ({ ...l, chain: l.chain.map((c) => c.n) })), done)?.n ?? null : null;
+  const stateOf = (l: MapLesson): NodeState =>
+    done ? nodeState(l.n, l.chain.map((c) => c.n), done, current) : l.chain.length ? "locked" : "open";
+  const count = done ? all.filter((l) => done.includes(l.n)).length : 0;
+  const here = React.useRef<HTMLLIElement>(null);
+
+  // Bring "You are here" into view once, unless the address names a place or the learner prefers less motion.
+  const scrolled = React.useRef(false);
+  React.useEffect(() => {
+    if (scrolled.current || current === null || !here.current) return;
+    scrolled.current = true;
+    if (window.location.hash || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    here.current.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [current]);
+
+  return (
+    <>
+      <p className="-mt-3 text-sm font-bold text-muted-foreground">{done ? `${count} of ${all.length} lessons done` : `${all.length} lessons`}</p>
+      <div className="mt-6 grid gap-10">
+        {units.map((u) => {
+          const hasCurrent = u.lessons.some((l) => l.n === current);
+          return (
+            <section key={u.unit} aria-labelledby={`unit-${u.unit}-title`} className="scroll-mt-20">
+              <div className={cn("flex flex-col gap-2 rounded-lg p-4 sm:p-6", hasCurrent ? "bg-brand-soft" : "border bg-card shadow-card")}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Unit {u.unit}</p>
+                  <NewTag releaseOn={u.releaseOn} />
+                  {u.premium && (
+                    <Badge variant="premium">
+                      <Crown aria-hidden="true" className="size-3.5" /> Premium · free in beta
+                    </Badge>
+                  )}
+                </div>
+                <h2 id={`unit-${u.unit}-title`} className="text-[26px] font-extrabold leading-8">
+                  {u.title}
+                </h2>
+                {u.blurb && <p className="text-muted-foreground">{u.blurb}</p>}
+                {u.suggestedFirst.length > 0 && (
+                  <p className="text-sm">
+                    Suggested first:{" "}
+                    {u.suggestedFirst.map((s, i) => (
+                      <span key={s.unit}>
+                        {i > 0 && ", "}
+                        <a href={`#unit-${s.unit}-title`} className="inline-flex min-h-11 items-center font-bold text-brand-ink underline underline-offset-2">
+                          Unit {s.unit} · {s.title}
+                        </a>
+                      </span>
+                    ))}
+                    . You can start here too.
+                  </p>
+                )}
+                <UnitProgress lessons={u.lessons.map((l) => l.n)} />
+                <p>
+                  <Link href={`/units/${u.unit}`} className="inline-flex min-h-11 items-center gap-1 rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
+                    Unit {u.unit} summary <ArrowRight aria-hidden="true" className="size-4" />
+                  </Link>
+                </p>
+              </div>
+
+              <ol className="mx-auto mt-6 max-w-md">
+                {u.lessons.map((l, i) => {
+                  const st = stateOf(l);
+                  const next = u.lessons[i + 1];
+                  const missing = done ? l.chain.filter((c) => !done.includes(c.n)).map((c) => c.label) : [];
+                  return (
+                    <li key={l.n} ref={st === "current" ? here : undefined} className="scroll-mt-24">
+                      <PathRow lesson={l} i={i} state={st} missing={missing} />
+                      {st === "current" && <NodeCard lesson={l} />}
+                      {next && (
+                        <svg aria-hidden="true" viewBox={`0 0 100 ${LINK_H}`} preserveAspectRatio="none" className="block w-full" style={{ height: LINK_H }}>
+                          <path
+                            d={linkPath(i, LINK_H)}
+                            fill="none"
+                            vectorEffect="non-scaling-stroke"
+                            stroke={solidLink(st, stateOf(next)) ? "var(--primary)" : "var(--line-strong)"}
+                            strokeWidth={solidLink(st, stateOf(next)) ? 4 : 2.5}
+                            strokeDasharray={solidLink(st, stateOf(next)) ? undefined : "2 7"}
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+/** One stop on the path: the whole row is one link (node + label), 56px or more tall. */
+function PathRow({ lesson: l, i, state, missing }: { lesson: MapLesson; i: number; state: NodeState; missing: string[] }) {
+  const x = nodeX(i);
+  const side = labelSide(i);
+  const size = state === "current" ? 68 : 56;
+  const status =
+    state === "done" ? (
+      <>
+        <span className="font-bold text-success">Done</span> · Redo lesson
+      </>
+    ) : state === "locked" && missing.length ? (
+      <>Locked: {needsLabel(missing)}</>
+    ) : state === "current" ? (
+      <>
+        <span className="font-bold text-brand-ink">You are here</span> · Start lesson
+      </>
+    ) : (
+      <>
+        {l.minutes} min · Start lesson
+      </>
+    );
+  return (
+    <Link
+      href={`/lessons/${l.slug}`}
+      className="group relative flex items-center rounded-md hover:bg-surface-raised/60"
+      style={{ minHeight: size + 8 }}
+    >
+      {/* Text first in the DOM (screen readers hear "Lesson 1.5, Fair or unfair?, You are here"). */}
+      <span
+        className={cn("flex flex-col py-1 leading-tight", side === "right" ? "text-left" : "items-end text-right")}
+        style={side === "right" ? { marginLeft: `calc(${x}% + ${size / 2 + 12}px)` } : { marginLeft: 0, width: `calc(${x}% - ${size / 2 + 12}px)` }}
+      >
+        <span className="text-[13px] font-bold text-muted-foreground">
+          <span className="sr-only">Lesson </span>
+          {l.label}
+        </span>
+        <span className={cn("font-bold", state === "locked" && "text-muted-foreground")}>{l.title}</span>
+        <span className="text-[13px] text-muted-foreground">{status}</span>
+      </span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-pill font-extrabold",
+          state === "done" && "border-2 border-primary bg-brand-soft text-brand-ink",
+          state === "current" && "bg-primary text-primary-foreground shadow-glow-brand outline-2 outline-offset-2 outline-primary outline",
+          state === "open" && "border-2 border-line-strong bg-card text-foreground",
+          state === "locked" && "border-2 border-dashed border-line-strong bg-surface-sunken text-ink-faint"
+        )}
+        style={{ left: `${x}%`, width: size, height: size }}
+      >
+        {state === "done" ? <Check className="size-6" strokeWidth={3} /> : state === "locked" ? <Lock className="size-5" /> : l.label}
+      </span>
+    </Link>
+  );
+}
+
+/** Under "You are here": the lesson's card with one Start button. */
+function NodeCard({ lesson: l }: { lesson: MapLesson }) {
+  return (
+    <div className="mt-2 rounded-lg border-[1.5px] border-primary bg-card p-4 shadow-raised">
+      <p className="flex items-center gap-1 text-[13px] font-semibold text-muted-foreground">
+        {l.label} · <Clock aria-hidden="true" className="size-3.5" /> {l.minutes} min · +10 XP
+      </p>
+      <p className="mt-1 font-display text-[21px] font-bold leading-7">{l.title}</p>
+      {l.summary && <p className="mt-1 text-muted-foreground">{l.summary}</p>}
+      <Link
+        href={`/lessons/${l.slug}`}
+        className="group mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-md border-[1.5px] border-primary bg-primary px-5 font-bold text-primary-foreground shadow-glow-brand hover:bg-primary/90"
+      >
+        Start lesson <span className="sr-only">{l.label} {l.title}</span>
+        <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" />
+      </Link>
+    </div>
+  );
+}

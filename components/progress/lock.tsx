@@ -141,7 +141,7 @@ export function UnitProgress({ lessons }: { lessons: number[] }) {
 
 /**
  * Bottom of every lesson: a big "Next" button to the next lesson in order (after the last lesson,
- * the first project), plus a small "All lessons" link. If the next one is locked, the button still
+ * the first project), plus a small "Course map" link. If the next one is locked, the button still
  * shows, with a short note under it; the link opens the usual lock screen.
  */
 export function NextNav({ href, label, chain }: { href: string; label: string; chain: Needed[] }) {
@@ -166,8 +166,8 @@ export function NextNav({ href, label, chain }: { href: string; label: string; c
             </p>
           )}
         </div>
-        <Link href="/" className="inline-flex min-h-11 items-center gap-1 rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
-          <ArrowLeft aria-hidden="true" className="size-4" /> All lessons
+        <Link href="/course" className="inline-flex min-h-11 items-center gap-1 rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
+          <ArrowLeft aria-hidden="true" className="size-4" /> Course map
         </Link>
       </div>
     </nav>

@@ -43,8 +43,8 @@ export default async function UnitSummaryPage({ params }: Props) {
   return (
     <article className="flex flex-col gap-8 sm:gap-[var(--space-section)]">
       <header>
-        <Link href="/" className="inline-flex min-h-11 items-center gap-1 rounded-sm text-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
-          <ArrowLeft aria-hidden="true" className="size-4" /> All lessons
+        <Link href="/course" className="inline-flex min-h-11 items-center gap-1 rounded-sm text-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
+          <ArrowLeft aria-hidden="true" className="size-4" /> Course map
         </Link>
         <div className="mt-3 flex flex-col gap-2 rounded-lg bg-brand-soft p-4 sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
@@ -122,8 +122,8 @@ export default async function UnitSummaryPage({ params }: Props) {
         <NextNav {...next} />
       ) : (
         <p>
-          <Link href="/" className="inline-flex min-h-11 items-center gap-1 rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
-            <ArrowLeft aria-hidden="true" className="size-4" /> All lessons
+          <Link href="/course" className="inline-flex min-h-11 items-center gap-1 rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
+            <ArrowLeft aria-hidden="true" className="size-4" /> Course map
           </Link>
         </p>
       )}

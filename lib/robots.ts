@@ -13,7 +13,7 @@
 /** Pages anyone (and any allowed crawler) may read. "/$" means the home page exactly. */
 export const PUBLIC_PATHS = ["/", "/about", "/privacy"] as const;
 /** Course content: never for crawlers. */
-export const COURSE_PATHS = ["/lessons/", "/units/", "/projects/", "/vault", "/badges"] as const;
+export const COURSE_PATHS = ["/lessons/", "/units/", "/projects/", "/course", "/vault", "/badges"] as const;
 /** AI-training crawlers that get nothing at all. */
 export const AI_TRAINING_BOTS = [
   "GPTBot",

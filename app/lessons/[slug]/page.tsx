@@ -140,8 +140,8 @@ export default async function LessonPage({ params }: Props) {
     <article className="flex flex-col gap-8 sm:gap-[var(--space-section)]">
       {/* Compact header so the "Try it" activity is on the first screen */}
       <header>
-        <Link href="/" className="inline-flex min-h-11 items-center gap-1 rounded-sm text-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
-          <ArrowLeft aria-hidden="true" className="size-4" /> All lessons
+        <Link href="/course" className="inline-flex min-h-11 items-center gap-1 rounded-sm text-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
+          <ArrowLeft aria-hidden="true" className="size-4" /> Course map
         </Link>
         <p className="mt-3 flex items-center gap-2 text-[13px] font-semibold tracking-[0.02em] text-muted-foreground">
           <span>Lesson {lesson.label}</span>
