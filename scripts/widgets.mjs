@@ -5,6 +5,11 @@
 // Each key can hold one widget or a list of widgets. The README "Widgets" section
 // documents every field. Problems are reported in plain English via `need`.
 
+import path from "node:path";
+import { loadSvg } from "./svg.mjs";
+import { root } from "./content-dirs.mjs";
+
+const TRAIN_ART_DIR = path.join(root, "content", "train-art");
 const PLACES = ["try", "breaks"];
 const SCENES = ["none", "snow", "grass", "sky", "indoor", "night", "water", "sand"];
 const SIZES = ["small", "medium", "big"];
@@ -66,7 +71,10 @@ function normCard(c, i, ctx) {
   let id = str(c.id ?? `${what}-${i + 1}`);
   while (ids.has(id)) id += "x";
   ids.add(id);
-  return { id, name, emoji: str(c.emoji ?? c.picture ?? "❓"), scene, size, clues: out, answer, group: c.group ? str(c.group) : null, note: str(c.note ?? c.why) };
+  // art: an SVG from content/train-art/ (inlined, follows the theme); the emoji stays as the fallback.
+  const art = c.art ? str(c.art) : "";
+  const artSvg = art ? loadSvg(TRAIN_ART_DIR, art, where, need, `${tag}: art`) : "";
+  return { id, name, emoji: str(c.emoji ?? c.picture ?? "❓"), art, artSvg, scene, size, clues: out, answer, group: c.group ? str(c.group) : null, note: str(c.note ?? c.why) };
 }
 
 export function normalizeTrainTest(w, file, n, need) {
@@ -115,6 +123,8 @@ export function normalizeTrainTest(w, file, n, need) {
     afterFix: str(w.afterFix),
     // afterTest/afterFix only show when every training card has the expected label (default on).
     onlyIfLabelsMatch: w.onlyIfLabelsMatch !== false && w.onlyIfLabelsMatch !== "false",
+    // Shown when the learner trained with labels that don't match the cards (Brief #23). Optional.
+    mislabeled: str(w.mislabeled),
   };
 }
 
@@ -355,10 +365,10 @@ const ALLOWED = {
   sortItem: L("text answer why"),
   question: L("question type options answers explanation"),
   option: L("text correct why"),
-  trainTest: L("place title prompt labels bins clues features k unsureBelow farAway showClues train cards trainCards test tests testCards fix newTest afterTest note afterFix onlyIfLabelsMatch"),
+  trainTest: L("place title prompt labels bins clues features k unsureBelow farAway showClues train cards trainCards test tests testCards fix newTest afterTest note afterFix onlyIfLabelsMatch mislabeled"),
   clue: L("label values scale weight type"),
   // expect / expectAfterFix: the Writer's notes for QA about what the model should say; not shown.
-  card: L("id name text title emoji picture scene background size clues features answer label group note why expect expectAfterFix"),
+  card: L("id name text title emoji picture art scene background size clues features answer label group note why expect expectAfterFix"),
   fix: L("button label note explain why cards add"),
   newTest: L("button cards test afterTest note"),
   thresholdSlider: L("place title prompt view mode flag flagWhen min max step start locked lockedNote showAccuracy banner words labels items messages readings"),

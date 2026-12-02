@@ -57,33 +57,34 @@ trainTest:
   k: 1
   showClues: false
   train:
-    - { name: "Gray wolf", emoji: "🐺", scene: snow, clues: { animal: wolf, background: snow }, answer: wolf }
-    - { name: "Howling wolf", emoji: "🐺", scene: snow, size: big, clues: { animal: wolf, background: snow }, answer: wolf }
-    - { name: "Young wolf", emoji: "🐺", scene: snow, size: small, clues: { animal: wolf, background: snow }, answer: wolf }
-    - { name: "Wolf walking", emoji: "🐺", scene: snow, clues: { animal: wolf, background: snow }, answer: wolf }
-    - { name: "Dog", emoji: "🐕", scene: grass, clues: { animal: dog, background: grass }, answer: dog }
-    - { name: "Big dog", emoji: "🐕", scene: grass, size: big, clues: { animal: dog, background: grass }, answer: dog }
-    - { name: "Small dog", emoji: "🐕", scene: grass, size: small, clues: { animal: dog, background: grass }, answer: dog }
-    - { name: "Dog with a ball", emoji: "🐕", scene: grass, clues: { animal: dog, background: grass }, answer: dog }
+    - { name: "Gray wolf", emoji: "🐺", art: gray-wolf, scene: snow, clues: { animal: wolf, background: snow }, answer: wolf }
+    - { name: "Howling wolf", emoji: "🐺", art: howling-wolf, scene: snow, size: big, clues: { animal: wolf, background: snow }, answer: wolf }
+    - { name: "Young wolf", emoji: "🐺", art: young-wolf, scene: snow, size: small, clues: { animal: wolf, background: snow }, answer: wolf }
+    - { name: "Wolf walking", emoji: "🐺", art: wolf-walking, scene: snow, clues: { animal: wolf, background: snow }, answer: wolf }
+    - { name: "Dog", emoji: "🐕", art: dog, scene: grass, clues: { animal: dog, background: grass }, answer: dog }
+    - { name: "Big dog", emoji: "🐕", art: big-dog, scene: grass, size: big, clues: { animal: dog, background: grass }, answer: dog }
+    - { name: "Small dog", emoji: "🐕", art: small-dog, scene: grass, size: small, clues: { animal: dog, background: grass }, answer: dog }
+    - { name: "Dog with a ball", emoji: "🐕", art: dog-with-a-ball, scene: grass, clues: { animal: dog, background: grass }, answer: dog }
   # Test 1: the SAME 8 cards it trained on.
   test:
-    - { name: "Gray wolf", emoji: "🐺", scene: snow, clues: { animal: wolf, background: snow }, answer: wolf }
-    - { name: "Howling wolf", emoji: "🐺", scene: snow, size: big, clues: { animal: wolf, background: snow }, answer: wolf }
-    - { name: "Young wolf", emoji: "🐺", scene: snow, size: small, clues: { animal: wolf, background: snow }, answer: wolf }
-    - { name: "Wolf walking", emoji: "🐺", scene: snow, clues: { animal: wolf, background: snow }, answer: wolf }
-    - { name: "Dog", emoji: "🐕", scene: grass, clues: { animal: dog, background: grass }, answer: dog }
-    - { name: "Big dog", emoji: "🐕", scene: grass, size: big, clues: { animal: dog, background: grass }, answer: dog }
-    - { name: "Small dog", emoji: "🐕", scene: grass, size: small, clues: { animal: dog, background: grass }, answer: dog }
-    - { name: "Dog with a ball", emoji: "🐕", scene: grass, clues: { animal: dog, background: grass }, answer: dog }
+    - { name: "Gray wolf", emoji: "🐺", art: gray-wolf, scene: snow, clues: { animal: wolf, background: snow }, answer: wolf }
+    - { name: "Howling wolf", emoji: "🐺", art: howling-wolf, scene: snow, size: big, clues: { animal: wolf, background: snow }, answer: wolf }
+    - { name: "Young wolf", emoji: "🐺", art: young-wolf, scene: snow, size: small, clues: { animal: wolf, background: snow }, answer: wolf }
+    - { name: "Wolf walking", emoji: "🐺", art: wolf-walking, scene: snow, clues: { animal: wolf, background: snow }, answer: wolf }
+    - { name: "Dog", emoji: "🐕", art: dog, scene: grass, clues: { animal: dog, background: grass }, answer: dog }
+    - { name: "Big dog", emoji: "🐕", art: big-dog, scene: grass, size: big, clues: { animal: dog, background: grass }, answer: dog }
+    - { name: "Small dog", emoji: "🐕", art: small-dog, scene: grass, size: small, clues: { animal: dog, background: grass }, answer: dog }
+    - { name: "Dog with a ball", emoji: "🐕", art: dog-with-a-ball, scene: grass, clues: { animal: dog, background: grass }, answer: dog }
   afterTest: "🏆 {correct} out of {total}. Top of the leaderboard! But these are the exact cards it trained on. Now try the new cards."
+  mislabeled: "The model learned exactly what the labels taught it, and some Wolf and Dog labels don't match their cards. Fix those labels and train again, then see how it scores on the cards it trained on."
   newTest:
     button: "Test on new cards"
     cards:
-      - { name: "Wolf in deep snow", emoji: "🐺", scene: snow, clues: { animal: wolf, background: snow }, answer: wolf, expect: "wolf" }
-      - { name: "Dog in a park", emoji: "🐕", scene: grass, clues: { animal: dog, background: grass }, answer: dog, expect: "dog" }
-      - { name: "Fluffy dog in snow", emoji: "🐕", scene: snow, clues: { animal: dog, background: snow }, answer: dog, expect: "WOLF" }
-      - { name: "Wolf on summer grass", emoji: "🐺", scene: grass, clues: { animal: wolf, background: grass }, answer: wolf, expect: "DOG" }
-      - { name: "Puppy on the lawn", emoji: "🐕", scene: grass, size: small, clues: { animal: dog, background: grass }, answer: dog, expect: "dog" }
+      - { name: "Wolf in deep snow", emoji: "🐺", art: wolf-in-deep-snow, scene: snow, clues: { animal: wolf, background: snow }, answer: wolf, expect: "wolf" }
+      - { name: "Dog in a park", emoji: "🐕", art: dog-in-a-park, scene: grass, clues: { animal: dog, background: grass }, answer: dog, expect: "dog" }
+      - { name: "Fluffy dog in snow", emoji: "🐕", art: fluffy-dog-in-snow, scene: snow, clues: { animal: dog, background: snow }, answer: dog, expect: "WOLF" }
+      - { name: "Wolf on summer grass", emoji: "🐺", art: wolf-on-summer-grass, scene: grass, clues: { animal: wolf, background: grass }, answer: wolf, expect: "DOG" }
+      - { name: "Puppy on the lawn", emoji: "🐕", art: puppy-on-the-lawn, scene: grass, size: small, clues: { animal: dog, background: grass }, answer: dog, expect: "dog" }
     afterTest: "Compare this score with the first one. Same model. The only difference: it had never seen these cards."
 
 quiz:

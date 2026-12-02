@@ -17,26 +17,27 @@ trainTest:
   k: 1
   showClues: true
   train:
-    - { name: "Gray wolf", emoji: "🐺", scene: snow, clues: { animal: wolf, background: snow }, answer: wolf }
-    - { name: "Howling wolf", emoji: "🐺", scene: snow, size: big, clues: { animal: wolf, background: snow }, answer: wolf }
-    - { name: "Young wolf", emoji: "🐺", scene: snow, size: small, clues: { animal: wolf, background: snow }, answer: wolf }
-    - { name: "Wolf walking", emoji: "🐺", scene: snow, clues: { animal: wolf, background: snow }, answer: wolf }
-    - { name: "Dog", emoji: "🐕", scene: grass, clues: { animal: dog, background: grass }, answer: dog }
-    - { name: "Big dog", emoji: "🐕", scene: grass, size: big, clues: { animal: dog, background: grass }, answer: dog }
-    - { name: "Small dog", emoji: "🐕", scene: grass, size: small, clues: { animal: dog, background: grass }, answer: dog }
-    - { name: "Dog with a ball", emoji: "🐕", scene: grass, clues: { animal: dog, background: grass }, answer: dog }
+    - { name: "Gray wolf", emoji: "🐺", art: gray-wolf, scene: snow, clues: { animal: wolf, background: snow }, answer: wolf }
+    - { name: "Howling wolf", emoji: "🐺", art: howling-wolf, scene: snow, size: big, clues: { animal: wolf, background: snow }, answer: wolf }
+    - { name: "Young wolf", emoji: "🐺", art: young-wolf, scene: snow, size: small, clues: { animal: wolf, background: snow }, answer: wolf }
+    - { name: "Wolf walking", emoji: "🐺", art: wolf-walking, scene: snow, clues: { animal: wolf, background: snow }, answer: wolf }
+    - { name: "Dog", emoji: "🐕", art: dog, scene: grass, clues: { animal: dog, background: grass }, answer: dog }
+    - { name: "Big dog", emoji: "🐕", art: big-dog, scene: grass, size: big, clues: { animal: dog, background: grass }, answer: dog }
+    - { name: "Small dog", emoji: "🐕", art: small-dog, scene: grass, size: small, clues: { animal: dog, background: grass }, answer: dog }
+    - { name: "Dog with a ball", emoji: "🐕", art: dog-with-a-ball, scene: grass, clues: { animal: dog, background: grass }, answer: dog }
   test:
-    - { name: "Wolf in snow", emoji: "🐺", scene: snow, clues: { animal: wolf, background: snow }, answer: wolf, expect: "wolf, sure", expectAfterFix: "wolf, sure" }
-    - { name: "Dog on grass", emoji: "🐕", scene: grass, clues: { animal: dog, background: grass }, answer: dog, expect: "dog, sure", expectAfterFix: "dog, sure" }
-    - { name: "Fluffy husky-style dog in snow", emoji: "🐕", scene: snow, clues: { animal: dog, background: snow }, answer: dog, expect: "WOLF, sure", expectAfterFix: "dog, sure" }
-    - { name: "Wolf on summer grass", emoji: "🐺", scene: grass, clues: { animal: wolf, background: grass }, answer: wolf, expect: "DOG, sure", expectAfterFix: "wolf, sure" }
+    - { name: "Wolf in snow", emoji: "🐺", art: wolf-in-snow, scene: snow, clues: { animal: wolf, background: snow }, answer: wolf, expect: "wolf, sure", expectAfterFix: "wolf, sure" }
+    - { name: "Dog on grass", emoji: "🐕", art: dog-on-grass, scene: grass, clues: { animal: dog, background: grass }, answer: dog, expect: "dog, sure", expectAfterFix: "dog, sure" }
+    - { name: "Fluffy husky-style dog in snow", emoji: "🐕", art: fluffy-husky-style-dog-in-snow, scene: snow, clues: { animal: dog, background: snow }, answer: dog, expect: "WOLF, sure", expectAfterFix: "dog, sure" }
+    - { name: "Wolf on summer grass", emoji: "🐺", art: wolf-on-summer-grass, scene: grass, clues: { animal: wolf, background: grass }, answer: wolf, expect: "DOG, sure", expectAfterFix: "wolf, sure" }
   afterTest: "Look at the dog in snow and the wolf on grass. What did the model call them, and how sure was it? Check the bar: what was it really looking at?"
+  mislabeled: "The model learned exactly what the labels taught it, and some Wolf and Dog labels don't match their cards. Fix those labels and train again, then check what the model was really looking at."
   fix:
     button: "Fix it: add a dog in snow and a wolf on grass"
     note: "In training, snow always meant wolf. Break that pattern and train again."
     cards:
-      - { name: "Dog in snow", emoji: "🐕", scene: snow, clues: { animal: dog, background: snow }, answer: dog }
-      - { name: "Wolf on grass", emoji: "🐺", scene: grass, clues: { animal: wolf, background: grass }, answer: wolf }
+      - { name: "Dog in snow", emoji: "🐕", art: dog-in-snow, scene: snow, clues: { animal: dog, background: snow }, answer: dog }
+      - { name: "Wolf on grass", emoji: "🐺", art: wolf-on-grass, scene: grass, clues: { animal: wolf, background: grass }, answer: wolf }
   afterFix: "Check the bar again: the animal counts for more now, but the background still gets most of the attention. Two cards only go so far. Real teams add many mixed examples."
 
 quiz:

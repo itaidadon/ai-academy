@@ -27,12 +27,17 @@ function CardArt({ card }: { card: TTCard }) {
     <div
       role="img"
       aria-label={card.name}
-      className="flex h-20 items-end justify-center overflow-hidden rounded-sm border pb-2 sm:h-24"
+      className={cn("flex h-20 items-end justify-center overflow-hidden rounded-sm border sm:h-24", card.artSvg ? "pb-0" : "pb-2")}
       style={{ background: SCENES[card.scene] }}
     >
-      <span aria-hidden="true" className={cn("leading-none drop-shadow-sm", SIZE[card.size])}>
-        {card.emoji}
-      </span>
+      {card.artSvg ? (
+        // Our own checked SVG (scripts/svg.mjs), inlined so its strokes and fills follow the theme.
+        <span className="train-art flex h-full w-full items-end justify-center pt-1 [&>svg]:h-full [&>svg]:w-auto" dangerouslySetInnerHTML={{ __html: card.artSvg }} />
+      ) : (
+        <span aria-hidden="true" className={cn("leading-none drop-shadow-sm", SIZE[card.size])}>
+          {card.emoji}
+        </span>
+      )}
     </div>
   );
 }
@@ -49,7 +54,10 @@ function ClueChips({ card, data }: { card: TTCard; data: TrainTestData }) {
   );
 }
 
-type Trained = { examples: Example[]; withFix: boolean };
+/** wrong: training cards whose label didn't match the card when Train was pressed. */
+type Trained = { examples: Example[]; withFix: boolean; wrong: string[] };
+
+const MISLABELED_FALLBACK = "The model learned exactly what the labels taught it, and some labels don't match their cards. Fixing those labels and training again will help.";
 
 export function TrainTest({ data }: { data: TrainTestData }) {
   const [labels, setLabels] = React.useState<Record<string, string>>({});
@@ -83,7 +91,7 @@ export function TrainTest({ data }: { data: TrainTestData }) {
       ...data.train.filter((c) => labels[c.id]).map((c) => ({ clues: c.clues, label: labels[c.id] })),
       ...(withFix && data.fix ? data.fix.cards.map((c) => ({ clues: c.clues, label: c.answer })) : []),
     ];
-    setTrained({ examples: ex, withFix });
+    setTrained({ examples: ex, withFix, wrong: data.train.filter((c) => labels[c.id] && labels[c.id] !== c.answer).map((c) => c.id) });
     requestAnimationFrame(() => resultsRef.current?.focus());
   }
 
@@ -120,7 +128,18 @@ export function TrainTest({ data }: { data: TrainTestData }) {
   // afterTest/afterFix: {correct}, {total} and {wrong} come from the live score.
   // With onlyIfLabelsMatch (default), they only show when the model trained on the expected labels.
   const trainedAsExpected = trained !== null && !stale && trained.examples.length === data.train.length + fixCards.length && mislabelled.length === 0;
-  const showAfterText = !data.onlyIfLabelsMatch || trainedAsExpected;
+  // Trained on labels that don't match the cards: the lesson's story (afterTest, the fix, "Right" ticks)
+  // would teach the wrong cause, so it's hidden and the real cause is explained instead (Brief #23).
+  const wrongTraining = trained !== null && trained.wrong.length > 0;
+  const showAfterText = (!data.onlyIfLabelsMatch || trainedAsExpected) && !wrongTraining;
+  const cardRefs = React.useRef<Record<string, HTMLLIElement | null>>({});
+  function fixLabels() {
+    const first = data.train.find((c) => trained?.wrong.includes(c.id) && labels[c.id] !== c.answer) ?? data.train.find((c) => trained?.wrong.includes(c.id));
+    const el = first ? cardRefs.current[first.id] : null;
+    if (!el) return;
+    el.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    el.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+  }
   const fill = (t: string, ok: number, total: number) =>
     t.replace(/\{correct\}/g, String(ok)).replace(/\{total\}/g, String(total)).replace(/\{wrong\}/g, String(total - ok));
 
@@ -143,19 +162,30 @@ export function TrainTest({ data }: { data: TrainTestData }) {
       <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {list.map(({ card, guess: g }) => {
           const ok = g.label === card.answer;
+          const showOk = ok && !wrongTraining;
           return (
-            <li key={card.id} className={cn("flex flex-col rounded-md border-2 bg-card p-2 sm:p-3", ok ? "border-success" : "border-retry")}>
+            <li key={card.id} className={cn("flex flex-col rounded-md border-2 bg-card p-2 sm:p-3", showOk ? "border-success" : ok ? "border-border" : "border-retry")}>
               <CardArt card={card} />
               <p className="mt-2 text-sm font-semibold leading-snug">{card.name}</p>
               <ClueChips card={card} data={data} />
-              <p className="mt-2 text-sm">
-                Model says: <strong>{labelName(g.label)}</strong>
-                {g.unsure && <span className="ml-1 rounded-pill bg-muted px-2 text-xs font-semibold">not sure</span>}
+              <p className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-sm">
+                <span>
+                  Model says: <strong>{labelName(g.label)}</strong>
+                </span>
+                {g.unsure && <span className="whitespace-nowrap rounded-pill bg-muted px-2 text-xs font-semibold">not sure</span>}
               </p>
-              <p className={cn("mt-1 flex items-start gap-1 text-sm font-semibold", ok ? "text-success" : "text-retry")}>
-                {ok ? <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> : <X aria-hidden="true" className="mt-0.5 size-4 shrink-0" />}
-                {ok ? "Right" : `Not quite: it's ${labelName(card.answer)}`}
-              </p>
+              {!ok && (
+                <p className="mt-1 flex items-start gap-1 text-sm font-semibold text-retry">
+                  <X aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                  {`Not quite: it's ${labelName(card.answer)}`}
+                </p>
+              )}
+              {showOk && (
+                <p className="mt-1 flex items-start gap-1 text-sm font-semibold text-success">
+                  <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                  Right
+                </p>
+              )}
               {g.unsure && (
                 <p className="mt-1 flex items-start gap-1 text-xs text-muted-foreground">
                   <CircleHelp aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
@@ -184,14 +214,26 @@ export function TrainTest({ data }: { data: TrainTestData }) {
         {[...data.train, ...fixCards].map((card) => {
           const isFix = fixCards.includes(card);
           const chosen = isFix ? card.answer : labels[card.id];
+          const marked = !isFix && wrongTraining && !!labels[card.id] && labels[card.id] !== card.answer;
           return (
-            <li key={card.id} className={cn("flex flex-col rounded-md border-2 bg-card p-2 sm:p-3", isFix && "border-success")}>
+            <li
+              key={card.id}
+              ref={(el) => {
+                cardRefs.current[card.id] = el;
+              }}
+              className={cn("flex flex-col rounded-md border-2 bg-card p-2 sm:p-3", isFix && "border-success", marked && "border-retry bg-retry-soft")}
+            >
               <CardArt card={card} />
               <p className="mt-2 text-sm font-semibold leading-snug">
                 {card.name}
                 {isFix && <span className="ml-1 rounded-pill bg-success-soft px-2 text-xs text-success">new</span>}
               </p>
               <ClueChips card={card} data={data} />
+              {marked && (
+                <p className="mt-2 flex items-start gap-1 text-sm font-semibold text-retry">
+                  <X aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> This label doesn&apos;t match the card
+                </p>
+              )}
               {isFix ? (
                 <p className="mt-2 text-sm">
                   Label: <strong>{labelName(card.answer)}</strong>
@@ -217,10 +259,9 @@ export function TrainTest({ data }: { data: TrainTestData }) {
           );
         })}
       </ul>
-      {mislabelled.length > 0 && (
+      {mislabelled.length > 0 && !wrongTraining && (
         <p className="mt-3 rounded-sm bg-card p-2 text-sm">
-          Heads-up: you labelled {mislabelled.length === 1 ? `"${mislabelled[0].name}"` : `${mislabelled.length} cards`} differently from what the
-          card shows. The model will learn your labels, mistakes included. That is how real models learn bad habits.
+          Heads-up: {mislabelled.length} {mislabelled.length === 1 ? "label doesn't" : "labels don't"} match {mislabelled.length === 1 ? "its card" : "their cards"}. The model will learn them anyway. That is how real models learn bad habits.
         </p>
       )}
 
@@ -258,6 +299,14 @@ export function TrainTest({ data }: { data: TrainTestData }) {
               ? "These are the same cards it trained on."
               : "It has never seen these cards. It only has your training cards to go on."}
           </p>
+          {wrongTraining && (
+            <div role="status" className="mt-3 rounded-md border-[1.5px] border-retry bg-retry-soft p-3 sm:p-4">
+              <p>{data.mislabeled || MISLABELED_FALLBACK}</p>
+              <Button type="button" variant="outline" className="mt-2" onClick={fixLabels}>
+                <Wrench aria-hidden="true" /> Fix my labels
+              </Button>
+            </div>
+          )}
           {renderGrid(guesses)}
 
           <div aria-live="polite" className="mt-4 rounded-md bg-card p-3 sm:p-4">
@@ -331,7 +380,7 @@ export function TrainTest({ data }: { data: TrainTestData }) {
             </div>
           )}
 
-          {data.fix && (
+          {data.fix && !wrongTraining && (
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <Button type="button" variant="progress" onClick={applyFix} disabled={fixed}>
                 {fixed ? <Check aria-hidden="true" /> : <Wrench aria-hidden="true" />}

@@ -21,28 +21,29 @@ trainTest:
   k: 1
   showClues: false
   train:
-    - { name: "Red apple", emoji: "🍎", clues: { color: red, shape: round }, answer: apple }
-    - { name: "Apple with a leaf", emoji: "🍎", clues: { color: red, shape: round }, answer: apple }
-    - { name: "Small apple", emoji: "🍎", size: small, clues: { color: red, shape: round }, answer: apple }
-    - { name: "Big apple", emoji: "🍎", size: big, clues: { color: red, shape: round }, answer: apple }
-    - { name: "Banana", emoji: "🍌", clues: { color: yellow, shape: long }, answer: banana }
-    - { name: "Curved banana", emoji: "🍌", size: big, clues: { color: yellow, shape: long }, answer: banana }
-    - { name: "Short banana", emoji: "🍌", size: small, clues: { color: yellow, shape: long }, answer: banana }
-    - { name: "Orange", emoji: "🍊", clues: { color: orange, shape: round }, answer: orange }
-    - { name: "Big orange", emoji: "🍊", size: big, clues: { color: orange, shape: round }, answer: orange }
-    - { name: "Small orange", emoji: "🍊", size: small, clues: { color: orange, shape: round }, answer: orange }
+    - { name: "Red apple", emoji: "🍎", art: red-apple, clues: { color: red, shape: round }, answer: apple }
+    - { name: "Apple with a leaf", emoji: "🍎", art: apple-with-a-leaf, clues: { color: red, shape: round }, answer: apple }
+    - { name: "Small apple", emoji: "🍎", art: small-apple, size: small, clues: { color: red, shape: round }, answer: apple }
+    - { name: "Big apple", emoji: "🍎", art: big-apple, size: big, clues: { color: red, shape: round }, answer: apple }
+    - { name: "Banana", emoji: "🍌", art: banana, clues: { color: yellow, shape: long }, answer: banana }
+    - { name: "Curved banana", emoji: "🍌", art: curved-banana, size: big, clues: { color: yellow, shape: long }, answer: banana }
+    - { name: "Short banana", emoji: "🍌", art: short-banana, size: small, clues: { color: yellow, shape: long }, answer: banana }
+    - { name: "Orange", emoji: "🍊", art: orange, clues: { color: orange, shape: round }, answer: orange }
+    - { name: "Big orange", emoji: "🍊", art: big-orange, size: big, clues: { color: orange, shape: round }, answer: orange }
+    - { name: "Small orange", emoji: "🍊", art: small-orange, size: small, clues: { color: orange, shape: round }, answer: orange }
   test:
-    - { name: "New red apple", emoji: "🍎", clues: { color: red, shape: round }, answer: apple, expect: "apple, sure", expectAfterFix: "apple, sure" }
-    - { name: "New banana", emoji: "🍌", clues: { color: yellow, shape: long }, answer: banana, expect: "banana, sure", expectAfterFix: "banana, sure" }
-    - { name: "New orange", emoji: "🍊", clues: { color: orange, shape: round }, answer: orange, expect: "orange, sure", expectAfterFix: "orange, sure" }
-    - { name: "Green apple", emoji: "🍏", clues: { color: green, shape: round }, answer: apple, expect: "orange, NOT sure", expectAfterFix: "apple, sure" }
+    - { name: "New red apple", emoji: "🍎", art: new-red-apple, clues: { color: red, shape: round }, answer: apple, expect: "apple, sure", expectAfterFix: "apple, sure" }
+    - { name: "New banana", emoji: "🍌", art: new-banana, clues: { color: yellow, shape: long }, answer: banana, expect: "banana, sure", expectAfterFix: "banana, sure" }
+    - { name: "New orange", emoji: "🍊", art: new-orange, clues: { color: orange, shape: round }, answer: orange, expect: "orange, sure", expectAfterFix: "orange, sure" }
+    - { name: "Green apple", emoji: "🍏", art: green-apple, clues: { color: green, shape: round }, answer: apple, expect: "orange, NOT sure", expectAfterFix: "apple, sure" }
   afterTest: "Look at the green apple. Did the model get it right? Is it even sure? Look back at your training cards. Can you see why?"
+  mislabeled: "The model learned exactly what the labels taught it, and some fruit labels don't match their cards. Fix those labels and train again, then see what it does with the green apple."
   fix:
     button: "Fix it: add 2 green apples"
     note: "The model never saw a green apple. Add two to the training cards and train again."
     cards:
-      - { name: "Green apple", emoji: "🍏", clues: { color: green, shape: round }, answer: apple }
-      - { name: "Big green apple", emoji: "🍏", size: big, clues: { color: green, shape: round }, answer: apple }
+      - { name: "Green apple", emoji: "🍏", art: green-apple, clues: { color: green, shape: round }, answer: apple }
+      - { name: "Big green apple", emoji: "🍏", art: big-green-apple, size: big, clues: { color: green, shape: round }, answer: apple }
   afterFix: "Check the green apple now. Same model, same math. The only change was better examples."
 
 quiz:

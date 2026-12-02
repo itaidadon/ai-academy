@@ -159,7 +159,15 @@ export function UnitBar({ list, inView }: { list: NavUnit[]; inView: number | nu
       </button>
       {open && (
         <>
-          <div aria-hidden="true" className="unit-scrim fixed inset-0 z-0 bg-black/50" onClick={() => close(true)} />
+          <div
+            aria-hidden="true"
+            className="unit-scrim fixed inset-0 z-0 bg-black/50"
+            // Keep focus from dropping to the page on press; closing sends it back to the bar.
+            onPointerDown={(e) => {
+              e.preventDefault();
+              close(true);
+            }}
+          />
           <div ref={panel} id={listId} className="unit-list absolute inset-x-0 top-full z-10 max-h-[70vh] overflow-y-auto border-b border-border bg-surface-raised px-2 pb-3 pt-2 shadow-raised">
             <p className="px-2 pb-2 text-[13px] font-semibold text-muted-foreground">
               {list.length} units · tap one to jump there

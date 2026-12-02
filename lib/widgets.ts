@@ -9,6 +9,9 @@ export type TTCard = {
   id: string;
   name: string;
   emoji: string;
+  /** Card art name (content/train-art/<art>.svg) and its checked, inlined markup; "" = use the emoji. */
+  art: string;
+  artSvg: string;
   scene: "none" | "snow" | "grass" | "sky" | "indoor" | "night" | "water" | "sand";
   size: "small" | "medium" | "big";
   clues: Record<string, string | number>;
@@ -36,6 +39,8 @@ export type TrainTestData = {
   afterTest: string;
   afterFix: string;
   onlyIfLabelsMatch: boolean;
+  /** Why the results look wrong when the training labels don't match the cards; "" = the generic text. */
+  mislabeled: string;
 };
 
 // ---- Threshold Slider
