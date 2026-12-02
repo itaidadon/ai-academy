@@ -35,8 +35,9 @@ export function AgeGate() {
 function GateBody() {
   const [refused, setRefused] = React.useState(false);
   return (
-    <div className="mx-auto max-w-[var(--measure)] px-[var(--space-page)] pb-20 pt-8 sm:px-8 sm:pt-12">
+    <div className="mx-auto max-w-[30rem] px-[var(--space-page)] pb-20 pt-6 sm:px-8 sm:pt-12">
       {refused ? <Refusal /> : <Question onUnder13={() => setRefused(true)} />}
+      {!refused && <p className="mt-6 text-center text-sm text-muted-foreground">No account, no email, no ads.</p>}
     </div>
   );
 }
@@ -54,17 +55,18 @@ function Question({ onUnder13 }: { onUnder13: () => void }) {
   const heading = useFocusOnMount();
 
   return (
-    <section aria-labelledby="age-title" className="rounded-lg border bg-card p-5 shadow-card sm:p-6">
+    <section aria-labelledby="age-title" className="rounded-lg border bg-card p-5 shadow-raised sm:p-6">
       <h1 id="age-title" ref={heading} tabIndex={-1} className="text-2xl font-extrabold">
         Welcome! How old are you?
       </h1>
       <p className="mt-2 text-muted-foreground">
-        {PRODUCT_NAME} is for people aged 13 and older. Your answer stays on this device only.{" "}
-        <Link href="/about" className="font-semibold text-primary underline underline-offset-4 hover:no-underline">
+        {PRODUCT_NAME} is for people aged 13 and older. Your answer stays on this device only.
+      </p>
+      <p className="mt-1 flex flex-wrap gap-x-4">
+        <Link href="/about" className="inline-flex min-h-11 items-center font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
           What is {PRODUCT_NAME}?
-        </Link>{" "}
-        ·{" "}
-        <Link href="/privacy" className="font-semibold text-primary underline underline-offset-4 hover:no-underline">
+        </Link>
+        <Link href="/privacy" className="inline-flex min-h-11 items-center font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
           Privacy
         </Link>
       </p>
@@ -79,14 +81,14 @@ function Question({ onUnder13 }: { onUnder13: () => void }) {
         }}
       >
         <fieldset>
-          <legend className="sr-only">Your age</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <legend className="mb-2 text-sm font-bold text-muted-foreground">Your age: pick one</legend>
+          <div className="grid gap-2">
             {AGE_CHOICES.map((c) => (
               <label
                 key={c.value}
                 className={cn(
-                  "flex min-h-11 cursor-pointer items-center gap-3 rounded-md border-2 bg-card px-4 py-2 transition-colors hover:bg-muted has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
-                  choice === c.value && "border-primary bg-secondary"
+                  "flex min-h-12 cursor-pointer items-center gap-3 rounded-md border-[1.5px] border-line-strong bg-card px-4 py-2 font-semibold transition-colors hover:bg-surface-raised has-[:focus-visible]:shadow-[var(--ring-focus)]",
+                  choice === c.value && "border-primary bg-brand-soft hover:bg-brand-soft"
                 )}
               >
                 <input
@@ -98,7 +100,7 @@ function Question({ onUnder13 }: { onUnder13: () => void }) {
                     setChoice(c.value);
                     setHint(false);
                   }}
-                  className="size-5 accent-[var(--primary)]"
+                  className="age-radio"
                 />
                 {c.label}
               </label>
@@ -106,7 +108,7 @@ function Question({ onUnder13 }: { onUnder13: () => void }) {
           </div>
         </fieldset>
         <div aria-live="polite">{hint && <p className="mt-2 text-sm font-semibold text-retry">Please pick one to continue.</p>}</div>
-        <Button type="submit" className="mt-4">
+        <Button type="submit" className="mt-4 w-full">
           Continue
         </Button>
       </form>

@@ -32,8 +32,9 @@ export function RewardsHost({ units, badges }: { units: UnitLessons[]; badges: B
   }, [badges]);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
-      <p role="status" aria-live="polite" className={text ? "max-w-md rounded-pill bg-foreground px-5 py-2.5 text-center text-sm font-semibold text-background shadow-card" : "sr-only"}>
+    // Above the phone tab bar and the safe area; never covers the main button for long (4 seconds).
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 sm:bottom-4">
+      <p role="status" aria-live="polite" className={text ? "toast-in max-w-[343px] rounded-md border border-border bg-surface-raised px-4 py-3 text-center text-sm font-semibold text-foreground shadow-raised sm:max-w-md" : "sr-only"}>
         {text}
       </p>
     </div>

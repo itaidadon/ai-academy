@@ -17,7 +17,7 @@ export function ContinueButton({ course }: { course: CourseLesson[] }) {
     if (!course.every((l) => done.includes(l.n))) return null;
     return (
       <p className="mt-6">
-        <Link href="/vault" className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-md bg-primary px-5 py-2.5 font-semibold text-primary-foreground hover:bg-primary/90">
+        <Link href="/vault" className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-md bg-primary px-5 py-2.5 font-bold text-primary-foreground shadow-glow-brand hover:bg-primary/90">
           <BookOpen aria-hidden="true" className="size-4 shrink-0" />
           <span>You finished every lesson! Visit your Word vault</span>
           <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
@@ -29,7 +29,7 @@ export function ContinueButton({ course }: { course: CourseLesson[] }) {
     <p className="mt-6">
       <Link
         href={`/lessons/${next.slug}`}
-        className="group inline-flex min-h-11 max-w-full items-center gap-2 rounded-md bg-primary px-5 py-2.5 font-semibold text-primary-foreground hover:bg-primary/90"
+        className="group inline-flex min-h-11 max-w-full items-center gap-2 rounded-md bg-primary px-5 py-2.5 font-bold text-primary-foreground shadow-glow-brand hover:bg-primary/90"
       >
         <Play aria-hidden="true" className="size-4 shrink-0" />
         <span>

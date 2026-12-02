@@ -33,7 +33,7 @@ export default function HomePage() {
       <section className="max-w-[var(--measure)]">
         <Badge variant="progress">{anyPremium ? "Everything is free during the beta" : "Free lessons"}</Badge>
         <h1 className="mt-4 text-2xl font-extrabold sm:text-3xl">
-          Understand AI by <span className="underline decoration-progress decoration-[6px] underline-offset-4">trying it</span>.
+          Understand AI by <span className="text-primary">trying it.</span>
         </h1>
         <p className="mt-4 text-lg text-muted-foreground">
           Short lessons that start with something to do, not a wall of text. About 5 minutes each.
@@ -47,22 +47,23 @@ export default function HomePage() {
         <RewardsLine badges={allBadges(units.map((u) => ({ unit: u.unit, lessons: u.lessons })))} />
         {vaultCount > 0 && (
           <p className="mt-3">
-            <Link href="/vault" className="inline-flex min-h-11 items-center gap-2 rounded-sm font-semibold text-primary underline underline-offset-4 hover:no-underline">
+            <Link href="/vault" className="inline-flex min-h-11 items-center gap-2 rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
               <BookOpen aria-hidden="true" className="size-4" /> Word vault: all {vaultCount} AI words from the lessons
             </Link>
           </p>
         )}
       </section>
 
+      <div id="course" className="scroll-mt-20">
       {units.map((u) => {
         const mine = lessons.filter((l) => l.unit === u.unit);
         return (
           <section key={u.unit} aria-labelledby={`unit-${u.unit}-title`} className="mt-12">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Unit {u.unit}</p>
+              <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Unit {u.unit}</p>
               <NewTag releaseOn={u.releaseOn} />
               {u.premium && (
-                <Badge variant="progress">
+                <Badge variant="premium">
                   <Crown aria-hidden="true" className="size-3.5" /> Premium · free in beta
                 </Badge>
               )}
@@ -79,7 +80,7 @@ export default function HomePage() {
                   return (
                     <span key={n}>
                       {i > 0 && ", "}
-                      <a href={`#unit-${n}-title`} className="font-semibold text-primary underline underline-offset-2">
+                      <a href={`#unit-${n}-title`} className="font-bold text-brand-ink underline underline-offset-2">
                         Unit {n}
                         {s ? ` · ${s.title}` : ""}
                       </a>
@@ -95,7 +96,7 @@ export default function HomePage() {
                 <li key={lesson.slug}>
                   <Link
                     href={`/lessons/${lesson.slug}`}
-                    className="group flex h-full flex-col rounded-lg border bg-card p-5 shadow-card transition-colors hover:border-primary sm:p-6"
+                    className="group flex h-full flex-col rounded-lg border bg-card p-4 shadow-card transition-colors hover:border-primary sm:p-6"
                   >
                     <span className="flex items-center gap-3 text-sm text-muted-foreground">
                       <span className="flex h-8 min-w-8 items-center justify-center rounded-pill bg-secondary px-2 font-bold text-secondary-foreground">
@@ -116,13 +117,14 @@ export default function HomePage() {
               ))}
             </ol>
             <p className="mt-3">
-              <Link href={unitHref(u.unit)} className="inline-flex min-h-11 items-center gap-1 rounded-sm font-semibold text-primary underline underline-offset-4 hover:no-underline">
+              <Link href={unitHref(u.unit)} className="inline-flex min-h-11 items-center gap-1 rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
                 Unit {u.unit} summary <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
             </p>
           </section>
         );
       })}
+      </div>
       {units.length === 0 && <p className="mt-12 text-muted-foreground">No lessons yet.</p>}
 
       {projects.length > 0 && (
@@ -134,11 +136,11 @@ export default function HomePage() {
               <li key={p.slug}>
                 <Link
                   href={`/projects/${p.slug}`}
-                  className="group flex h-full flex-col rounded-lg border-2 border-progress bg-card p-5 shadow-card transition-colors hover:border-primary sm:p-6"
+                  className="group flex h-full flex-col rounded-lg border-2 border-gold bg-card p-4 shadow-card transition-colors hover:border-primary sm:p-6"
                 >
                   <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                     {p.premium && (
-                      <Badge variant="progress">
+                      <Badge variant="premium">
                         <Crown aria-hidden="true" className="size-3.5" /> Premium · free in beta
                       </Badge>
                     )}

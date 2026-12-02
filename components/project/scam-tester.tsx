@@ -374,7 +374,7 @@ function RulesPanel({ c, s, settings, train, test }: { c: TesterConfig; s: ScamS
           rows={10}
           spellCheck={false}
           placeholder={"gift card = 4\nsee you at practice = -3\nblock at = 3"}
-          className="mt-1 w-full rounded-md border-2 border-input bg-background p-2 font-mono text-sm"
+          className="mt-1 w-full rounded-md border-[1.5px] border-line-strong bg-card p-2 font-mono text-sm"
         />
         <p className="text-xs text-muted-foreground" aria-live="polite">
           {live.rules.length} {live.rules.length === 1 ? "rule" : "rules"} read{live.skipped.length ? `, ${live.skipped.length} skipped` : ""}.
@@ -410,7 +410,7 @@ function RulesPanel({ c, s, settings, train, test }: { c: TesterConfig; s: ScamS
       )}
 
       {/* Final test */}
-      <div className="rounded-md border-2 border-progress bg-progress-soft p-3">
+      <div className="rounded-md border-2 border-gold bg-progress-soft p-3">
         <h3 className="flex items-center gap-2 font-bold">
           <ShieldAlert aria-hidden="true" className="size-5" /> Final test
         </h3>
@@ -483,7 +483,7 @@ function LearnPanel({ c, s, train, test, settings }: { c: TesterConfig; s: ScamS
           rows={6}
           spellCheck={false}
           placeholder={"scam: U h4ve w0n a pr1ze, cl4im it n0w\nok: We won the quiz night, free snacks for everyone"}
-          className="mt-1 w-full rounded-md border-2 border-input bg-background p-2 font-mono text-sm"
+          className="mt-1 w-full rounded-md border-[1.5px] border-line-strong bg-card p-2 font-mono text-sm"
         />
         <p className="text-xs text-muted-foreground" aria-live="polite">
           {live.examples.length} {live.examples.length === 1 ? "example" : "examples"} read{live.skipped.length ? `, ${live.skipped.length} skipped` : ""}.
@@ -597,7 +597,7 @@ function TryPanel({ c, s, train, settings }: { c: TesterConfig; s: ScamState; tr
         onChange={(e) => setScam({ tryText: e.target.value })}
         autoComplete="off"
         maxLength={300}
-        className="min-h-11 w-full rounded-md border-2 border-input bg-background px-3"
+        className="min-h-11 w-full rounded-md border-[1.5px] border-line-strong bg-card px-3"
       />
       <div className="flex flex-wrap gap-2">
         {c.tryMessages.map((m) => (

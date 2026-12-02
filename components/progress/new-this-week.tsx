@@ -18,14 +18,14 @@ export function NewThisWeekBanner({ units }: { units: NewUnit[] }) {
   const fresh = today ? units.filter((u) => isNewThisWeek(u.releaseOn, today)) : [];
   if (!fresh.length) return null;
   return (
-    <section aria-label="New this week" className="mt-6 max-w-[calc(var(--measure)+3rem)] rounded-lg border-2 border-progress bg-progress-soft p-4 sm:p-5">
+    <section aria-label="New this week" className="mt-6 max-w-[calc(var(--measure)+3rem)] rounded-lg border-2 border-gold bg-progress-soft p-4 sm:p-5">
       <p className="flex items-center gap-2 font-display text-lg font-bold">
         <Sparkles aria-hidden="true" className="size-5" /> New this week
       </p>
       <ul className="mt-1 grid gap-1">
         {fresh.map((u) => (
           <li key={u.unit}>
-            <a href={u.href} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4 hover:no-underline">
+            <a href={u.href} className="inline-flex min-h-11 items-center font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
               Unit {u.unit}: {u.title}
             </a>
           </li>
@@ -39,5 +39,5 @@ export function NewThisWeekBanner({ units }: { units: NewUnit[] }) {
 export function NewTag({ releaseOn }: { releaseOn: string | null }) {
   const today = usePacificToday();
   if (!today || !isNewThisWeek(releaseOn, today)) return null;
-  return <span className="rounded-pill bg-progress px-3 py-0.5 text-xs font-semibold text-progress-foreground">New</span>;
+  return <span className="rounded-pill bg-progress px-2.5 py-0.5 text-[13px] font-bold text-progress-foreground">New</span>;
 }

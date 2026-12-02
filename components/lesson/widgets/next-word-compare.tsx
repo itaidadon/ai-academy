@@ -218,7 +218,7 @@ function Single({ data }: { data: CompareData }) {
         </Bubble>
       )}
       {done && data.reveal && (
-        <p aria-live="polite" className="rounded-md border-l-4 border-retry bg-card p-3">
+        <p aria-live="polite" className="rounded-md border-[1.5px] border-retry bg-retry-soft p-3">
           {data.reveal}
         </p>
       )}
@@ -273,7 +273,7 @@ function Pairs({ data }: { data: CompareData }) {
         <PickPair key={pair.id} pair={pair} choice={choices[pair.id]} onChoose={choose} />
       )}
       <Nav i={i} total={data.pairs.length} setI={setI} ready={!!choices[pair.id]} />
-      {allDone && data.after && <p className="mt-4 rounded-md border-2 border-progress bg-card p-3 font-semibold">{data.after}</p>}
+      {allDone && data.after && <p className="mt-4 rounded-md border-2 border-gold bg-progress-soft p-3 font-semibold">{data.after}</p>}
     </div>
   );
 }

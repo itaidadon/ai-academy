@@ -25,7 +25,7 @@ export default function AboutPage() {
       {/* About text comes from our own markdown file in the repo (trusted content). */}
       <div className="prose-lesson about-prose mt-6" dangerouslySetInnerHTML={{ __html: a.html }} />
       <p className="mt-8">
-        <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-5 py-2.5 font-semibold text-primary-foreground hover:bg-primary/90">
+        <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-5 py-2.5 font-bold text-primary-foreground shadow-glow-brand hover:bg-primary/90">
           Start learning <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </p>

@@ -12,10 +12,10 @@ export default function BadgesPage() {
   return (
     <article className="flex flex-col gap-6">
       <header>
-        <Link href="/" className="inline-flex items-center gap-1 rounded-sm text-sm font-semibold text-primary hover:underline">
+        <Link href="/" className="inline-flex min-h-11 items-center gap-1 rounded-sm text-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
           <ArrowLeft aria-hidden="true" className="size-4" /> All lessons
         </Link>
-        <h1 className="mt-3 text-2xl font-extrabold sm:text-3xl">XP and badges</h1>
+        <h1 className="mt-1 text-[28px] font-extrabold leading-9 sm:text-3xl">Badges</h1>
         <p className="mt-2 max-w-[var(--measure)] text-muted-foreground">
           Rewards live in this browser only. Another browser starts at zero; &ldquo;Clear my progress&rdquo; removes them.
         </p>

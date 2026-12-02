@@ -69,7 +69,7 @@ export default function PrivacyPage() {
       <h2 className="mt-8 text-xl font-bold">Questions</h2>
       <p>
         Email us at{" "}
-        <a href={`mailto:${CONTACT}`} className="font-semibold text-primary underline underline-offset-4 hover:no-underline">
+        <a href={`mailto:${CONTACT}`} className="font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
           {CONTACT}
         </a>
         .

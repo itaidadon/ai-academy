@@ -13,7 +13,7 @@ export function RewardsLine({ badges }: { badges: Badge[] }) {
   if (!r || now === null) {
     return (
       <p className="mt-3">
-        <Link href="/badges" className="inline-flex min-h-11 items-center gap-2 rounded-sm font-semibold text-primary underline underline-offset-4 hover:no-underline">
+        <Link href="/badges" className="inline-flex min-h-11 items-center gap-2 rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
           <Award aria-hidden="true" className="size-4" /> XP and badges
         </Link>
       </p>
@@ -30,7 +30,7 @@ export function RewardsLine({ badges }: { badges: Badge[] }) {
   const fresh = s.count === 1 && s.best > 1 && s.lastDay === today;
   return (
     <div className="mt-3">
-      <Link href="/badges" className="inline-flex min-h-11 items-center gap-2 rounded-sm font-semibold text-primary underline underline-offset-4 hover:no-underline">
+      <Link href="/badges" className="inline-flex min-h-11 items-center gap-2 rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
         <Award aria-hidden="true" className="size-4" /> {parts.join(" · ")}
       </Link>
       {fresh ? (

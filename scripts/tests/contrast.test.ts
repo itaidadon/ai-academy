@@ -41,12 +41,23 @@ const text: [string, string[]][] = [
   ["retry-foreground", ["retry"]],
   ["progress-foreground", ["progress"]],
   ["secondary-foreground", ["secondary"]],
+  ["brand-ink", ["background", "card", "brand-soft", "surface-sunken"]],
+  ["foreground", ["brand-soft", "success-soft", "retry-soft", "progress-soft", "streak-soft", "surface-sunken"]],
+  ["muted-foreground", ["streak-soft", "surface-sunken"]],
+  ["xp", ["xp-soft", "card", "streak-soft"]],
+  ["streak", ["streak-soft"]],
+  ["gold", ["progress-soft", "card"]],
+  ["success", ["success-soft", "card"]],
+  ["retry", ["retry-soft", "card"]],
+  ["ink-faint", ["surface-sunken"]],
 ];
 const marks: [string, string[]][] = [
   ["line-strong", surfaces],
   ["ring", ["background", "card"]],
   ["success", ["background", "card"]],
   ["retry", ["background", "card"]],
+  ["gold", ["background", "card"]],
+  ["line-strong", ["brand-soft"]],
 ];
 
 let checks = 0;

@@ -28,13 +28,13 @@ export function WidgetFrame({
     <section
       aria-labelledby={titleId}
       className={cn(
-        "rounded-lg border-2 p-4 sm:p-6",
-        place === "try" ? "border-progress bg-progress-soft" : "border-retry bg-retry-soft"
+        "rounded-lg border-[1.5px] p-4 sm:p-6",
+        place === "try" ? "border-line-strong bg-card shadow-card" : "border-retry bg-retry-soft"
       )}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <Icon aria-hidden="true" className={cn("size-5", place === "try" ? "text-progress-foreground dark:text-progress" : "text-retry")} />
-        <h2 id={titleId} className="text-xl font-bold">
+        <Icon aria-hidden="true" className={cn("size-5", place === "try" ? "text-primary" : "text-retry")} />
+        <h2 id={titleId} className="text-[21px] font-bold leading-7">
           {title}
         </h2>
         <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={onReset} aria-label={`Start over: ${title}`}>

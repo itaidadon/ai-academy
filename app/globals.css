@@ -64,7 +64,7 @@
 
 @layer base {
   * { border-color: var(--border); }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
   body {
     background: var(--background);
     color: var(--foreground);
@@ -106,7 +106,7 @@
 .prose-lesson h3 { font-size: var(--text-lg); font-weight: 700; }
 
 /* First-visit age check: hide the page until it's answered (see app/layout.tsx). */
-html[data-age="ask"] #site-content { display: none; }
+html[data-age="ask"] #site-content, html[data-age="ask"] .header-extras { display: none; }
 
 /* Pictures in lessons (<!-- image: ... --> lines) */
 .lesson-image { margin: 0.5rem 0 1.25rem; }
@@ -118,3 +118,13 @@ html[data-age="ask"] #site-content { display: none; }
 /* About page: its markdown has section headings (lesson text doesn't) */
 .about-prose h2 { font-family: var(--font-display, inherit); font-size: 1.25rem; font-weight: 700; line-height: 1.3; margin: 2rem 0 0.5rem; }
 .about-prose h2:first-child { margin-top: 0; }
+
+/* Toast: a short rise in; reduced motion keeps only the fade (the global rule turns animation off). */
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.toast-in { animation: toast-in var(--dur-base) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .toast-in { animation: none; } }
+
+/* Age gate radios: a 20px ring in line-strong; picked = a thick brand ring (design system "AgeGateCard"). */
+.age-radio { appearance: none; width: 20px; height: 20px; flex: none; margin: 0; border-radius: 999px; border: 2px solid var(--line-strong); background: transparent; }
+.age-radio:checked { border: 6px solid var(--primary); }
+.age-radio:focus-visible { box-shadow: none !important; }

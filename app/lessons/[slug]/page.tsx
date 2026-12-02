@@ -88,15 +88,15 @@ export default async function LessonPage({ params }: Props) {
       {/* (b) One core idea */}
       {lesson.coreIdea && (
         <section aria-labelledby="core-idea-title">
-          <h2 id="core-idea-title" className="text-xl font-bold">The core idea</h2>
+          <h2 id="core-idea-title" className="text-[21px] font-bold leading-7">The core idea</h2>
           <div className="mt-3 text-lg"><Markdown widgets={placedNodes} html={lesson.coreIdea} /></div>
         </section>
       )}
 
       {/* (c) How it breaks */}
       {lesson.howItBreaks && (
-        <section aria-labelledby="breaks-title" className="max-w-[calc(var(--measure)+3rem)] rounded-lg border-l-4 border-retry bg-retry-soft p-5 sm:p-6">
-          <h2 id="breaks-title" className="flex items-center gap-2 text-xl font-bold">
+        <section aria-labelledby="breaks-title" className="max-w-[calc(var(--measure)+3rem)] rounded-lg border-[1.5px] border-retry bg-retry-soft p-4 sm:p-6">
+          <h2 id="breaks-title" className="flex items-center gap-2 text-[21px] font-bold leading-7">
             <TriangleAlert aria-hidden="true" className="size-5 text-retry" /> How it breaks
           </h2>
           <div className="mt-3"><Markdown widgets={placedNodes} html={lesson.howItBreaks} /></div>
@@ -111,8 +111,8 @@ export default async function LessonPage({ params }: Props) {
 
       {/* Optional box after the quiz (e.g. a hands-on next step) */}
       {lesson.afterQuiz && (
-        <section aria-labelledby="after-quiz-title" className="max-w-[calc(var(--measure)+3rem)] rounded-lg border-2 border-primary bg-card p-5 sm:p-6">
-          <h2 id="after-quiz-title" className="flex items-center gap-2 text-xl font-bold">
+        <section aria-labelledby="after-quiz-title" className="max-w-[calc(var(--measure)+3rem)] rounded-lg border-2 border-primary bg-card p-4 shadow-card sm:p-6">
+          <h2 id="after-quiz-title" className="flex items-center gap-2 text-[21px] font-bold leading-7">
             <Footprints aria-hidden="true" className="size-5 text-primary" /> Next step
           </h2>
           <div className="mt-3"><Markdown widgets={placedNodes} html={lesson.afterQuiz} /></div>
@@ -121,7 +121,7 @@ export default async function LessonPage({ params }: Props) {
 
       {/* (e) Optional extra reading — closed by default */}
       {lesson.goDeeper && (
-        <GoDeeper lesson={lesson.order} className="group max-w-[calc(var(--measure)+3rem)] rounded-lg border-2 border-dashed bg-card p-5 sm:p-6">
+        <GoDeeper lesson={lesson.order} className="group max-w-[calc(var(--measure)+3rem)] rounded-lg border-[1.5px] border-dashed border-line-strong bg-card p-4 sm:p-6">
           <summary className="flex cursor-pointer list-none items-center gap-2 rounded-sm font-display text-lg font-bold [&::-webkit-details-marker]:hidden">
             <Telescope aria-hidden="true" className="size-5 text-primary" />
             Go deeper <span className="text-sm font-normal text-muted-foreground">(optional)</span>
@@ -140,18 +140,18 @@ export default async function LessonPage({ params }: Props) {
     <article className="flex flex-col gap-8 sm:gap-[var(--space-section)]">
       {/* Compact header so the "Try it" activity is on the first screen */}
       <header>
-        <Link href="/" className="inline-flex items-center gap-1 rounded-sm text-sm font-semibold text-primary hover:underline">
+        <Link href="/" className="inline-flex min-h-11 items-center gap-1 rounded-sm text-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
           <ArrowLeft aria-hidden="true" className="size-4" /> All lessons
         </Link>
-        <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+        <p className="mt-3 flex items-center gap-2 text-[13px] font-semibold tracking-[0.02em] text-muted-foreground">
           <span>Lesson {lesson.label}</span>
           <span aria-hidden="true">·</span>
           <Clock aria-hidden="true" className="size-4" />
           <span>{lesson.minutes} min</span>
         </p>
         {lesson.premium && (
-          <Badge variant="progress" className="mt-2">
-            <Crown aria-hidden="true" className="size-3.5" /> Premium · free during the beta
+          <Badge variant="premium" className="mt-2">
+            <Crown aria-hidden="true" className="size-3.5" /> Premium · free in beta
           </Badge>
         )}
         {lesson.draft && (
@@ -159,7 +159,7 @@ export default async function LessonPage({ params }: Props) {
             Draft: test page, not on the home page
           </Badge>
         )}
-        <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">{lesson.title}</h1>
+        <h1 className="mt-1 text-[28px] font-extrabold leading-9 sm:text-3xl">{lesson.title}</h1>
         <DoneMark lesson={lesson.order} className="mt-2" />
         {lesson.intro &&
           (chain.length > 0 ? (

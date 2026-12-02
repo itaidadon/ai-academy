@@ -3,13 +3,15 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-pill px-3 py-0.5 text-xs font-semibold",
+  "inline-flex items-center gap-1 rounded-pill px-2.5 py-0.5 text-[13px] font-bold",
   {
     variants: {
       variant: {
         default: "bg-secondary text-secondary-foreground",
+        // "New" tag: gold fill, on-gold text. Premium tag: gold edge on gold-soft.
         progress: "bg-progress text-progress-foreground",
-        outline: "border text-muted-foreground",
+        premium: "border border-gold bg-progress-soft text-gold",
+        outline: "border border-line-strong text-muted-foreground",
         placeholder: "border border-dashed border-retry text-retry",
       },
     },

@@ -12,7 +12,7 @@ export type VaultGroup = { unit: number; title: string; words: (VaultWord & { le
 
 /**
  * The Word vault. A word unlocks when its lesson is finished on this device. Locked words show
- * their name and "Unlocks in 2.3"; their meaning stays hidden. Tap a word to open its refresher.
+ * their name and "Learn it in 2.3"; their meaning stays hidden. Tap a word to open its refresher.
  */
 export function VaultList({ groups }: { groups: VaultGroup[] }) {
   const done = useDoneLessons();
@@ -43,14 +43,13 @@ export function VaultList({ groups }: { groups: VaultGroup[] }) {
 
   return (
     <div className="grid gap-8">
-      <div className="max-w-[calc(var(--measure)+3rem)] rounded-lg border bg-card p-4 shadow-card sm:p-5">
-        <p className="font-display text-lg font-bold">{done ? `${unlocked} of ${all.length} words unlocked` : `${all.length} words`}</p>
-        <Progress value={all.length ? (unlocked / all.length) * 100 : 0} label={`Words unlocked: ${unlocked} of ${all.length}`} className="mt-3" />
-        <p className="mt-2 text-sm text-muted-foreground">Finish a lesson to unlock its words. Saved on this device only.</p>
+      <div className="max-w-[calc(var(--measure)+3rem)]">
+        <Progress value={all.length ? (unlocked / all.length) * 100 : 0} label={`Words unlocked: ${unlocked} of ${all.length}`} />
+        <p className="mt-2 text-sm font-semibold text-muted-foreground">{done ? `${unlocked} of ${all.length} words unlocked` : `${all.length} words`}</p>
       </div>
 
       <div className="max-w-[calc(var(--measure)+3rem)]">
-        <label htmlFor="vault-search" className="font-semibold">
+        <label htmlFor="vault-search" className="text-sm font-bold">
           Find a word
         </label>
         <div className="relative mt-1">
@@ -62,7 +61,7 @@ export function VaultList({ groups }: { groups: VaultGroup[] }) {
             onChange={(e) => setQuery(e.target.value)}
             autoComplete="off"
             placeholder="For example: model"
-            className="min-h-11 w-full rounded-md border-2 border-input bg-background py-2 pl-10 pr-3"
+            className="min-h-12 w-full rounded-md border-[1.5px] border-line-strong bg-card py-2 pl-10 pr-3"
           />
         </div>
         <p aria-live="polite" className="mt-1 text-sm text-muted-foreground">
@@ -72,25 +71,27 @@ export function VaultList({ groups }: { groups: VaultGroup[] }) {
 
       {shown.map((g) => (
         <section key={g.unit} aria-labelledby={`vault-unit-${g.unit}`}>
-          <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Unit {g.unit}</p>
-          <h2 id={`vault-unit-${g.unit}`} className="mt-1 text-xl font-bold">
-            {g.title}
+          <h2 id={`vault-unit-${g.unit}`} className="font-sans text-[13px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+            Unit {g.unit} · {g.title}
           </h2>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {g.words.map((w) => {
               const open = isOpen(w);
               return (
                 <li key={w.id}>
-                  <details id={`word-${w.id}`} className={cn("group rounded-lg border bg-card shadow-card", open ? "" : "border-dashed bg-muted/40")}>
-                    <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg p-3 [&::-webkit-details-marker]:hidden">
+                  <details
+                    id={`word-${w.id}`}
+                    className={cn("group rounded-md border", open ? "border-border bg-card shadow-card" : "border-dashed border-line-strong bg-surface-sunken")}
+                  >
+                    <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-md px-4 py-3 [&::-webkit-details-marker]:hidden">
                       {open ? <BookOpen aria-hidden="true" className="size-4 shrink-0 text-primary" /> : <Lock aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />}
-                      <span className="font-semibold">{w.term}</span>
-                      <span className="ml-auto shrink-0 text-sm text-muted-foreground">{open ? `Lesson ${w.label}` : `Unlocks in ${w.label}`}</span>
+                      <span className={cn("vault-term font-display text-lg font-bold", !open && "text-muted-foreground")}>{w.term}</span>
+                      <span className={cn("ml-auto shrink-0 text-sm", open ? "text-muted-foreground" : "font-bold text-brand-ink")}>{open ? `Lesson ${w.label}` : `Learn it in ${w.label}`}</span>
                       <span aria-hidden="true" className="text-muted-foreground transition-transform group-open:rotate-45">
                         +
                       </span>
                     </summary>
-                    <div className="border-t px-3 pb-3 pt-2">
+                    <div className={cn("border-t px-4 pb-3 pt-2", !open && "border-dashed border-line-strong")}>
                       {open ? (
                         <>
                           <p>{w.short}</p>
@@ -102,7 +103,7 @@ export function VaultList({ groups }: { groups: VaultGroup[] }) {
                           )}
                           <Link
                             href={`/lessons/${w.lessonSlug}`}
-                            className="mt-2 inline-flex min-h-11 items-center gap-1 rounded-sm font-semibold text-primary underline underline-offset-4 hover:no-underline"
+                            className="mt-2 inline-flex min-h-11 items-center gap-1 rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline"
                           >
                             Review lesson {w.label}: {w.lessonTitle} <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
                           </Link>
@@ -112,7 +113,7 @@ export function VaultList({ groups }: { groups: VaultGroup[] }) {
                           <p>Finish lesson {w.label} to unlock this word.</p>
                           <Link
                             href={`/lessons/${w.lessonSlug}`}
-                            className="mt-1 inline-flex min-h-11 items-center gap-1 rounded-sm font-semibold text-primary underline underline-offset-4 hover:no-underline"
+                            className="mt-1 inline-flex min-h-11 items-center gap-1 rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline"
                           >
                             Go to lesson {w.label}: {w.lessonTitle} <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
                           </Link>

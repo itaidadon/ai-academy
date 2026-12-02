@@ -25,16 +25,16 @@ export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try
   return (
     <section
       aria-labelledby={titleId}
-      className={cn("rounded-lg border-2 p-4 sm:p-6", place === "try" ? "border-progress bg-progress-soft" : "border-retry bg-retry-soft")}
+      className={cn("rounded-lg border-[1.5px] p-4 sm:p-6", place === "try" ? "border-line-strong bg-card shadow-card" : "border-retry bg-retry-soft")}
     >
       <div className="flex items-center gap-2">
-        <Icon aria-hidden="true" className={cn("size-5", place === "try" ? "text-progress-foreground dark:text-progress" : "text-retry")} />
-        <h2 id={titleId} className="text-xl font-bold">{title}</h2>
+        <Icon aria-hidden="true" className={cn("size-5", place === "try" ? "text-primary" : "text-retry")} />
+        <h2 id={titleId} className="text-[21px] font-bold leading-7">{title}</h2>
       </div>
       <p className="mt-2 max-w-[var(--measure)]">{tryIt.prompt}</p>
 
       <div className="mt-4 flex items-center gap-3">
-        <Progress value={(sorted / total) * 100} label="Cards sorted" className="bg-card" />
+        <Progress value={(sorted / total) * 100} label="Cards sorted" />
         <span className="shrink-0 text-sm font-semibold tabular-nums">
           {sorted}/{total} sorted
         </span>
@@ -48,7 +48,7 @@ export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try
             <li
               key={item.id}
               className={cn(
-                "flex flex-col rounded-md border-2 bg-card p-3 transition-colors",
+                "flex flex-col rounded-md border-[1.5px] border-border bg-surface-raised p-3 transition-colors",
                 chosen && (isRight ? "border-success" : "border-retry")
               )}
             >
@@ -61,11 +61,12 @@ export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try
                       key={bin.key}
                       type="button"
                       size="sm"
-                      variant={selected ? "default" : "outline"}
+                      variant="outline"
                       aria-pressed={selected}
                       onClick={() => setChoices((c) => ({ ...c, [item.id]: bin.key }))}
-                      className="h-auto whitespace-normal px-3 py-1.5 text-center leading-tight"
+                      className={cn("h-auto whitespace-normal px-3 py-1.5 text-center leading-tight", selected && "border-primary bg-brand-soft hover:bg-brand-soft")}
                     >
+                      {selected && <Check aria-hidden="true" className="text-primary" />}
                       {bin.label}
                     </Button>
                   );

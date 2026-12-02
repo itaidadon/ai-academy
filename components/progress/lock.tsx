@@ -59,7 +59,7 @@ export function LockGate({ chain, kind, children }: { chain: ChainLesson[]; kind
         ))}
       </ol>
       <p className="mt-4">
-        <Link href="/" className="inline-flex min-h-11 items-center gap-1 rounded-sm font-semibold text-primary underline underline-offset-4 hover:no-underline">
+        <Link href="/" className="inline-flex min-h-11 items-center gap-1 rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
           <ArrowLeft aria-hidden="true" className="size-4" /> Back to all lessons
         </Link>
       </p>
@@ -159,9 +159,9 @@ export function UnitProgress({ lessons }: { lessons: number[] }) {
   const count = done ? lessons.filter((n) => done.includes(n)).length : 0;
   const total = lessons.length;
   return (
-    <div className="mt-3 flex max-w-sm items-center gap-3">
+    <div className="mt-1 flex max-w-sm flex-col gap-2">
       <Progress value={total ? (count / total) * 100 : 0} label={`Lessons done in this unit: ${count} of ${total}`} />
-      <span className="shrink-0 text-sm font-semibold tabular-nums">{done ? `${count} of ${total} done` : `${total} lessons`}</span>
+      <span className="shrink-0 text-[13px] font-bold tabular-nums text-muted-foreground">{done ? `${count} of ${total} done` : `${total} lessons`}</span>
     </div>
   );
 }
@@ -182,7 +182,7 @@ export function NextNav({ href, label, chain }: { href: string; label: string; c
           <Link
             href={href}
             aria-describedby={missing.length > 0 ? noteId : undefined}
-            className="group inline-flex min-h-11 max-w-full items-center gap-2 rounded-md bg-primary px-5 py-2.5 font-semibold text-primary-foreground hover:bg-primary/90"
+            className="group inline-flex min-h-11 max-w-full items-center gap-2 rounded-md bg-primary px-5 py-2.5 font-bold text-primary-foreground shadow-glow-brand hover:bg-primary/90"
           >
             <span>{label}</span>
             <ArrowRight aria-hidden="true" className="size-4 shrink-0 transition-transform group-hover:translate-x-1" />
@@ -193,7 +193,7 @@ export function NextNav({ href, label, chain }: { href: string; label: string; c
             </p>
           )}
         </div>
-        <Link href="/" className="inline-flex min-h-11 items-center gap-1 rounded-sm font-semibold text-primary underline underline-offset-4 hover:no-underline">
+        <Link href="/" className="inline-flex min-h-11 items-center gap-1 rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
           <ArrowLeft aria-hidden="true" className="size-4" /> All lessons
         </Link>
       </div>

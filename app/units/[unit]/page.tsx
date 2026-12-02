@@ -8,6 +8,8 @@ import { nextAfterUnit } from "@/lib/locks";
 import { Quiz } from "@/components/lesson/quiz";
 import { NextNav, UnitProgress } from "@/components/progress/lock";
 import { BuiltText } from "@/components/unit/built-text";
+import { UnitWords } from "@/components/unit/unit-words";
+import { getVaultWords } from "@/lib/glossary";
 import { Badge } from "@/components/ui/badge";
 
 // One summary page per unit, built ahead of time: /units/1, /units/2, ...
@@ -33,31 +35,35 @@ export default async function UnitSummaryPage({ params }: Props) {
   const u = getUnit(Number((await params).unit));
   if (!u) notFound();
   const next = nextAfterUnit(u.unit);
-  const first = getAllLessons().find((l) => l.order === u.lessons[0])!;
+  const lessons = getAllLessons();
+  const vault = getVaultWords();
+  const first = lessons.find((l) => l.order === u.lessons[0])!;
   const start = { href: `/lessons/${first.slug}`, label: first.label };
 
   return (
     <article className="flex flex-col gap-8 sm:gap-[var(--space-section)]">
       <header>
-        <Link href="/" className="inline-flex items-center gap-1 rounded-sm text-sm font-semibold text-primary hover:underline">
+        <Link href="/" className="inline-flex min-h-11 items-center gap-1 rounded-sm text-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
           <ArrowLeft aria-hidden="true" className="size-4" /> All lessons
         </Link>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Unit {u.unit} summary</p>
+        <div className="mt-3 flex flex-col gap-2 rounded-lg bg-brand-soft p-4 sm:p-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Unit {u.unit} summary</p>
           {u.premium && (
-            <Badge variant="progress">
-              <Crown aria-hidden="true" className="size-3.5" /> Premium · free during the beta
+            <Badge variant="premium">
+              <Crown aria-hidden="true" className="size-3.5" /> Premium · free in beta
             </Badge>
           )}
         </div>
-        <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">{u.title}</h1>
+        <h1 className="text-[26px] font-extrabold leading-8 sm:text-3xl">{u.title}</h1>
+        <p>You&apos;ve reached the end of unit {u.unit}.</p>
         <UnitProgress lessons={u.lessons} />
-        <p className="mt-3 text-lg">You&apos;ve reached the end of unit {u.unit}.</p>
+        </div>
       </header>
 
       {u.learned && (
-        <section aria-labelledby="learned-title">
-          <h2 id="learned-title" className="flex items-center gap-2 text-xl font-bold">
+        <section aria-labelledby="learned-title" className="max-w-[calc(var(--measure)+3rem)] rounded-lg border bg-card p-4 shadow-card sm:p-6">
+          <h2 id="learned-title" className="flex items-center gap-2 text-[21px] font-bold leading-7">
             <Lightbulb aria-hidden="true" className="size-5 text-primary" /> What you learned
           </h2>
           <div className="mt-3">
@@ -67,8 +73,8 @@ export default async function UnitSummaryPage({ params }: Props) {
       )}
 
       {u.built && (
-        <section aria-labelledby="built-title" className="max-w-[calc(var(--measure)+3rem)] rounded-lg border-2 border-progress bg-progress-soft p-5 sm:p-6">
-          <h2 id="built-title" className="flex items-center gap-2 text-xl font-bold">
+        <section aria-labelledby="built-title" className="max-w-[calc(var(--measure)+3rem)] rounded-lg border-2 border-gold bg-progress-soft p-5 sm:p-6">
+          <h2 id="built-title" className="flex items-center gap-2 text-[21px] font-bold leading-7">
             <Hammer aria-hidden="true" className="size-5" /> What you built
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">Your own numbers, from this device.</p>
@@ -81,20 +87,20 @@ export default async function UnitSummaryPage({ params }: Props) {
       {u.recap.length > 0 && <Quiz questions={u.recap} title="Recap check" completeText={`All ${u.recap.length} right. Nice recap!`} />}
 
       {u.words.length > 0 && (
-        <section aria-labelledby="words-title">
-          <h2 id="words-title" className="flex items-center gap-2 text-xl font-bold">
-            <BookOpen aria-hidden="true" className="size-5 text-primary" /> Words you know
+        <section aria-labelledby="words-title" className="max-w-[calc(var(--measure)+3rem)] rounded-lg border bg-card p-4 shadow-card sm:p-6">
+          <h2 id="words-title" className="flex items-center gap-2 text-[21px] font-bold leading-7">
+            <BookOpen aria-hidden="true" className="size-5 text-primary" /> Words from this unit
           </h2>
-          <dl className="mt-3 grid max-w-[calc(var(--measure)+3rem)] gap-3">
-            {u.words.map((w) => (
-              <div key={w.term} className="rounded-md border bg-card p-3">
-                <dt className="font-bold">{w.term}</dt>
-                <dd className="text-muted-foreground">{w.meaning}</dd>
-              </div>
-            ))}
-          </dl>
+          <UnitWords
+            words={u.words.map((w) => {
+              // The vault word with the same name says which lesson teaches it.
+              const v = vault.find((x) => x.term.toLowerCase() === w.term.toLowerCase());
+              const l = v ? lessons.find((x) => x.order === v.lesson) : undefined;
+              return { ...w, lesson: l ? l.order : null, label: l ? l.label : null, slug: l ? l.slug : null };
+            })}
+          />
           <p className="mt-3">
-            <Link href="/vault" className="inline-flex min-h-11 items-center gap-1 rounded-sm font-semibold text-primary underline underline-offset-4 hover:no-underline">
+            <Link href="/vault" className="inline-flex min-h-11 items-center gap-1 rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
               See all your words in the Word vault <MoveRight aria-hidden="true" className="size-4" />
             </Link>
           </p>
@@ -102,8 +108,8 @@ export default async function UnitSummaryPage({ params }: Props) {
       )}
 
       {u.next && (
-        <section aria-labelledby="next-title">
-          <h2 id="next-title" className="flex items-center gap-2 text-xl font-bold">
+        <section aria-labelledby="next-title" className="max-w-[calc(var(--measure)+3rem)]">
+          <h2 id="next-title" className="flex items-center gap-2 text-[21px] font-bold leading-7">
             <MoveRight aria-hidden="true" className="size-5 text-primary" /> What&apos;s next
           </h2>
           <div className="mt-3">
@@ -116,7 +122,7 @@ export default async function UnitSummaryPage({ params }: Props) {
         <NextNav {...next} />
       ) : (
         <p>
-          <Link href="/" className="inline-flex min-h-11 items-center gap-1 rounded-sm font-semibold text-primary underline underline-offset-4 hover:no-underline">
+          <Link href="/" className="inline-flex min-h-11 items-center gap-1 rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
             <ArrowLeft aria-hidden="true" className="size-4" /> All lessons
           </Link>
         </p>

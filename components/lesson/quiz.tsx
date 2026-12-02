@@ -27,8 +27,8 @@ function Feedback({ result }: { result: Result | null }) {
       {result && (
         <div
           className={cn(
-            "mt-3 flex gap-2 rounded-md p-3 text-base",
-            result.correct ? "bg-success-soft" : "bg-retry-soft"
+            "mt-3 flex gap-2 rounded-md border-[1.5px] p-3 text-base",
+            result.correct ? "border-success bg-success-soft" : "border-retry bg-retry-soft"
           )}
         >
           {result.correct ? (
@@ -38,7 +38,7 @@ function Feedback({ result }: { result: Result | null }) {
           )}
           <p>
             <strong className={result.correct ? "text-success" : "text-retry"}>
-              {result.correct ? "Correct! " : "Not quite. "}
+              {result.correct ? "Right. " : "Not quite. "}
             </strong>
             {result.explanation}
           </p>
@@ -79,11 +79,14 @@ function ChoiceQ({ q, onResult }: { q: ChoiceQuestion; onResult: (r: Result | nu
                 onResult({ correct: o.correct, explanation: o.why });
               }}
               className={cn(
-                "min-h-11 rounded-md border-2 bg-card px-4 py-2 text-left transition-colors hover:bg-muted",
-                selected && (o.correct ? "border-success bg-success-soft" : "border-retry bg-retry-soft")
+                "flex min-h-11 items-center gap-2 rounded-md border-[1.5px] border-line-strong bg-card px-4 py-3 text-left font-semibold transition-colors hover:bg-surface-raised",
+                selected && (o.correct ? "border-success bg-success-soft hover:bg-success-soft" : "border-retry bg-retry-soft hover:bg-retry-soft")
               )}
             >
-              {o.text}
+              {selected && (o.correct
+                ? <CheckCircle2 aria-hidden="true" className="size-5 shrink-0 text-success" />
+                : <RotateCcw aria-hidden="true" className="size-5 shrink-0 text-retry" />)}
+              <span>{o.text}</span>
             </button>
           );
         })}
@@ -178,9 +181,9 @@ export function Quiz({ questions, lesson, title = "Quick check", completeText }:
     <section aria-labelledby="quiz-title">
       {/* With JavaScript off there's no shuffle, so show the options in their normal order. */}
       <noscript dangerouslySetInnerHTML={{ __html: "<style>.quiz-options{visibility:visible!important}</style>" }} />
-      <h2 id="quiz-title" className="text-xl font-bold">{title}</h2>
+      <h2 id="quiz-title" className="text-[21px] font-bold leading-7">{title}</h2>
       <p className="mt-1 text-muted-foreground">
-        {total} questions. No timer, no lives — retry as often as you like.
+        {total} questions. No timer, no lives. Retry as often as you like.
       </p>
       <div className="mt-3 flex items-center gap-3">
         <Progress value={(correct / total) * 100} label="Questions answered correctly" />
@@ -191,7 +194,7 @@ export function Quiz({ questions, lesson, title = "Quick check", completeText }:
 
       <ol key={round} className="mt-5 grid gap-4">
         {questions.map((q, i) => (
-          <li key={q.id} className="rounded-lg border bg-card p-4 shadow-card sm:p-5">
+          <li key={q.id} className="rounded-lg border bg-card p-4 shadow-card sm:p-6">
             <p className="font-semibold">
               <span className="text-muted-foreground">{i + 1}. </span>
               {q.question}
@@ -207,7 +210,7 @@ export function Quiz({ questions, lesson, title = "Quick check", completeText }:
 
       <div aria-live="polite" className="mt-4 flex flex-wrap items-center gap-3">
         {correct === total && total > 0 && (
-          <p className="rounded-pill bg-progress px-4 py-2 font-semibold text-progress-foreground">
+          <p className="rounded-md bg-success-soft px-4 py-2 font-bold text-foreground ring-[1.5px] ring-success">
             {completeText ?? `All ${total} right — lesson complete!`}
           </p>
         )}

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
+import { TabBar } from "@/components/nav/tab-bar";
 import { AgeGate } from "@/components/age/age-gate";
 import { FooterAge } from "@/components/age/footer-age";
 import { RewardsHost } from "@/components/rewards/rewards-host";
@@ -48,20 +49,21 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <AgeGate />
         <RewardsHost units={rewardUnits} badges={allBadges(rewardUnits)} />
         <div id="site-content">
-          <main id="main" className="mx-auto max-w-5xl px-[var(--space-page)] pb-20 pt-8 sm:px-8 sm:pt-12">
+          <main id="main" className="mx-auto max-w-5xl px-[var(--space-page)] pb-16 pt-6 sm:px-8 sm:pt-10">
             {children}
           </main>
-          <footer className="border-t px-[var(--space-page)] py-6 text-center text-sm text-muted-foreground">
+          <footer className="border-t px-[var(--space-page)] pb-24 pt-6 text-center text-sm text-muted-foreground sm:pb-6">
             {PRODUCT_NAME} · beta preview ·{" "}
-            <Link href="/about" className="inline-flex min-h-11 items-center rounded-sm px-1 font-semibold text-primary underline underline-offset-4 hover:no-underline">
+            <Link href="/about" className="inline-flex min-h-11 items-center rounded-sm px-1 font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
               About
             </Link>
             ·{" "}
-            <Link href="/privacy" className="inline-flex min-h-11 items-center rounded-sm px-1 font-semibold text-primary underline underline-offset-4 hover:no-underline">
+            <Link href="/privacy" className="inline-flex min-h-11 items-center rounded-sm px-1 font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
               Privacy
             </Link>
             <FooterAge />
           </footer>
+          <TabBar />
         </div>
       </body>
     </html>
