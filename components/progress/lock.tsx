@@ -3,9 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Lock } from "lucide-react";
-import { useDoneLessons, useProjectStatus } from "@/lib/progress-client";
+import { useDoneLessons } from "@/lib/progress-client";
 import { Progress } from "@/components/ui/progress";
-import { missingLessons, needsLabel, thenList, type ProjectStatus } from "@/lib/progress";
+import { missingLessons, needsLabel, thenList } from "@/lib/progress";
 import type { ChainLesson, Needed } from "@/lib/locks";
 
 
@@ -123,33 +123,6 @@ export function CardCheck({ lesson }: { lesson: number }) {
       </span>
       Done
     </span>
-  );
-}
-
-const STATUS_TEXT: Record<ProjectStatus, string> = { "not started": "not started", "in progress": "in progress", done: "done" };
-
-/** Top of the home page: "4 of 12 lessons done", a progress bar, and project status. */
-export function ProgressSummary({ lessons, project }: { lessons: number[]; project?: { label: string; storageKey: string; doneCount: number } }) {
-  const done = useDoneLessons();
-  const status = useProjectStatus(project?.storageKey ?? "", project?.doneCount ?? 0);
-  const count = done ? lessons.filter((n) => done.includes(n)).length : 0;
-  const total = lessons.length;
-  return (
-    <section aria-labelledby="progress-title" className="mt-8 max-w-[calc(var(--measure)+3rem)] rounded-lg border bg-card p-4 shadow-card sm:p-5">
-      <h2 id="progress-title" className="sr-only">Your progress</h2>
-      <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <span className="font-display text-lg font-bold">
-          {done ? `${count} of ${total} lessons done` : `${total} lessons`}
-        </span>
-        {project && done && status && (
-          <span className="text-sm text-muted-foreground">
-            {project.label}: <strong className="font-semibold text-foreground">{STATUS_TEXT[status]}</strong>
-          </span>
-        )}
-      </p>
-      <Progress value={total ? (count / total) * 100 : 0} label={`Lessons done: ${count} of ${total}`} className="mt-3" />
-      <p className="mt-2 text-sm text-muted-foreground">Saved on this device only.</p>
-    </section>
   );
 }
 
