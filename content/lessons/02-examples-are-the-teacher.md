@@ -69,7 +69,7 @@ quiz:
         why: "A model can't try harder. It does the same sums every time. Only new examples change what it has learned."
   - question: "The examples a model learns from are called its ____ data."
     type: text
-    answers: ["training", "train", "training data", "train data"]
+    answers: ["training", "train", "training data", "train data", "training set", "train set", "training examples"]
     explanation: "Training data is the set of labeled examples a model learns from. If something is missing from it, the model has a blind spot."
 ---
 

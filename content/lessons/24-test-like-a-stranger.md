@@ -79,7 +79,7 @@ quiz:
         why: "That's a vague prompt (lesson 4.1). It doesn't say what's wrong."
   - question: "A mistake that makes an app work wrong is called a ____."
     type: text
-    answers: ["bug", "bugs", "a bug", "glitch", "error"]
+    answers: ["bug", "bugs", "a bug", "glitch", "error", "glitches", "errors", "defect", "software bug"]
     explanation: "A bug. Testing like a stranger is how you find bugs before other people do."
 ---
 

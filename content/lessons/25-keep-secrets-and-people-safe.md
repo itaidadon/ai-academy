@@ -14,21 +14,27 @@ tryIt:
     never: "Never"
   items:
     - text: "The question: pizza or tacos?"
+      icon: question-pizza-tacos
       answer: safe
       why: "That's the whole point of the poll. Everyone is meant to see it."
     - text: "A free-text comment box"
+      icon: comment-box
       answer: never
       why: "People will type anything, including names and other personal details. Leave it out."
     - text: "A box asking for your name"
+      icon: name-box
       answer: never
       why: "The poll doesn't need names. Don't collect personal data you don't need."
     - text: "A secret key"
+      icon: secret-key
       answer: never
       why: "Secret keys never go in code or in a chat (lesson 2.4). Anyone who reads the page could use it."
     - text: "A public key"
+      icon: public-key
       answer: safe
       why: "A public key is meant to go in a web page. What it can do should depend on the rules you set, so check them."
     - text: "The vote totals"
+      icon: vote-totals
       answer: safe
       why: "Totals show no one's name. Sharing them is the point of a poll."
 
@@ -71,7 +77,7 @@ quiz:
         why: "It does stop honest mistakes, like a double tap. It just can't stop cheaters."
   - question: "A key that must never go in your code or in a chat is a ____ key."
     type: text
-    answers: ["secret", "a secret", "secret key", "private"]
+    answers: ["secret", "a secret", "secret key", "private", "private key", "secrets"]
     explanation: "A secret key. A public key is made to sit in a page. A secret key never is."
 ---
 

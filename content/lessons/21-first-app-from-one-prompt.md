@@ -14,21 +14,27 @@ tryIt:
     vague: "Too vague"
   items:
     - text: "Make a fun app"
+      icon: fun-app
       answer: vague
       why: "What kind of app? For who? What should it do? The AI has to guess all of it."
     - text: "Make a web page with one \"Would you rather\" question: pizza or tacos? Two buttons. Show which one I picked."
+      icon: page-one-question
       answer: clear
       why: "It says what to build, what's on the page and what happens when you tap."
     - text: "Make a poll"
+      icon: make-a-poll
       answer: vague
       why: "A poll about what? How many questions? What happens after a vote? The AI will fill the gaps its own way."
     - text: "Make a one-page \"Would you rather\" poll for my friends. One question, two big buttons, and a thank-you message after a vote."
+      icon: poll-for-friends
       answer: clear
       why: "Task, who it's for and what the page should look like. Nothing big is left to guess."
     - text: "Make it cool"
+      icon: make-it-cool
       answer: vague
       why: "\"Cool\" means something different to everyone. Say what you actually want to see."
     - text: "Make a page with one question and two answer buttons. Use big text so it's easy to tap on a phone."
+      icon: big-buttons-phone
       answer: clear
       why: "It names the parts of the page and gives a reason for the big text."
 
@@ -70,7 +76,7 @@ quiz:
         why: "The name isn't the problem. The AI needed to know what the app should do."
   - question: "A clear prompt has four parts: task, context, format and ____."
     type: text
-    answers: ["example", "examples", "an example"]
+    answers: ["example", "examples", "an example", "sample", "samples"]
     explanation: "An example. Task, context, format and example are the four parts of a clear prompt from lesson 2.1."
 ---
 

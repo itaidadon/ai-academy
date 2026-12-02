@@ -14,21 +14,27 @@ tryIt:
     tooMuch: "Too much at once"
   items:
     - text: "Add a second question: beach or mountains?"
+      icon: add-second-question
       answer: small
       why: "One change. If something breaks, you know what caused it."
     - text: "Add 3 questions, change the colors, add a results page and make it work on phones."
+      icon: many-changes
       answer: tooMuch
       why: "Four changes at once. If something breaks, which one did it?"
     - text: "Make the buttons bigger."
+      icon: bigger-buttons
       answer: small
       why: "One change, easy to check: are the buttons bigger, and do they still work?"
     - text: "Redo the whole thing but better."
+      icon: redo-everything
       answer: tooMuch
       why: "That could change everything, including the parts that already worked."
     - text: "Change the thank-you message to \"Thanks! Vote again tomorrow.\""
+      icon: thank-you-message
       answer: small
       why: "One clear change. You can check it in a few seconds."
     - text: "Add sound, a timer, dark mode and a leaderboard."
+      icon: add-everything
       answer: tooMuch
       why: "Lots of new parts at once. Add them one at a time, and test each."
 
@@ -71,7 +77,7 @@ quiz:
         why: "Checking isn't about messages. It's about knowing what each change did."
   - question: "A saved working copy you can go back to is like a save ____ in a game."
     type: text
-    answers: ["point", "points", "save point", "checkpoint", "checkpoints"]
+    answers: ["point", "points", "save point", "checkpoint", "checkpoints", "save points", "savepoint", "savepoints", "save-point", "check point", "check-point", "save state", "save file"]
     explanation: "A save point. Like the versions in a repository (lesson 2.4), it lets you undo a bad change."
 ---
 

@@ -50,15 +50,19 @@ tryIt:
     example: "Example"
   items:
     - text: "Write 3 quiz questions"
+      icon: prompt-task
       answer: task
       why: "This says what to do. That's the task."
     - text: "for a 14-year-old who just learned photosynthesis"
+      icon: prompt-audience
       answer: context
       why: "This says who it's for and what they already know. That's context."
     - text: "as a numbered list, each under 15 words"
+      icon: prompt-format
       answer: format
       why: "This says what the answer should look like. That's the format."
     - text: "Like this: 1. What gas do plants take in?"
+      icon: prompt-example
       answer: example
       why: "This shows one sample, so the AI can copy the style. That's an example."
 
@@ -96,7 +100,7 @@ quiz:
         why: "This answer came from the patterns it learned in training, not a search. The cause was the missing detail in the prompt."
   - question: "An AI reads text in small chunks called ____."
     type: text
-    answers: ["token", "tokens", "a token"]
+    answers: ["token", "tokens", "a token", "subwords", "subword tokens"]
     explanation: "Tokens are small chunks of text, often a word or part of a word. The AI reads your prompt, and writes its answer, one token at a time."
 ---
 

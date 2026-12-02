@@ -55,7 +55,7 @@ quiz:
         why: "The tester never writes rules. It only runs the ones you paste in."
   - question: "Before you add a new rule, ask: would this also fire on a ____ message?"
     type: text
-    answers: ["normal", "real", "everyday", "ok", "normal text", "real text"]
+    answers: ["normal", "real", "everyday", "ok", "normal text", "real text", "regular", "every day", "normal message", "real message", "everyday message", "safe", "harmless", "legit", "legitimate", "genuine", "non-scam"]
     explanation: "A normal message. A rule that also fires on everyday texts will cause false alarms."
 ---
 

@@ -57,6 +57,11 @@ eq("typed: lists that already say 'a token' still match 'token'", isTextAnswerCo
 eq("typed: a wrong answer stays wrong ('training')", isTextAnswerCorrect("training", l4), false);
 eq("typed: 'the' alone isn't an answer", isTextAnswerCorrect("the", ["the test"]), false);
 eq("typed: words that start with 'a' are untouched ('answer' isn't 'nswer')", isTextAnswerCorrect("answer", ["answer"]), true);
+// The real lessons (Writer's widened answers, Dec 2)
+const built = JSON.parse(fs.readFileSync(new URL("../../lib/lessons.generated.json", import.meta.url), "utf8")) as { label: string; quiz: { type: string; answers?: string[] }[] }[];
+const typed = (label: string) => built.find((l) => l.label === label)?.quiz.find((q) => q.type === "text")?.answers ?? [];
+eq("lesson 1.4: 'The test data.' and 'test set' are right", [isTextAnswerCorrect("The test data.", typed("1.4")), isTextAnswerCorrect("test set", typed("1.4"))], [true, true]);
+eq("lesson 2.2: 'open source' is not the answer (open weights)", isTextAnswerCorrect("open source", typed("2.2")), false);
 
 console.log(fails ? `\n${fails} failed` : "\nAll shuffle tests passed");
 process.exit(fails ? 1 : 0);

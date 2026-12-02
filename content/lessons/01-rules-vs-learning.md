@@ -13,27 +13,35 @@ tryIt:
     rule: "Needs a rule"
   items:
     - text: "Spot a cat in a photo"
+      icon: cat-photo
       answer: learn
       why: "There's no simple rule for 'cat'. Cats come in every color, size and pose. Seeing thousands of examples works better."
     - text: "Add up a shopping bill"
+      icon: shopping-bill
       answer: rule
       why: "Adding numbers always works the same way. A plain rule gets it right every time."
     - text: "Guess which song you'll like next"
+      icon: song-pick
       answer: learn
       why: "Taste is fuzzy. Patterns in what you and others played before help a lot."
     - text: "Turn on the lights at 7pm"
+      icon: lights-timer
       answer: rule
       why: "A timer does this exactly. Learning would add nothing."
     - text: "Read a messy handwritten note"
+      icon: handwritten-note
       answer: learn
       why: "Everyone writes differently. Examples of many hands beat any rule you could write."
     - text: "Check a password has 8 or more characters"
+      icon: password-length
       answer: rule
       why: "Counting characters is a clear rule with one right answer."
     - text: "Tell if a banana is ripe from a picture"
+      icon: ripe-banana
       answer: learn
       why: "Ripeness is a fuzzy mix of color and spots. It's easier to learn from many bananas than to write it down."
     - text: "Convert 10 km into miles"
+      icon: km-to-miles
       answer: rule
       why: "One formula, always the same answer."
 
@@ -49,28 +57,36 @@ breaksSort:
     flies: "Flies"
     noFly: "Doesn't fly"
   items:
-    - text: "🐦 Sparrow"
+    - text: "Sparrow"
+      icon: bird-sparrow
       answer: flies
       why: "Wings, and it flies. The rule works here."
-    - text: "🦅 Eagle"
+    - text: "Eagle"
+      icon: bird-eagle
       answer: flies
       why: "Wings, and it flies. The rule works again."
-    - text: "🐧 Penguin"
+    - text: "Penguin"
+      icon: bird-penguin
       answer: noFly
       why: "It has wings but can't fly. It uses them to swim. The rule fails."
     - text: "Ostrich"
+      icon: bird-ostrich
       answer: noFly
       why: "It has wings but is far too heavy to fly. It runs instead. The rule fails."
-    - text: "🦇 Bat"
+    - text: "Bat"
+      icon: bat
       answer: flies
       why: "No feathers, but it has wings and it flies. The rule works, but only by luck."
-    - text: "✈️ Plane"
+    - text: "Plane"
+      icon: plane
       answer: flies
       why: "The rule says yes, but only thanks to the engines. A plane parked at the gate has wings too, and it isn't flying anywhere."
-    - text: "🐔 Chicken"
+    - text: "Chicken"
+      icon: chicken
       answer: flies
       why: "It can flap up for a short hop, so a little. It can't fly far. People argue about this one, and that's the point: rules struggle with fuzzy cases."
-    - text: "🦋 Butterfly"
+    - text: "Butterfly"
+      icon: butterfly
       answer: flies
       why: "Wings, and it flies. The rule works."
 
@@ -87,7 +103,7 @@ quiz:
         why: "Alphabetical order is a clear rule. There is nothing fuzzy to learn."
   - question: "AI learns patterns from lots of ____. (one or two words)"
     type: text
-    answers: ["examples", "example", "data", "training data", "training examples", "training example"]
+    answers: ["examples", "example", "data", "training data", "training examples", "training example", "labeled examples", "labelled examples", "labeled data", "labelled data", "training set", "dataset", "data set", "datasets"]
     explanation: "AI learns from examples, also called data or training data. You show it many cases, and it finds the pattern itself."
   - question: "Why did the rule 'If it has wings, it flies' go wrong?"
     type: choice

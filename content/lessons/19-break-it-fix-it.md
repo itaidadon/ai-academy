@@ -64,7 +64,7 @@ quiz:
         why: "The tester only refuses lines that look like emails, links or phone numbers. A wrong label gets through, so you have to check."
   - question: "Before you add an AI-made example, check that it's labeled ____."
     type: text
-    answers: ["right", "correctly", "correct", "properly", "the right way"]
+    answers: ["right", "correctly", "correct", "properly", "the right way", "accurately", "correct way"]
     explanation: "Labeled right. Is a \"scam:\" line really a scam? One wrong label teaches the model the wrong thing."
 ---
 

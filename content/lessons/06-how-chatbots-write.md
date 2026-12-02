@@ -66,7 +66,7 @@ quiz:
         why: "A model has no wants. It just picks a likely word. Here, the likely word and the true word are different."
   - question: "A chatbot writes by predicting the next ____."
     type: text
-    answers: ["word", "words", "token", "tokens", "next word", "next token", "piece of text", "pieces of text", "word or token"]
+    answers: ["word", "words", "token", "tokens", "next word", "next token", "piece of text", "pieces of text", "word or token", "next words", "next tokens", "piece", "chunk of text", "chunks of text"]
     explanation: "It predicts the next word, or more exactly the next token (a word or a piece of a word), again and again until the answer is done."
 ---
 

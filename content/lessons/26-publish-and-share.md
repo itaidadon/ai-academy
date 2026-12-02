@@ -14,18 +14,23 @@ tryIt:
     cant: "Can't open it"
   items:
     - text: "The friend you sent it to"
+      icon: friend-you-sent
       answer: can
       why: "That's who you meant it for."
     - text: "Anyone your friend forwards it to"
+      icon: friend-forwards
       answer: can
       why: "Anyone with the link can open it. You can't control where it goes next."
     - text: "A stranger who sees the link posted in a big group chat"
+      icon: stranger-sees-post
       answer: can
       why: "Having the link is all it takes. That's how links reach strangers."
     - text: "Your teacher, if a classmate shows them the link"
+      icon: teacher-shown
       answer: can
       why: "Same rule: whoever has the link can open it."
     - text: "Someone who never gets the link"
+      icon: never-gets-link
       answer: cant
       why: "They'd need the link first. But links travel, so share only with people you trust."
 
@@ -76,7 +81,7 @@ quiz:
         why: "The page itself can be taken down. It's the old versions in the history you can't count on removing."
   - question: "On GitHub, a saved version with a short note is called a ____."
     type: text
-    answers: ["commit", "commits", "a commit"]
+    answers: ["commit", "commits", "a commit", "git commit", "git commits"]
     explanation: "A commit: a save point with a short note saying what changed."
 ---
 

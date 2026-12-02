@@ -14,27 +14,35 @@ tryIt:
     act: "Act"
   items:
     - text: "Bump sensor in the front edge"
+      icon: bump-sensor
       answer: sense
       why: "It feels when the vacuum hits a wall or a chair leg."
     - text: "Cliff sensor underneath"
+      icon: cliff-sensor
       answer: sense
       why: "It checks whether the floor suddenly drops away, like at the top of the stairs."
     - text: "Dirt sensor"
+      icon: dirt-sensor
       answer: sense
       why: "It notices when a lot of dirt is being picked up in one spot."
     - text: "A map of the room it builds up"
+      icon: room-map
       answer: decide
       why: "The map is how it keeps track of where it's been and where to go. It's made from what the sensors told it."
     - text: "Choosing the next spot to clean"
+      icon: next-spot
       answer: decide
       why: "This is the thinking step: using the readings and the map to pick what to do."
     - text: "Wheels"
+      icon: wheels
       answer: act
       why: "The wheels move the vacuum where the decide step told it to go."
     - text: "Spinning brushes"
+      icon: spinning-brushes
       answer: act
       why: "The brushes do the actual cleaning."
     - text: "A beep when it gets stuck"
+      icon: stuck-beep
       answer: act
       why: "Beeping is something it does, to tell you it needs help."
 
@@ -86,7 +94,7 @@ quiz:
         why: "A reading can't go below 0, so with the line at 0 the light would never turn on, even at midnight. That swaps one mistake for a worse one."
   - question: "Physical AI follows three steps: sense, decide, ____."
     type: text
-    answers: ["act", "action", "actions", "acts", "acting", "move", "do", "do something"]
+    answers: ["act", "action", "actions", "acts", "acting", "move", "do", "do something", "take action", "taking action", "react", "respond"]
     explanation: "Sense, decide, act. It reads the world with sensors, decides what's going on, then does something: moves, beeps or lights up."
 ---
 

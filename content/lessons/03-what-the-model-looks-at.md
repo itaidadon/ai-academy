@@ -63,7 +63,7 @@ quiz:
         why: "With no dogs at all, the model can't learn the difference between the two animals."
   - question: "When a model learns an easy but wrong clue, it's called ____ learning."
     type: text
-    answers: ["shortcut", "shortcut learning", "short cut", "short-cut", "short cut learning", "short-cut learning", "shortcuts"]
+    answers: ["shortcut", "shortcut learning", "short cut", "short-cut", "short cut learning", "short-cut learning", "shortcuts", "short cuts"]
     explanation: "Shortcut learning is when a model finds an easy clue that happens to work on its training data, but isn't the thing we actually care about."
 ---
 

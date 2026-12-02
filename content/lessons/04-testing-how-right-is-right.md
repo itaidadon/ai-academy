@@ -65,7 +65,7 @@ quiz:
         why: "It blocks nothing at all. Its problem is the opposite: it lets the scam straight through."
   - question: "Examples the model never saw during training, used to check how well it works, are called ____ data."
     type: text
-    answers: ["test", "testing", "test data", "testing data", "unseen", "unseen data", "new", "new data", "held-out", "held out"]
+    answers: ["test", "testing", "test data", "testing data", "unseen", "unseen data", "new", "new data", "held-out", "held out", "test set", "testing set", "test sets", "testing sets", "test examples", "held-out data", "held out data", "held-out set", "held out set", "holdout", "hold-out", "holdout data", "hold-out data", "holdout set", "unseen examples", "new examples"]
     explanation: "Test data is kept apart from training, so the model can't have memorized it. It shows how the model does on new cases, like the real world."
 ---
 

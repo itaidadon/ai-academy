@@ -14,27 +14,35 @@ tryIt:
     trick: "Trick question"
   items:
     - text: "Water boils at 100 °C (212 °F) at sea level."
+      icon: water-boils
       answer: fine
       why: "A basic fact that appears the same way in a huge amount of text. Chatbots usually get these right."
     - text: "A good word for 'happy' is 'glad'."
+      icon: similar-words
       answer: fine
       why: "Low stakes, and easy for you to judge yourself. If it's a bit off, nothing bad happens."
     - text: "Here are 3 books about robots, with the page number of each best quote."
+      icon: book-list
       answer: check
       why: "Chatbots often invent book titles, quotes and page numbers that look real. Look each one up before you use it."
     - text: "That rash is nothing to worry about."
+      icon: first-aid
       answer: check
       why: "Health advice can matter a lot, and the chatbot can't see you. Ask a parent, a pharmacist or a doctor."
     - text: "The bus to the stadium leaves at 6:12 tonight."
+      icon: bus-time
       answer: check
       why: "A chatbot can't know today's live times unless it searched for them. Check the bus company's app or schedule."
     - text: "Einstein won the 1950 World Cup with a header."
+      icon: trophy-question
       answer: trick
       why: "Einstein was a physicist, not a soccer player. The question had a false idea built in, and the chatbot went along with it."
     - text: "The winner of the 2032 Olympics was..."
+      icon: future-calendar
       answer: trick
       why: "That's in the future. Nobody can know it yet, so any answer is made up."
     - text: "7 × 8 = 56."
+      icon: times-table
       answer: fine
       why: "Simple and easy to check in your head. Chatbots can slip on long sums, though, so check those."
 
@@ -80,7 +88,7 @@ quiz:
         why: "Easy to check in your head in a second. Long sums are a different story, but this one is simple."
   - question: "When an AI makes up a false answer that sounds real, it's called a ____."
     type: text
-    answers: ["hallucination", "hallucinations", "a hallucination", "hallucinating", "hallucinate", "hallucinated", "confabulation", "made up answer", "made-up answer", "made up", "made-up", "making things up", "making stuff up"]
+    answers: ["hallucination", "hallucinations", "a hallucination", "hallucinating", "hallucinate", "hallucinated", "confabulation", "made up answer", "made-up answer", "made up", "made-up", "making things up", "making stuff up", "confabulations", "made-up answers", "made up answers", "making it up"]
     explanation: "It's called a hallucination: a fluent, confident answer that isn't true. It happens because the chatbot picks likely words, not checked facts."
 ---
 

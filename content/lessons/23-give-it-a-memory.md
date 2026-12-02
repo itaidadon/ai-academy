@@ -14,21 +14,27 @@ tryIt:
     shared: "Shared by everyone"
   items:
     - text: "Your friend's phone sees your vote"
+      icon: friend-sees-vote
       answer: shared
       why: "Only a shared database can show your vote on someone else's device."
     - text: "The votes vanish when you open the poll on your phone"
+      icon: votes-vanish
       answer: browser
       why: "Votes saved in one browser stay on that device. Your phone has its own, empty copy."
     - text: "Your class sees one total for everyone"
+      icon: class-total
       answer: shared
       why: "One total for everyone means every vote goes to the same place: a shared database."
     - text: "Works with no extra account"
+      icon: no-extra-account
       answer: browser
       why: "Saving in the browser is free and needs no sign-up. A shared database needs an account."
     - text: "Only you see your votes"
+      icon: only-you-see
       answer: browser
       why: "The votes never leave your device, so no one else sees them."
     - text: "Each vote has to travel to a database on the internet"
+      icon: vote-to-database
       answer: shared
       why: "To be shared, a vote has to be stored somewhere everyone's device can reach."
 
@@ -73,9 +79,9 @@ quiz:
         why: "Any browser only saves for its own device. You need somewhere shared."
       - text: "A repository"
         why: "A repository keeps versions of your code, not your voters' answers."
-  - question: "Information that's still there after you close the page, like vote totals, is kept in a ____."
+  - question: "To show one vote total to everyone, on every device, the votes are kept on a server in a ____."
     type: text
-    answers: ["database", "databases", "a database", "data base"]
+    answers: ["database", "databases", "a database", "data base", "data bases", "db"]
     explanation: "A database. It remembers things after you close the page (lesson 2.4)."
 ---
 

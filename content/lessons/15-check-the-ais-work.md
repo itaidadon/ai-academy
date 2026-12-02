@@ -38,7 +38,7 @@ quiz:
         why: "It helped here: 5 false alarms became 3. Lower the other broad rules too and you get 0."
   - question: "A rule that fires on lots of normal messages, like free = 3, is too ____."
     type: text
-    answers: ["broad", "general", "wide", "vague", "common", "too broad"]
+    answers: ["broad", "general", "wide", "vague", "common", "too broad", "too general", "too wide", "generic", "too generic"]
     explanation: "Too broad. It catches scams, but it also catches everyday messages that use the same word."
 ---
 

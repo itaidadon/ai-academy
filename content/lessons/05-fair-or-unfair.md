@@ -80,7 +80,7 @@ quiz:
         why: "One pet tells you about one pet. If your dog is big, you'd never find out it locks out small ones."
   - question: "When an AI treats some groups worse because of its data, we call it ____."
     type: text
-    answers: ["bias", "biased", "unfair", "unfairness", "data bias", "ai bias", "algorithmic bias", "unfair bias", "a bias"]
+    answers: ["bias", "biased", "unfair", "unfairness", "data bias", "ai bias", "algorithmic bias", "unfair bias", "a bias", "biases", "discrimination"]
     explanation: "Bias means the AI is unfair to some groups. It usually comes from the data, for example when one group is rare in the training examples."
 ---
 

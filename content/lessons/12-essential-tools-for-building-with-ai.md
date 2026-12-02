@@ -14,27 +14,35 @@ tryIt:
     database: "Database"
   items:
     - text: "Keep every version of your code"
+      icon: version-history
       answer: repo
       why: "A repository saves each version of your code, like save points in a game."
     - text: "Go back to yesterday's version after a bad change"
+      icon: go-back-version
       answer: repo
       why: "Because the repository kept every version, you can jump back to one that worked."
     - text: "Let a friend suggest a change to your code"
+      icon: suggest-change
       answer: repo
       why: "Repositories let other people propose changes, which you can look at before accepting."
     - text: "Give your app a web address"
+      icon: web-address
       answer: hosting
       why: "Hosting puts your app on the internet, at an address people can visit."
     - text: "Keep the site working when 100 people visit at once"
+      icon: many-visitors
       answer: hosting
       why: "Hosting runs your app on computers built to handle lots of visitors."
     - text: "Remember each player's high score"
+      icon: high-score
       answer: database
       why: "A database stores information so it's still there after the page closes."
     - text: "Store the list of people who signed up"
+      icon: signup-list
       answer: database
       why: "Sign-ups need to be saved and looked up later. That's a database's job."
     - text: "Save messages people report as scams"
+      icon: reported-messages
       answer: database
       why: "Each report has to be kept somewhere safe and searchable: a database."
 
@@ -47,21 +55,27 @@ breaksSort:
     never: "Never put it there"
   items:
     - text: "The app's code"
+      icon: app-code
       answer: ok
       why: "Code without secrets in it is fine to share. Many people share their code on purpose."
     - text: "A README file explaining the app"
+      icon: readme-file
       answer: ok
       why: "A README is meant to be read. It tells visitors what the app does and how to use it."
     - text: "A drawing you made for the app"
+      icon: app-drawing
       answer: ok
       why: "Your own artwork is fine to share, as long as you're happy for others to see it."
     - text: "An API key (a key that lets a program use a paid service)"
+      icon: api-key
       answer: never
       why: "Programs search public repositories for keys like this. A leaked key lets strangers use the service and can run up a bill on your account."
     - text: "Your password"
+      icon: password-secret
       answer: never
       why: "Anyone who reads it could log in as you. Passwords never go in code, in a repository or in a chat."
     - text: "A list of your users' email addresses"
+      icon: user-emails
       answer: never
       why: "That's other people's personal data. It belongs in a protected database, not somewhere anyone can read it."
 
@@ -88,7 +102,7 @@ quiz:
         why: "The AI's prompt isn't the problem. The app has nowhere to save the scores."
   - question: "A project folder that keeps every version of your code is called a ____."
     type: text
-    answers: ["repository", "repositories", "repo", "repos", "a repository", "a repo", "git repository", "github repository", "code repository"]
+    answers: ["repository", "repositories", "repo", "repos", "a repository", "a repo", "git repository", "github repository", "code repository", "git repo", "github repo", "code repo"]
     explanation: "A repository, or repo, holds your code and its full history, so you can go back to any earlier version."
 ---
 

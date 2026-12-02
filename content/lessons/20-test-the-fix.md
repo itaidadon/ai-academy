@@ -14,21 +14,27 @@ tryIt:
     learned: "Learned model"
   items:
     - text: "You can see exactly why it blocked a message"
+      icon: see-why
       answer: rules
       why: "Each rule shows its points, so you can see which ones fired."
     - text: "Someone has to think of every pattern"
+      icon: think-every-pattern
       answer: rules
       why: "Scams nobody wrote a rule for slip through."
     - text: "It found patterns nobody wrote a rule for"
+      icon: found-patterns
       answer: learned
       why: "It caught the \"Mom, my phone broke\" scam because it had seen messages like it."
     - text: "It learned silly clues, like \"your\" and \"package\""
+      icon: silly-clue
       answer: learned
       why: "With just 40 examples, some words matched scams by chance."
     - text: "You can fix it one rule at a time"
+      icon: fix-one-rule
       answer: rules
       why: "Change or delete one rule, then run again."
     - text: "It only knows what its examples showed it"
+      icon: learned-from-examples
       answer: learned
       why: "It has no rules. Everything it knows comes from the labeled examples."
 

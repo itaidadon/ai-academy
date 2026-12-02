@@ -62,7 +62,7 @@ quiz:
         why: "The rules give the same points, but the line they must reach moves. So different messages get blocked."
   - question: "Running the final test over and over, tweaking each time, is called tuning on the ____."
     type: text
-    answers: ["test", "the test", "test set", "test messages", "test data"]
+    answers: ["test", "the test", "test set", "test messages", "test data", "testing set", "testing data", "testing", "final test", "final exam", "exam"]
     explanation: "Tuning on the test. Your score goes up but means less, because the test has turned into training."
 ---
 

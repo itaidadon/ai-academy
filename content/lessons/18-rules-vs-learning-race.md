@@ -63,7 +63,7 @@ quiz:
         why: "It also blocked 2 real messages. Whether that's better depends on which mistake you care about more."
   - question: "A word the learned model uses to decide, like \"gift\" or \"claim\", is called a ____ word."
     type: text
-    answers: ["clue", "clues", "clue word", "a clue"]
+    answers: ["clue", "clues", "clue word", "a clue", "clue words", "key", "trigger"]
     explanation: "A clue word: a word that shows up more in scams, or more in normal messages, in the training examples."
 ---
 

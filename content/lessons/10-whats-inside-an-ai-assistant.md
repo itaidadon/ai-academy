@@ -14,27 +14,35 @@ tryIt:
     use: "Using it"
   items:
     - text: "Read a huge amount of text from books and websites"
+      icon: read-lots
       answer: build
       why: "This is the first, biggest step. The model learns patterns of language from enormous amounts of text."
     - text: "Practice predicting the next token billions of times"
+      icon: next-token-practice
       answer: build
       why: "This is how the model learns. Each guess gets checked against the real next token, and its settings get nudged a tiny bit."
     - text: "People rate answers so it learns which are helpful"
+      icon: people-rate
       answer: assistant
       why: "After the first training, people compare and rate its answers. The model is then tuned toward the kinds of answers people rated helpful."
     - text: "Teach it to refuse harmful requests"
+      icon: refuse-harmful
       answer: assistant
       why: "Safety tuning happens after the first training. It's part of shaping a raw text predictor into an assistant."
     - text: "Add a chat window and a name"
+      icon: chat-window
       answer: assistant
       why: "The chat window is the app around the model. It turns a text predictor into something you can talk to."
     - text: "You type a prompt"
+      icon: type-prompt
       answer: use
       why: "Building is done. This is you using the finished assistant."
     - text: "A homework app sends your question to the model behind the scenes"
+      icon: homework-app
       answer: use
       why: "Many apps use a model built by someone else. You might be using an AI model without seeing its name at all."
     - text: "It answers one token at a time"
+      icon: token-by-token
       answer: use
       why: "Every time you use it, it predicts its answer token by token, just like in lesson 1.6."
 
@@ -78,7 +86,7 @@ quiz:
         why: "Size had nothing to do with it. Even the biggest news is missing if it happened after the training data stops."
   - question: "A model whose weights anyone can download is called open-____."
     type: text
-    answers: ["weight", "weights", "open-weight", "open weight", "open-weights", "open weights", "source", "open source", "open-source"]
+    answers: ["weight", "weights", "open-weight", "open weight", "open-weights", "open weights", "open-weight model", "open weight model", "open-weights model", "open weights model"]
     explanation: "Open-weight. Many people say \"open source\" too, and that counts here. Strictly, open source also shares the training code and information about the data; open-weight shares the trained model."
 ---
 

@@ -37,7 +37,7 @@ quiz:
         why: "Never type your full name, address, school, phone number or passwords into the AI."
   - question: "The tester reads one rule per line, written as: phrase = ____."
     type: text
-    answers: ["points", "point", "number", "a number", "whole number", "a whole number"]
+    answers: ["points", "point", "number", "a number", "whole number", "a whole number", "score", "point value", "points value", "pts", "numbers", "whole numbers"]
     explanation: "phrase = points, like gift card = 4. Points are whole numbers from -5 to 5."
 ---
 

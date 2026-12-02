@@ -110,7 +110,7 @@ quiz:
         why: "A 100% score means the test was easy for it, not hard. The real issue is that it had already seen the questions."
   - question: "A ranked list of models by score is called a ____."
     type: text
-    answers: ["leaderboard", "leaderboards", "leader board", "leader-board", "leader boards", "ranking", "rankings", "a leaderboard", "a ranking"]
+    answers: ["leaderboard", "leaderboards", "leader board", "leader-board", "leader boards", "ranking", "rankings", "a leaderboard", "a ranking", "leader-boards", "league table", "ranking list"]
     explanation: "A leaderboard ranks models by their scores, like a high-score table in a game. It's useful, but it only shows what the test measured."
 ---
 
