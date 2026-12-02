@@ -15,21 +15,27 @@ breaksSort:
     misses: "Misses it"
   items:
     - text: "Press Vote without picking an answer"
+      icon: vote-without-picking
       answer: finds
       why: "A stranger might do this. The poll accepts the empty answer, and that's a bug."
     - text: "Tap each button once. Check the total goes up by 1 each time."
+      icon: tap-each-button
       answer: finds
       why: "This finds the button that does nothing, and a total that's wrong."
     - text: "Vote 3 times, count the votes yourself and compare with the total"
+      icon: count-three-votes
       answer: finds
       why: "Your own count shows the total is wrong."
     - text: "Look at the page and check the colors look nice"
+      icon: check-colors
       answer: misses
       why: "Looking isn't testing. All three bugs only show up when you use the poll."
     - text: "Ask ChatGPT: \"Does my poll work?\""
+      icon: ask-ai-if-it-works
       answer: misses
       why: "It may say yes. Sounding sure isn't the same as being right (lesson 1.7)."
     - text: "Read the question to check the spelling"
+      icon: check-spelling
       answer: misses
       why: "Good to do, but none of the 3 bugs are spelling mistakes."
 
@@ -81,7 +87,7 @@ quiz:
 
 You know how your poll is supposed to work, so you use it the "right" way. A stranger doesn't. They tap things in the wrong order, skip steps and leave answers empty. Test like them.
 
-Imagine a poll with 3 planted bugs: it accepts an empty answer, one button does nothing, and the total is wrong. Which test steps would find them?
+A **bug** is a mistake that makes an app work wrong. Imagine a poll with 3 planted bugs: it accepts an empty answer, one button does nothing, and the total is wrong. Which test steps would find them?
 
 <!-- image: poll-three-bugs.png — a poll with 3 planted bugs: an empty vote counted, one button that does nothing, and a total that doesn't add up -->
 

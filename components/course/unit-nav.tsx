@@ -136,8 +136,11 @@ export function UnitBar({ list, inView }: { list: NavUnit[]; inView: number | nu
     <div
       className="sticky top-[61px] z-20 -mx-[var(--space-page)] mt-3 sm:-mx-8 lg:hidden"
       onBlur={(e) => {
-        // Tabbing out of the bar and list closes the list.
-        if (open && !e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+        // Tabbing out of the bar and list closes the list. Only when focus really moves somewhere else:
+        // on iPhones a tap on the bar doesn't focus it (relatedTarget is null), and closing here made
+        // the bar's own tap reopen the list.
+        const to = e.relatedTarget as Node | null;
+        if (open && to && !e.currentTarget.contains(to)) setOpen(false);
       }}
     >
       <button

@@ -52,7 +52,7 @@ The AI's rules look sensible. Now test whether they *are*.
 
 1. **Fix skipped lines.** Read each one. If it's chat like "Sure! Here are some rules", delete it. If it's a real rule in the wrong shape (like `free - 3` or `free (3 points)`), rewrite it as `free = 3`.
 2. **Look at the false alarms.** These are normal messages your rules blocked. Tap one. The tester shows which rules fired and how many points each gave.
-3. **Find the bad rules.** A bad rule fires on lots of normal messages. Common ones: `free`, `win`, `won`, `prize`. People say "we won the game" and "free pizza" all the time.
+3. **Find the bad rules.** A bad rule is **too broad**: it fires on lots of normal messages. Common ones: `free`, `win`, `won`, `prize`. People say "we won the game" and "free pizza" all the time.
 4. **Change or delete them.** You can:
    - delete the rule,
    - lower its points (for example `free = 1`), or

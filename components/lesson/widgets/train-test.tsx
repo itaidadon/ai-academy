@@ -164,7 +164,7 @@ export function TrainTest({ data }: { data: TrainTestData }) {
           const ok = g.label === card.answer;
           const showOk = ok && !wrongTraining;
           return (
-            <li key={card.id} className={cn("flex flex-col rounded-md border-2 bg-card p-2 sm:p-3", showOk ? "border-success" : ok ? "border-border" : "border-retry")}>
+            <li key={card.id} className={cn("flex flex-col rounded-md border-2 bg-card p-2 sm:p-3", wrongTraining ? "border-border" : ok ? "border-success" : "border-retry")}>
               <CardArt card={card} />
               <p className="mt-2 text-sm font-semibold leading-snug">{card.name}</p>
               <ClueChips card={card} data={data} />
@@ -174,7 +174,7 @@ export function TrainTest({ data }: { data: TrainTestData }) {
                 </span>
                 {g.unsure && <span className="whitespace-nowrap rounded-pill bg-muted px-2 text-xs font-semibold">not sure</span>}
               </p>
-              {!ok && (
+              {!ok && !wrongTraining && (
                 <p className="mt-1 flex items-start gap-1 text-sm font-semibold text-retry">
                   <X aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                   {`Not quite: it's ${labelName(card.answer)}`}

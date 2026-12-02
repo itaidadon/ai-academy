@@ -1,5 +1,5 @@
 // Answer checking for quizzes. Rules approved by Itai:
-// - typed answers ignore capitals, extra spaces and end punctuation
+// - typed answers ignore capitals, extra spaces, end punctuation and a leading "the", "a" or "an"
 // - any answer listed in the lesson file counts as right ("equivalent answers")
 
 /** Makes two typed answers comparable: "  Data. " and "data" become the same. */
@@ -12,7 +12,9 @@ export function normalizeAnswer(input: string): string {
     .replace(/\s+/g, " ")
     .trim()
     .replace(/^["'(]+|[.!?,;:"')]+$/g, "")
-    .trim();
+    .trim()
+    // "the test data", "a token", "an example" count the same as without the little word in front.
+    .replace(/^(?:the|a|an) (?=\S)/, "");
 }
 
 /** True if what the learner typed matches any accepted answer. */

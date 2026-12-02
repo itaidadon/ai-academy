@@ -1,7 +1,7 @@
 // Quiz options are shuffled so the right answer isn't always first.
 // Run: node --experimental-strip-types scripts/tests/quiz-shuffle.test.ts (after the lesson build)
 import fs from "node:fs";
-import { shuffled } from "../../lib/quiz.ts";
+import { isTextAnswerCorrect, shuffled } from "../../lib/quiz.ts";
 
 let fails = 0;
 const eq = (name: string, got: unknown, want: unknown) => {
@@ -48,6 +48,15 @@ eq("every option keeps its text, correct flag and why", kept, true);
 eq("scoring still works after shuffling", scoring, true);
 eq("doesn't change the original list", questions.every(({ q }) => q.options!.map((o) => o.id).join() === q.options!.map((_, i) => String(i)).join()), true);
 eq("one option stays as is", shuffled([{ id: "0" }], rand), [{ id: "0" }]);
+
+// Typed answers (bug #24, Itai's 1.4): a leading "the", "a" or "an" doesn't make a right answer wrong.
+const l4 = ["test", "testing", "test data", "testing data", "unseen", "unseen data", "new", "new data", "held-out", "held out"];
+eq("typed: 'The test data.' counts for 'test data'", isTextAnswerCorrect("The test data.", l4), true);
+eq("typed: 'a token' and 'An example' count", [isTextAnswerCorrect("a token", ["token"]), isTextAnswerCorrect("An example", ["example"])], [true, true]);
+eq("typed: lists that already say 'a token' still match 'token'", isTextAnswerCorrect("token", ["a token"]), true);
+eq("typed: a wrong answer stays wrong ('training')", isTextAnswerCorrect("training", l4), false);
+eq("typed: 'the' alone isn't an answer", isTextAnswerCorrect("the", ["the test"]), false);
+eq("typed: words that start with 'a' are untouched ('answer' isn't 'nswer')", isTextAnswerCorrect("answer", ["answer"]), true);
 
 console.log(fails ? `\n${fails} failed` : "\nAll shuffle tests passed");
 process.exit(fails ? 1 : 0);

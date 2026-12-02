@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { EARNED_EVENT, LESSON_END_EVENT, LESSON_END_START, useRewardsEngine } from "@/lib/rewards-client";
+import { EARNED_EVENT, LESSON_END_EVENT, LESSON_END_SHOWN, LESSON_END_START, useRewardsEngine } from "@/lib/rewards-client";
 import { toastText, type Badge, type UnitLessons } from "@/lib/rewards";
 
 const SHOW_MS = 4000;
@@ -18,26 +18,49 @@ export function RewardsHost({ units, badges }: { units: UnitLessons[]; badges: B
   React.useEffect(() => {
     // A lesson's quiz just finished: its rewards show in the lesson-end sheet, not as a toast.
     // (The quiz sends "start", the rewards are saved, then "end", all in one go.)
+    // If the sheet doesn't appear (it says so with LESSON_END_SHOWN), the toast shows what was earned instead.
     let quiet = false;
+    let held: string[] = [];
+    let shown = false;
+    let fallback: number | null = null;
     const onLessonEnd = () => {
       quiet = true;
+      held = [];
+      shown = false;
+    };
+    const onShown = () => {
+      shown = true;
     };
     const onLessonEndDone = () => {
       quiet = false;
+      if (fallback) window.clearTimeout(fallback);
+      const ids = held;
+      fallback = window.setTimeout(() => {
+        if (!shown && ids.length) show(ids, false);
+      }, 300);
     };
-    const onEarned = (ev: Event) => {
-      if (quiet) return;
-      const d = (ev as CustomEvent<{ newly: string[]; welcome?: boolean }>).detail;
-      const line = toastText(d.newly, badges, !!d.welcome);
+    const show = (newly: string[], welcome: boolean) => {
+      const line = toastText(newly, badges, welcome);
       if (!line) return;
       setText((prev) => (prev ? [...new Set([...prev.split(" · "), ...line.split(" · ")])].join(" · ") : line));
       if (timer.current) window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setText(""), SHOW_MS);
     };
+    const onEarned = (ev: Event) => {
+      const d = (ev as CustomEvent<{ newly: string[]; welcome?: boolean }>).detail;
+      if (quiet) {
+        held = [...held, ...d.newly];
+        return;
+      }
+      show(d.newly, !!d.welcome);
+    };
     window.addEventListener(EARNED_EVENT, onEarned);
     window.addEventListener(LESSON_END_START, onLessonEnd);
     window.addEventListener(LESSON_END_EVENT, onLessonEndDone);
+    window.addEventListener(LESSON_END_SHOWN, onShown);
     return () => {
+      window.removeEventListener(LESSON_END_SHOWN, onShown);
+      if (fallback) window.clearTimeout(fallback);
       window.removeEventListener(EARNED_EVENT, onEarned);
       window.removeEventListener(LESSON_END_START, onLessonEnd);
       window.removeEventListener(LESSON_END_EVENT, onLessonEndDone);

@@ -10,6 +10,9 @@ import { loadSvg } from "./svg.mjs";
 import { root } from "./content-dirs.mjs";
 
 const TRAIN_ART_DIR = path.join(root, "content", "train-art");
+// Itai, Dec 2 12:10: the drawings are rejected; real photos come later. `art:` stays checked (names and
+// files) but isn't sent to the page, so cards keep their emoji until this is switched on again.
+const SHOW_TRAIN_ART = false;
 const PLACES = ["try", "breaks"];
 const SCENES = ["none", "snow", "grass", "sky", "indoor", "night", "water", "sand"];
 const SIZES = ["small", "medium", "big"];
@@ -73,7 +76,8 @@ function normCard(c, i, ctx) {
   ids.add(id);
   // art: an SVG from content/train-art/ (inlined, follows the theme); the emoji stays as the fallback.
   const art = c.art ? str(c.art) : "";
-  const artSvg = art ? loadSvg(TRAIN_ART_DIR, art, where, need, `${tag}: art`) : "";
+  const checked = art ? loadSvg(TRAIN_ART_DIR, art, where, need, `${tag}: art`) : "";
+  const artSvg = SHOW_TRAIN_ART ? checked : "";
   return { id, name, emoji: str(c.emoji ?? c.picture ?? "❓"), art, artSvg, scene, size, clues: out, answer, group: c.group ? str(c.group) : null, note: str(c.note ?? c.why) };
 }
 
@@ -362,7 +366,7 @@ const ALLOWED = {
   sort: L("place title prompt bins items"),
   scamTester: L("place panel steps checklist catchUp"),
   catchUp: L("rules examples blockAt runTraining finalRuns learned checklist"),
-  sortItem: L("text answer why"),
+  sortItem: L("text answer why icon"),
   question: L("question type options answers explanation"),
   option: L("text correct why"),
   trainTest: L("place title prompt labels bins clues features k unsureBelow farAway showClues train cards trainCards test tests testCards fix newTest afterTest note afterFix onlyIfLabelsMatch mislabeled"),

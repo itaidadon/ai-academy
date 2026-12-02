@@ -81,7 +81,7 @@ A model can do exactly the same thing.
 
 You just caught one. In your training cards, **every wolf stood in snow** and **every dog stood on grass**. Look at the cards from the model's side: the background is big, bright and different every time. It is the easiest clue there is.
 
-So the model learned "snow means wolf". It never really learned what a wolf looks like. That's why it called the dog in snow a wolf, and was sure about it.
+So the model learned "snow means wolf". It never really learned what a wolf looks like. When a model learns an easy but wrong clue like this, it's called **shortcut learning**. That's why it called the dog in snow a wolf, and was sure about it.
 
 If you pressed **Fix it**, you added a dog in snow and a wolf on grass. Now snow doesn't always mean wolf, so the background stops being a perfect clue. The model gets the tricky cards right, and the bar moves toward the animal. But only a little. Two cards can't undo a pattern that 8 cards taught. To really fix a shortcut, you need lots of examples that break it.
 

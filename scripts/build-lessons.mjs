@@ -10,6 +10,7 @@ import { readWidgets, keyPos, checkUnknownKeys } from "./widgets.mjs";
 import { readRequires } from "./requires.mjs";
 import { readQuiz } from "./quiz.mjs";
 import { readLabSteps } from "./lab.mjs";
+import { loadSvg } from "./svg.mjs";
 import { buildUnits, draftUnitNumbers, hiddenLessons, unreleased } from "./units.mjs";
 import { buildGlossary } from "./glossary.mjs";
 import { buildAbout } from "./about.mjs";
@@ -98,6 +99,7 @@ function splitSections(body, file, ids) {
   return { sections: out, placed };
 }
 
+const ICON_DIR = path.join(root, "content", "icons");
 const lessons = [];
 
 for (const { file, full } of contentFiles("lessons")) {
@@ -124,7 +126,15 @@ for (const { file, full } of contentFiles("lessons")) {
       title: t.title ?? "",
       prompt: t.prompt ?? "",
       bins: binKeys.map((k) => ({ key: k, label: t.bins[k] })),
-      items: (t.items ?? []).map((it, i) => ({ id: String(i), text: it.text, answer: it.answer, why: it.why ?? "" })),
+      // icon: an SVG from content/icons/ (Brief #22), checked here and inlined so it follows the theme.
+      items: (t.items ?? []).map((it, i) => ({
+        id: String(i),
+        text: it.text,
+        answer: it.answer,
+        why: it.why ?? "",
+        icon: it.icon ? String(it.icon) : "",
+        iconSvg: it.icon ? loadSvg(ICON_DIR, String(it.icon), file, need, `${key} item ${i + 1}: icon`) : "",
+      })),
     };
   };
   const tryIt = readSort("tryIt", data.tryIt);

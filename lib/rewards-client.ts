@@ -125,3 +125,5 @@ export function useNow(): number | null {
  */
 export const LESSON_END_START = "ai-academy:lesson-end-start";
 export const LESSON_END_EVENT = "ai-academy:lesson-end";
+/** Sent by the lesson-end sheet once it is really on screen. Without it, the toast says what was earned. */
+export const LESSON_END_SHOWN = "ai-academy:lesson-end-shown";

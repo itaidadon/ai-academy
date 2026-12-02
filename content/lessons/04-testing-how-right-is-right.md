@@ -71,7 +71,14 @@ quiz:
 
 ## Core idea
 
-To check a model, you **test** it on examples it never saw in training. The tricky part is the score. "95% correct" sounds great, but it doesn't say **which** mistakes the model makes. Some mistakes are much worse than others.
+Before you trust a model, you test it. First, split your labeled examples into two piles:
+
+- **Training data:** the examples the model learns from.
+- **Test data:** examples you hold back. The model never sees them in training. Afterwards, you use them to check it, like a practice exam with questions you haven't seen.
+
+Why bother? A model can score well on messages it has already seen, almost as if it memorized them, and still fail on new ones. A spam filter's real job is tomorrow's messages. So you test it on messages it never saw.
+
+Then comes the tricky part: the score. "95% correct" sounds great, but it doesn't say **which** mistakes the model makes. Some mistakes are much worse than others.
 
 A spam filter can be wrong in two ways:
 

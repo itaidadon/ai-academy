@@ -8,7 +8,7 @@ export type LabStep = { title: string; text: string; prompt: string };
 export type LabSteps = { needs: string; steps: LabStep[]; beforeYouStart: string[] };
 
 export type TryItBin = { key: string; label: string };
-export type TryItItem = { id: string; text: string; answer: string; why: string };
+export type TryItItem = { id: string; text: string; answer: string; why: string; icon: string; iconSvg: string };
 export type TryIt = { pos: number; title: string; prompt: string; bins: TryItBin[]; items: TryItItem[] };
 
 export type ChoiceOption = { id: string; text: string; correct: boolean; why: string };

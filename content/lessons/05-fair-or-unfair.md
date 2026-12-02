@@ -11,7 +11,7 @@ summary: "If some groups are missing from the data, AI works worse for them. Tra
 # expect / expectAfterFix are QA notes only: what the model should guess
 # if the learner labels every card correctly.
 trainTest:
-  prompt: "You're setting up a smart pet door. Label each card: let it in, or keep it out? Then press Train. The model will decide who gets in next time."
+  prompt: "You're setting up a smart pet door. The rule: every pet gets in, big or small, dog or cat, but raccoons stay out. Label each card that way, then press Train to see who the door lets in next time."
   labels:
     in: "Let in"
     out: "Keep out"
@@ -43,7 +43,7 @@ trainTest:
     - { name: "Small dog with a stubby tail", emoji: "🐕", art: small-dog-with-a-stubby-tail, size: small, group: "small pets", clues: { size: small, ears: pointy, tail: short }, answer: in, expect: "KEEP OUT, not sure", expectAfterFix: "let in, sure" }
     - { name: "Kitten", emoji: "🐈", art: kitten, size: small, group: "small pets", clues: { size: small, ears: pointy, tail: short }, answer: in, expect: "KEEP OUT, not sure", expectAfterFix: "let in, sure" }
   afterTest: "Look at the \"Right for...\" lines. Compare big dogs with small pets. Then look back at your training cards and count the small pets."
-  mislabeled: "The model learned exactly what the labels taught it, and some Let in and Keep out labels don't match their cards. Fix those labels and train again to see who the door really keeps out."
+  mislabeled: "The model learned exactly what the labels taught it, and some labels don't match the rule: every pet in, raccoons out. Fix those labels and train again to see who the door really keeps out."
   fix:
     button: "Fix it: add 4 small dogs and 3 cats"
     note: "The door saw lots of big dogs but almost no small pets. Give it more of the group it was missing, then train again."

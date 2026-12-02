@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Diamond, Flame, Trophy, X } from "lucide-react";
-import { EARNED_EVENT, LESSON_END_EVENT, LESSON_END_START, useNow, useRewards } from "@/lib/rewards-client";
+import { EARNED_EVENT, LESSON_END_EVENT, LESSON_END_SHOWN, LESSON_END_START, useNow, useRewards } from "@/lib/rewards-client";
 import { useDoneLessons } from "@/lib/progress-client";
 import { localIsoDate, pointsFor, totalPoints, type Badge } from "@/lib/rewards";
 import { EMPTY_STREAK, viewStreak } from "@/lib/streak";
@@ -43,7 +43,17 @@ export function LessonEndSheet({ lesson, words, wordLessons, unit, badges, next 
       if (!mine(ev)) return;
       setNewly(collecting.current ?? []);
       collecting.current = null;
-      if (!ref.current?.open) ref.current?.showModal();
+      const d = ref.current;
+      if (!d) return;
+      if (!d.open) {
+        try {
+          d.showModal();
+        } catch {
+          // Older browsers without modal dialogs: show it in place instead of not at all.
+          d.setAttribute("open", "");
+        }
+      }
+      if (d.open) window.dispatchEvent(new Event(LESSON_END_SHOWN));
     };
     window.addEventListener(LESSON_END_START, onStart);
     window.addEventListener(EARNED_EVENT, onEarned);
