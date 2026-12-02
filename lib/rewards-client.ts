@@ -4,7 +4,7 @@ import * as React from "react";
 import { CLEARED_EVENT } from "./age-client";
 import { LESSON_DONE_EVENT } from "./progress-client";
 import { readDone } from "./progress";
-import { REWARDS_KEY, award, backfill, idsFor, localIsoDate, readRewards, saveRewards, type RewardEvent, type Rewards, type UnitLessons } from "./rewards";
+import { REWARDS_KEY, applyStreakDay, award, backfill, idsFor, isStreakDay, localIsoDate, readRewards, saveRewards, type RewardEvent, type Rewards, type UnitLessons } from "./rewards";
 
 /** Fired by the tester buttons and Go deeper (lessons use the lesson-done hook). */
 export const REWARD_EVENT = "ai-academy:reward";
@@ -82,8 +82,14 @@ export function useRewardsEngine(units: UnitLessons[]) {
       // No rewards saved yet: first give credit for what was finished before (not this event's lesson).
       const before = e.kind === "lesson" ? readDone(s).filter((n) => n !== e.lesson) : readDone(s);
       const current = readRewards(s) ?? backfill(before, units, todayIso());
-      const { rewards, newly } = award(current, idsFor(e, units, current), todayIso());
-      if (!newly.length && readRewards(s)) return;
+      let { rewards, newly } = award(current, idsFor(e, units, current), todayIso());
+      // Day streak: real work only (a first finish, a full quiz redo, a tester run after a rule change).
+      if (isStreakDay(e)) {
+        const day = applyStreakDay(rewards, todayIso(), Date.now());
+        rewards = day.rewards;
+        newly = [...newly, ...day.newly];
+      }
+      if (JSON.stringify(rewards) === JSON.stringify(readRewards(s))) return;
       saveRewards(s, rewards);
       notify();
       if (newly.length) window.dispatchEvent(new CustomEvent(EARNED_EVENT, { detail: { newly } }));
@@ -101,4 +107,14 @@ export function useRewardsEngine(units: UnitLessons[]) {
       window.removeEventListener(REWARD_EVENT, onReward);
     };
   }, [units]);
+}
+
+// The time, for showing the day streak: updates each minute (and is null while the page is built).
+const subscribeClock = (cb: () => void) => {
+  const id = window.setInterval(cb, 60_000);
+  return () => window.clearInterval(id);
+};
+const minuteNow = () => Math.floor(Date.now() / 60_000) * 60_000;
+export function useNow(): number | null {
+  return React.useSyncExternalStore(subscribeClock, minuteNow, () => null);
 }

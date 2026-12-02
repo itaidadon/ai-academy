@@ -96,20 +96,20 @@ eq("5th lesson's Go deeper: 'Deep diver'", out.newly.includes("badge:deep-diver"
 }
 
 // --- Badges list follows the units on the site
-eq("badges: 11 with units 1-4", allBadges(units).length, 11);
+eq("badges: 12 with units 1-4 (incl. Steady week)", allBadges(units).length, 12);
 eq("badges: unit 4 hidden -> no 'App builder'", allBadges(units.slice(0, 3)).some((b) => b.name === "App builder"), false);
 
 // --- Toast text
 const badges = allBadges(units);
-eq("toast: lesson", toastText(["lesson:3", "badge:first-step"], badges), "Lesson done · +10 · Badge: First step");
-eq("toast: unit", toastText(["lesson:8", "unit:1", "badge:unit-1"], badges), "Lesson done · +35 · Badge: How AI learns");
+eq("toast: lesson", toastText(["lesson:3", "badge:first-step"], badges), "Lesson done · +10 XP · Badge: First step");
+eq("toast: unit", toastText(["lesson:8", "unit:1", "badge:unit-1"], badges), "Lesson done · +35 XP · Badge: How AI learns");
 eq("toast: badge only", toastText(["badge:sharp-filter"], badges), "Badge: Sharp filter");
-eq("toast: points only", toastText(["first:final"], badges), "+5 points");
+eq("toast: XP only", toastText(["first:final"], badges), "+5 XP");
 
 // --- First-load credit gets one calm toast
 {
   const credit = backfill([...range(1, 8), 9], units, D);
-  eq("welcome toast: short, one line of points", toastText(Object.keys(credit.earned), badges, true), "Welcome back · +115 points for lessons you finished");
+  eq("welcome toast: short, one line of points", toastText(Object.keys(credit.earned), badges, true), "Welcome back · +115 XP for lessons you finished");
   eq("welcome toast, badges only (points switch off)", toastText(Object.keys(backfill(range(1, 8), units, D, false).earned), badges, true), "Welcome back · 2 badges for lessons you finished");
 }
 

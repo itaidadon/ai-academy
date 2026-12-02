@@ -549,10 +549,12 @@ order, that isn't done and isn't locked ("Start: 1.1 …" on a new device).
 fires `ai-academy:lesson-done` on `window` with `{ lesson, done }` (lib/progress-client.ts). Points
 or badges can listen to that later, once the Architect's plan is approved.
 
-## Points and badges (Brief #13, spec: curriculum/points-badges.md)
+## XP, badges and day streak (Briefs #13 and #16, spec: curriculum/points-badges.md)
+
+Learners see **XP** (Itai, Dec 1); some code names still say "points".
 
 This browser only: no accounts, no leaderboard, no streak. Saved under `ai-academy:rewards:v1`
-(`{ earned: { id: date } }`), which "Clear my progress" and the under-13 answer wipe.
+(`{ earned: { id: date }, streak: { count, best, lastDay, lastAt, freezes, freezeWeek } }`), which "Clear my progress" and the under-13 answer wipe.
 
 - **Points:** finish a lesson 10, finish a unit (all its lessons) 25, first training run / final
   test / Learn from examples 5 each (once), open Go deeper 2 (once per lesson). Points only go up.
@@ -563,8 +565,16 @@ This browser only: no accounts, no leaderboard, no streak. Saved under `ai-acade
   and tester work from before launch earn nothing.
 - **First load:** lessons and units finished before rewards launched get full credit once
   (points and badges), per Itai. One switch, `BACKFILL_POINTS` in lib/rewards.ts.
-- **Toast:** "Lesson done · +10" or "Badge: Sharp filter", 4 seconds, no sound, doesn't take focus;
-  several merge into one line.
+- **Toast:** "Lesson done · +10 XP" or "Badge: Sharp filter", 4 seconds, no sound, doesn't take focus;
+  several merge into one line. No daily streak toast.
+- **Day streak** (lib/streak.ts, saved inside the same rewards key): a day counts for a first-time lesson
+  finish, a full quiz redo (still 0 XP), or the learner's own tester run after changing the rules.
+  Days are the learner's local dates. 1 automatic **skip** per Monday-Sunday week (at most 1 held); a
+  skipped day counts toward 7. A miss with no skip starts again gently ("New streak, day 1. Your best:
+  6 days."); XP, badges and the best are never taken away. **Steady week** badge at 7 days, kept for good.
+  Clock or time-zone changes never reset or double-count: the same or an earlier date changes nothing,
+  and a day only counts as missed if real time has passed too (`lastAt`, an addition to the spec's
+  storage), so flying east across a date doesn't break a streak. Home: "120 XP · 4 badges · 3-day streak".
 
 ## Search engines and AI tools (Brief #15, Itai: public pages only)
 

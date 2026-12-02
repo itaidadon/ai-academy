@@ -347,7 +347,9 @@ function RulesPanel({ c, s, settings, train, test }: { c: TesterConfig; s: ScamS
     setScam({ blockAt, lastRun: { rulesText: s.rulesText, blockAt } });
     // Points and badges: the learner's own press only (Catch me up never comes through here).
     const sc = scoreSet(train, (m) => scoreWithRules(m.text, live.rules, blockAt).scam);
-    emitReward({ kind: "train", right: sc.right, total: sc.total, missed: sc.missed, scams: train.filter((m) => m.label === "scam").length });
+    // changed: the rules differ from the last run (Catch me up loads a run, so pressing Run right after isn't a change).
+    const changed = s.rulesText.trim() !== (s.lastRun?.rulesText ?? "").trim();
+    emitReward({ kind: "train", right: sc.right, total: sc.total, missed: sc.missed, scams: train.filter((m) => m.label === "scam").length, changed });
     requestAnimationFrame(() => resultsRef.current?.focus());
   }
 

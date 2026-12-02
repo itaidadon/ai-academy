@@ -1,7 +1,10 @@
-// Points and badges (spec: curriculum/points-badges.md, approved by Itai Dec 1).
+// XP, badges and day streak (spec: curriculum/points-badges.md, approved by Itai Dec 1).
+// Learners see "XP" (Itai, Dec 1 8:11pm); the code still says "points" in places.
 // Pure (storage and clock passed in), so it can be tested. This browser only: no accounts, no
 // leaderboard, no streak. Only the learner's own actions earn anything: finishing a quiz, pressing a
 // tester button, opening Go deeper. Nothing is ever taken away, and a redo earns nothing.
+
+import { EMPTY_STREAK, STEADY_WEEK, readStreak, recordDay, type Streak, type StreakResult } from "./streak.ts"; // .ts so the Node test runner can load it too
 
 /** Saved in localStorage. "Clear my progress" and the under-13 answer wipe every ai-academy: key. */
 export const REWARDS_KEY = "ai-academy:rewards:v1";
@@ -13,12 +16,13 @@ export const REWARDS_KEY = "ai-academy:rewards:v1";
  */
 export const BACKFILL_POINTS = true;
 
-export type Rewards = { earned: Record<string, string> };
+export type Rewards = { earned: Record<string, string>; streak?: Streak };
 
 /** What the learner did. Everything else (Catch me up, visiting a page) is not an event. */
 export type RewardEvent =
   | { kind: "lesson"; lesson: number; done: readonly number[] } // a quiz finished for the first time
-  | { kind: "train"; right: number; total: number; missed: number; scams: number } // pressed "Run on training messages"
+  | { kind: "quiz"; lesson: number } // all quiz questions answered right (first time or a full redo): a streak day, no XP
+  | { kind: "train"; right: number; total: number; missed: number; scams: number; changed?: boolean } // pressed "Run on training messages" (changed: the rules differ from the last run)
   | { kind: "final" } // pressed "Run final test" (and confirmed)
   | { kind: "learn" } // pressed "Learn from examples"
   | { kind: "deeper"; lesson: number }; // opened Go deeper
@@ -57,6 +61,7 @@ export function allBadges(units: UnitLessons[]): Badge[] {
     ...unit(4),
     { id: "curious", name: "Curious", how: "Open a Go deeper" },
     { id: "deep-diver", name: "Deep diver", how: `Open Go deeper in ${DEEP_DIVER_COUNT} lessons` },
+    { id: "steady-week", name: "Steady week", how: `Reach a ${STEADY_WEEK}-day streak` },
   ];
 }
 
@@ -98,6 +103,8 @@ export function idsFor(e: RewardEvent, units: UnitLessons[], r: Rewards): string
       return ["first:final", "badge:exam-day"];
     case "learn":
       return ["first:learn"];
+    case "quiz":
+      return [];
     case "deeper": {
       const ids = [`deeper:${e.lesson}`, "badge:curious"];
       const opened = new Set(Object.keys(r.earned).filter((id) => id.startsWith("deeper:")));
@@ -114,7 +121,7 @@ export function award(r: Rewards, ids: string[], today: string): { rewards: Rewa
   if (!newly.length) return { rewards: r, newly };
   const earned = { ...r.earned };
   for (const id of newly) earned[id] = today;
-  return { rewards: { earned }, newly };
+  return { rewards: { ...r, earned }, newly };
 }
 
 /**
@@ -146,7 +153,7 @@ export function readRewards(s: StorageLike | null): Rewards | null {
     if (!v || typeof v !== "object" || typeof v.earned !== "object" || v.earned === null) return null;
     const earned: Record<string, string> = {};
     for (const [k, d] of Object.entries(v.earned)) if (typeof k === "string" && typeof d === "string") earned[k] = d;
-    return { earned };
+    return v.streak ? { earned, streak: readStreak(v.streak) } : { earned };
   } catch {
     return null;
   }
@@ -170,11 +177,11 @@ export function toastText(newly: string[], badges: Badge[], welcome = false): st
   if (welcome) {
     // Kept short so it fits in 2 lines on a 375 px phone; the badges are on the badges page.
     const n = newly.filter((id) => id.startsWith("badge:")).length;
-    return pts ? `Welcome back · +${pts} points for lessons you finished` : `Welcome back · ${n} ${n === 1 ? "badge" : "badges"} for lessons you finished`;
+    return pts ? `Welcome back · +${pts} XP for lessons you finished` : `Welcome back · ${n} ${n === 1 ? "badge" : "badges"} for lessons you finished`;
   }
-  if (newly.some((id) => id.startsWith("lesson:"))) parts.push(`Lesson done · +${pts}`);
-  else if (newly.some((id) => id.startsWith("unit:"))) parts.push(`Unit done · +${pts}`);
-  else if (pts) parts.push(`+${pts} points`);
+  if (newly.some((id) => id.startsWith("lesson:"))) parts.push(`Lesson done · +${pts} XP`);
+  else if (newly.some((id) => id.startsWith("unit:"))) parts.push(`Unit done · +${pts} XP`);
+  else if (pts) parts.push(`+${pts} XP`);
   for (const id of newly.filter((x) => x.startsWith("badge:"))) {
     const b = badges.find((x) => x.id === id.slice(6));
     if (b) parts.push(`Badge: ${b.name}`);
@@ -194,4 +201,21 @@ export function showDate(iso: string, now: Date = new Date()): string {
   const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12));
   const sameYear = Number(m[1]) === now.getFullYear();
   return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) }).format(d);
+}
+
+/** Does this event count as a streak day? (Real work only: see lib/streak.ts.) */
+export function isStreakDay(e: RewardEvent): boolean {
+  return e.kind === "lesson" || e.kind === "quiz" || (e.kind === "train" && e.changed === true);
+}
+
+/**
+ * Records a streak day (local date `today`, time `now`) and gives "Steady week" at 7 days, kept for good.
+ * Returns the new rewards, the streak outcome, and any newly earned ids.
+ */
+export function applyStreakDay(r: Rewards, today: string, now: number): { rewards: Rewards; result: StreakResult; newly: string[] } {
+  const result = recordDay(r.streak ?? EMPTY_STREAK, today, now);
+  let rewards: Rewards = { ...r, streak: result.streak };
+  let newly: string[] = [];
+  if (result.streak.count >= STEADY_WEEK) ({ rewards, newly } = award(rewards, ["badge:steady-week"], today));
+  return { rewards, result, newly };
 }
