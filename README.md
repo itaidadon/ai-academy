@@ -340,6 +340,39 @@ It shows as a "Next step" box between the quiz and Go deeper. If both are used, 
 
 ---
 
+## Weekly Project Lab steps — key `labSteps:` (unit 4 lessons, Brief #17)
+
+The Lab view (`/lab/4`) shows each unit 4 lesson's "build it for real" part as numbered steps, with a
+copy box for the prompt, an "Open ChatGPT in a new tab" button and a "Before you start" box. The text
+comes from the lesson's own frontmatter, from its "OPTIONAL: build it for real" section. The lesson
+page itself doesn't change. A lesson without `labSteps` shows in the Lab with a link to its lesson page.
+
+```yaml
+labSteps:
+  needs: "Needs a ChatGPT account, with a parent's permission if under 18."   # optional, one line
+  steps:                       # 1 to 8 steps, in order
+    - title: "Open ChatGPT"    # short, up to 60 characters
+      text: "Use the website or the desktop app. Canvas may not work in the mobile app."
+    - title: "Send your clear prompt"
+      text: "Send your clear prompt from the sort, or write your own. Ask ChatGPT to build it in Canvas."
+      prompt: |                # optional: shown in a box with a Copy button (up to 1,000 characters)
+        Make a one-page "Would you rather" poll for my friends. One question, two big buttons, and a thank-you message after a vote.
+    - title: "Check the preview"
+      text: "Does it do what your prompt said? Tap both buttons."
+  beforeYouStart:              # optional, 1 to 6 short lines (the safety box)
+    - "By default, OpenAI may use your chats to train its models. You can turn this off in **Settings → Data Controls**, or use a Temporary Chat."
+    - "Never put your name, school or other personal details in the poll."
+```
+
+- `title`, `text` and `beforeYouStart` lines may use **bold** and `code`; nothing else (no links, no pictures).
+- `prompt` is copied exactly as written, so write it the way the learner should send it.
+- At most one step per lesson usually needs a `prompt`; any step may have one.
+- The build stops with a clear message if a step has no `title` or `text`, there are more than 8 steps,
+  or a field name is misspelled.
+- The example above is the format only. The Writer fills the real steps for 4.1 to 4.6.
+
+---
+
 ## Projects (premium)
 
 Projects live in `content/projects/` (one markdown file each) and show at `/projects/<file-name>`
