@@ -47,12 +47,41 @@ export function CourseMap({ units }: { units: MapUnit[] }) {
   return (
     <>
       <p className="-mt-3 text-sm font-bold text-muted-foreground">{done ? `${count} of ${all.length} lessons done` : `${all.length} lessons`}</p>
+      {units.length > 1 && (
+        <nav aria-label="Jump to a unit" className="mt-4">
+          <ul className="flex flex-wrap gap-2">
+            {units.map((u) => {
+              const here = u.lessons.some((l) => l.n === current);
+              return (
+                <li key={u.unit}>
+                  <a
+                    href={`#unit-${u.unit}-title`}
+                    className={cn(
+                      "inline-flex min-h-11 items-center rounded-md border-[1.5px] px-3 font-bold sm:px-4",
+                      here ? "border-primary bg-primary text-primary-foreground" : "border-line-strong hover:bg-surface-raised"
+                    )}
+                  >
+                    Unit {u.unit}
+                    {here && <span className="sr-only"> (you are here)</span>}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      )}
       <div className="mt-6 grid gap-10">
         {units.map((u) => {
           const hasCurrent = u.lessons.some((l) => l.n === current);
           return (
-            <section key={u.unit} aria-labelledby={`unit-${u.unit}-title`} className="scroll-mt-20">
-              <div className={cn("flex flex-col gap-2 rounded-lg p-4 sm:p-6", hasCurrent ? "bg-brand-soft" : "border bg-card shadow-card")}>
+            <section key={u.unit} aria-labelledby={`unit-${u.unit}-title`}>
+              {/* Compact unit header. On screens 600px or taller it sticks under the site header while this unit's lessons scroll. */}
+              <div
+                className={cn(
+                  "unit-sticky z-20 flex flex-col gap-1.5 rounded-lg px-4 py-3 sm:px-6 sm:py-4",
+                  hasCurrent ? "bg-brand-soft" : "border bg-card shadow-card"
+                )}
+              >
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Unit {u.unit}</p>
                   <NewTag releaseOn={u.releaseOn} />
@@ -62,31 +91,36 @@ export function CourseMap({ units }: { units: MapUnit[] }) {
                     </Badge>
                   )}
                 </div>
-                <h2 id={`unit-${u.unit}-title`} className="text-[26px] font-extrabold leading-8">
+                <h2 id={`unit-${u.unit}-title`} className="text-[24px] font-extrabold leading-8 sm:text-[26px]">
                   {u.title}
                 </h2>
-                {u.blurb && <p className="text-muted-foreground">{u.blurb}</p>}
-                {u.suggestedFirst.length > 0 && (
-                  <p className="text-sm">
-                    Suggested first:{" "}
-                    {u.suggestedFirst.map((s, i) => (
-                      <span key={s.unit}>
-                        {i > 0 && ", "}
-                        <a href={`#unit-${s.unit}-title`} className="inline-flex min-h-11 items-center font-bold text-brand-ink underline underline-offset-2">
-                          Unit {s.unit} · {s.title}
-                        </a>
-                      </span>
-                    ))}
-                    . You can start here too.
-                  </p>
-                )}
-                <UnitProgress lessons={u.lessons.map((l) => l.n)} />
-                <p>
-                  <Link href={`/units/${u.unit}`} className="inline-flex min-h-11 items-center gap-1 rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
+                <div className="flex items-center gap-4">
+                  <div className="flex-1">
+                    <UnitProgress lessons={u.lessons.map((l) => l.n)} />
+                  </div>
+                  <Link
+                    href={`/units/${u.unit}`}
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-sm text-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline"
+                  >
                     Unit {u.unit} summary <ArrowRight aria-hidden="true" className="size-4" />
                   </Link>
-                </p>
+                </div>
               </div>
+              {u.blurb && <p className="mt-3 text-muted-foreground">{u.blurb}</p>}
+              {u.suggestedFirst.length > 0 && (
+                <p className="mt-1 text-sm">
+                  Suggested first:{" "}
+                  {u.suggestedFirst.map((s, i) => (
+                    <span key={s.unit}>
+                      {i > 0 && ", "}
+                      <a href={`#unit-${s.unit}-title`} className="inline-flex min-h-11 items-center font-bold text-brand-ink underline underline-offset-2">
+                        Unit {s.unit} · {s.title}
+                      </a>
+                    </span>
+                  ))}
+                  . You can start here too.
+                </p>
+              )}
 
               <ol className="mx-auto mt-6 max-w-md">
                 {u.lessons.map((l, i) => {

@@ -128,3 +128,12 @@ html[data-age="ask"] #site-content, html[data-age="ask"] .header-extras { displa
 .age-radio { appearance: none; width: 20px; height: 20px; flex: none; margin: 0; border-radius: 999px; border: 2px solid var(--line-strong); background: transparent; }
 .age-radio:checked { border: 6px solid var(--primary); }
 .age-radio:focus-visible { box-shadow: none !important; }
+
+/* Course map: unit headers stick under the site header (about 61px tall) while their lessons scroll,
+   but not on short screens, where they'd cover too much. Jumps land below the header. */
+@media (min-height: 600px) {
+  .unit-sticky { position: sticky; top: 61px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
