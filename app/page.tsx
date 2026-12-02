@@ -5,6 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { CardCheck, CardStatus, ProgressSummary, UnitProgress } from "@/components/progress/lock";
 import { ContinueButton, type CourseLesson } from "@/components/progress/continue";
 import { NewTag, NewThisWeekBanner } from "@/components/progress/new-this-week";
+import { RewardsLine } from "@/components/rewards/rewards-line";
+import { allBadges } from "@/lib/rewards";
 import { getVaultWords } from "@/lib/glossary";
 import { BookOpen } from "lucide-react";
 import { getUnit, getUnits, p1Redirect, unitHref } from "@/lib/units";
@@ -42,6 +44,7 @@ export default function HomePage() {
           lessons={lessons.map((l) => l.order)}
           project={p1 ? { label: `Project ${p1.order}`, storageKey: P1_KEY, doneCount: p1.done.length } : undefined}
         />
+        <RewardsLine badges={allBadges(units.map((u) => ({ unit: u.unit, lessons: u.lessons })))} />
         {vaultCount > 0 && (
           <p className="mt-3">
             <Link href="/vault" className="inline-flex min-h-11 items-center gap-2 rounded-sm font-semibold text-primary underline underline-offset-4 hover:no-underline">

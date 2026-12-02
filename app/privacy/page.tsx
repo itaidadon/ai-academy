@@ -33,6 +33,9 @@ export default function PrivacyPage() {
         <li>
           <strong>Your progress</strong>, such as your work in a project.
         </li>
+        <li>
+          <strong>Your points and badges</strong>, from the lessons you finish and the buttons you press.
+        </li>
       </ul>
       <p>
         All of this is saved only in this browser, on this device. It is not sent to us, and we can&apos;t see it. If you
@@ -41,7 +44,7 @@ export default function PrivacyPage() {
       <p>If you&apos;re under 13, we don&apos;t save your answer or anything else.</p>
 
       <h2 className="mt-8 text-xl font-bold">How to clear it</h2>
-      <p>Press this button. It removes your finished lessons, your progress and your age choice from this device.</p>
+      <p>Press this button. It removes your finished lessons, your progress, your points and badges, and your age choice from this device.</p>
       <div>
         <ClearDeviceButton />
       </div>

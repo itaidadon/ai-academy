@@ -1,0 +1,144 @@
+// Points and badges (curriculum/points-badges.md), incl. anti-farming.
+// Run: node --experimental-strip-types scripts/tests/rewards.test.ts
+import { REWARDS_KEY, allBadges, award, backfill, earnedBadges, idsFor, readRewards, saveRewards, toastText, totalPoints, type RewardEvent, type Rewards } from "../../lib/rewards.ts";
+import { APP_PREFIX, clearAppData, forgetEverything } from "../../lib/age-gate.ts";
+
+let fails = 0;
+const eq = (name: string, got: unknown, want: unknown) => {
+  const ok = JSON.stringify(got) === JSON.stringify(want);
+  if (!ok) fails++;
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${ok ? "" : `\n     got  ${JSON.stringify(got)}\n     want ${JSON.stringify(want)}`}`);
+};
+const units = [
+  { unit: 1, lessons: [1, 2, 3, 4, 5, 6, 7, 8] },
+  { unit: 2, lessons: [9, 10, 11, 12] },
+  { unit: 3, lessons: [13, 14, 15, 16, 17, 18, 19, 20] },
+  { unit: 4, lessons: [21, 22, 23, 24, 25, 26] },
+];
+const D = "2026-12-05";
+const step = (r: Rewards, e: RewardEvent) => award(r, idsFor(e, units, r), D);
+const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+// --- Lessons and units
+let r: Rewards = { earned: {} };
+let out = step(r, { kind: "lesson", lesson: 1, done: [1] });
+eq("finish a lesson: +10 and 'First step'", [totalPoints(out.rewards), out.newly], [10, ["lesson:1", "badge:first-step"]]);
+r = out.rewards;
+out = step(r, { kind: "lesson", lesson: 1, done: [1] });
+eq("redo the same lesson: 0 more, nothing new", [totalPoints(out.rewards), out.newly], [10, []]);
+out = step(r, { kind: "lesson", lesson: 8, done: [1, 2, 3, 4, 5, 6, 8] });
+eq("unit not complete (7 missing): no unit points or badge", out.newly, ["lesson:8"]);
+r = out.rewards;
+out = step(r, { kind: "lesson", lesson: 7, done: range(1, 8) });
+eq("last lesson of unit 1: +10 +25 and 'How AI learns'", [out.newly, totalPoints(out.rewards) - totalPoints(r)], [["lesson:7", "unit:1", "badge:unit-1"], 35]);
+r = out.rewards;
+out = step(r, { kind: "lesson", lesson: 20, done: [...range(1, 8), 20] });
+eq("lesson 3.8: 'Fixed and tested'", out.newly.includes("badge:fixed-and-tested"), true);
+
+// --- Tester presses: once each
+r = { earned: {} };
+out = step(r, { kind: "train", right: 26, total: 40, missed: 14, scams: 14 });
+eq("empty rules run: +5, no 'First catch' (every scam missed)", [out.newly, totalPoints(out.rewards)], [["first:train"], 5]);
+r = out.rewards;
+out = step(r, { kind: "train", right: 36, total: 40, missed: 4, scams: 14 });
+eq("better run: badges only, the +5 isn't paid twice", [out.newly, totalPoints(out.rewards)], [["badge:first-catch", "badge:sharp-filter"], 5]);
+r = out.rewards;
+out = step(r, { kind: "train", right: 39, total: 40, missed: 1, scams: 14 });
+eq("pressing again: nothing new", out.newly, []);
+out = step(r, { kind: "train", right: 35, total: 40, missed: 5, scams: 14 });
+eq("35/40 isn't 'Sharp filter' (fresh device)", idsFor({ kind: "train", right: 35, total: 40, missed: 5, scams: 14 }, units, { earned: {} }).includes("badge:sharp-filter"), false);
+out = step(r, { kind: "final" });
+eq("final test: +5 and 'Exam day'", out.newly, ["first:final", "badge:exam-day"]);
+r = out.rewards;
+eq("final test again: nothing", step(r, { kind: "final" }).newly, []);
+out = step(r, { kind: "learn" });
+eq("Learn from examples: +5 once", [out.newly, step(out.rewards, { kind: "learn" }).newly], [["first:learn"], []]);
+
+// --- Go deeper
+r = { earned: {} };
+out = step(r, { kind: "deeper", lesson: 1 });
+eq("open Go deeper: +2 and 'Curious'", [out.newly, totalPoints(out.rewards)], [["deeper:1", "badge:curious"], 2]);
+r = out.rewards;
+eq("same lesson again: nothing", step(r, { kind: "deeper", lesson: 1 }).newly, []);
+for (const n of [2, 3, 4]) r = step(r, { kind: "deeper", lesson: n }).rewards;
+out = step(r, { kind: "deeper", lesson: 5 });
+eq("5th lesson's Go deeper: 'Deep diver'", out.newly.includes("badge:deep-diver"), true);
+
+// --- Nothing is ever removed, points only go up
+{
+  let s: Rewards = { earned: {} };
+  let last = 0;
+  let down = false;
+  const events: RewardEvent[] = [
+    { kind: "lesson", lesson: 2, done: [2] },
+    { kind: "train", right: 10, total: 40, missed: 14, scams: 14 },
+    { kind: "lesson", lesson: 2, done: [2] },
+    { kind: "deeper", lesson: 2 },
+    { kind: "final" },
+  ];
+  for (const e of events) {
+    s = step(s, e).rewards;
+    if (totalPoints(s) < last) down = true;
+    last = totalPoints(s);
+  }
+  eq("points never go down", down, false);
+}
+
+// --- First load: credit for lessons finished before launch (points on by default, per Itai)
+{
+  const b = backfill([...range(1, 8), 9], units, D);
+  eq("backfill: units 1 done + 2.1: 9 x 10 + 25 = 115 points", totalPoints(b), 115);
+  eq("backfill: badges First step + How AI learns", earnedBadges(b).sort(), ["first-step", "unit-1"]);
+  eq("backfill: no tester or Go deeper credit", Object.keys(b.earned).some((k) => k.startsWith("first:") || k.startsWith("deeper:")), false);
+  eq("backfill with points off: badges only", [totalPoints(backfill(range(1, 8), units, D, false)), earnedBadges(backfill(range(1, 8), units, D, false)).length], [0, 2]);
+  eq("backfill: nothing finished = nothing", backfill([], units, D), { earned: {} });
+  eq("backfill: hidden units' lessons don't count", totalPoints(backfill([21], units.slice(0, 3), D)), 0);
+}
+
+// --- Badges list follows the units on the site
+eq("badges: 11 with units 1-4", allBadges(units).length, 11);
+eq("badges: unit 4 hidden -> no 'App builder'", allBadges(units.slice(0, 3)).some((b) => b.name === "App builder"), false);
+
+// --- Toast text
+const badges = allBadges(units);
+eq("toast: lesson", toastText(["lesson:3", "badge:first-step"], badges), "Lesson done · +10 · Badge: First step");
+eq("toast: unit", toastText(["lesson:8", "unit:1", "badge:unit-1"], badges), "Lesson done · +35 · Badge: How AI learns");
+eq("toast: badge only", toastText(["badge:sharp-filter"], badges), "Badge: Sharp filter");
+eq("toast: points only", toastText(["first:final"], badges), "+5 points");
+
+// --- Storage: one ai-academy: key; wiped by Clear and by the under-13 answer
+class FakeStorage {
+  m = new Map<string, string>();
+  get length() {
+    return this.m.size;
+  }
+  key(i: number) {
+    return [...this.m.keys()][i] ?? null;
+  }
+  getItem(k: string) {
+    return this.m.get(k) ?? null;
+  }
+  setItem(k: string, v: string) {
+    this.m.set(k, v);
+  }
+  removeItem(k: string) {
+    this.m.delete(k);
+  }
+}
+{
+  eq("key is an ai-academy: key", REWARDS_KEY.startsWith(APP_PREFIX), true);
+  const s = new FakeStorage();
+  eq("nothing saved = null (first load)", readRewards(s), null);
+  saveRewards(s, backfill([1], units, D));
+  eq("saved and read back", totalPoints(readRewards(s)!), 10);
+  s.setItem(REWARDS_KEY, "{bad");
+  eq("bad data = treated as none", readRewards(s), null);
+  saveRewards(s, backfill([1], units, D));
+  clearAppData(s);
+  eq("Clear my progress removes rewards", s.getItem(REWARDS_KEY), null);
+  saveRewards(s, backfill([1], units, D));
+  forgetEverything(s, new FakeStorage());
+  eq("under-13 answer removes rewards", s.getItem(REWARDS_KEY), null);
+}
+console.log(fails ? `\n${fails} failed` : "\nAll rewards tests passed");
+process.exit(fails ? 1 : 0);

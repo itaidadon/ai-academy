@@ -4,6 +4,9 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { AgeGate } from "@/components/age/age-gate";
 import { FooterAge } from "@/components/age/footer-age";
+import { RewardsHost } from "@/components/rewards/rewards-host";
+import { getUnits } from "@/lib/units";
+import { allBadges } from "@/lib/rewards";
 import { AGE_KEY } from "@/lib/age-gate";
 import { PRODUCT_NAME } from "@/lib/brand";
 
@@ -26,6 +29,8 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Points and badges use the units on the site (hidden or unreleased units don't count yet).
+  const rewardUnits = getUnits().map((u) => ({ unit: u.unit, lessons: u.lessons }));
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -40,6 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <SiteHeader />
         <AgeGate />
+        <RewardsHost units={rewardUnits} badges={allBadges(rewardUnits)} />
         <div id="site-content">
           <main id="main" className="mx-auto max-w-5xl px-[var(--space-page)] pb-20 pt-8 sm:px-8 sm:pt-12">
             {children}

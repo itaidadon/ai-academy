@@ -546,6 +546,23 @@ order, that isn't done and isn't locked ("Start: 1.1 …" on a new device).
 fires `ai-academy:lesson-done` on `window` with `{ lesson, done }` (lib/progress-client.ts). Points
 or badges can listen to that later, once the Architect's plan is approved.
 
+## Points and badges (Brief #13, spec: curriculum/points-badges.md)
+
+This browser only: no accounts, no leaderboard, no streak. Saved under `ai-academy:rewards:v1`
+(`{ earned: { id: date } }`), which "Clear my progress" and the under-13 answer wipe.
+
+- **Points:** finish a lesson 10, finish a unit (all its lessons) 25, first training run / final
+  test / Learn from examples 5 each (once), open Go deeper 2 (once per lesson). Points only go up.
+- **Badges:** 11 (unit badges only for units on the site). Unearned ones show gray on `/badges`
+  with how to earn them. The home page shows one line: "120 points · 4 of 11 badges".
+- **Only the learner's own actions count:** finishing a quiz (the `ai-academy:lesson-done` hook),
+  pressing a tester button, opening Go deeper. **Redo earns 0.** Catch me up, visiting `/units/N`,
+  and tester work from before launch earn nothing.
+- **First load:** lessons and units finished before rewards launched get full credit once
+  (points and badges), per Itai. One switch, `BACKFILL_POINTS` in lib/rewards.ts.
+- **Toast:** "Lesson done · +10" or "Badge: Sharp filter", 4 seconds, no sound, doesn't take focus;
+  several merge into one line.
+
 ## Age check and privacy (beta: no accounts)
 
 - **First visit:** the app asks "How old are you?" (Under 13 / 13 to 15 / 16 to 17 / 18 or older) before showing anything

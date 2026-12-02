@@ -12,6 +12,7 @@ import { DoneMark, LockGate, NextNav, OnlyWhenOpen } from "@/components/progress
 import { chainFor, nextAfter } from "@/lib/locks";
 import { getUnit } from "@/lib/units";
 import { LessonTester } from "@/components/lesson/lesson-tester";
+import { GoDeeper } from "@/components/rewards/go-deeper";
 
 // Every lesson page is built ahead of time. Unknown lesson addresses show "not found".
 export const dynamicParams = false;
@@ -120,14 +121,14 @@ export default async function LessonPage({ params }: Props) {
 
       {/* (e) Optional extra reading — closed by default */}
       {lesson.goDeeper && (
-        <details className="group max-w-[calc(var(--measure)+3rem)] rounded-lg border-2 border-dashed bg-card p-5 sm:p-6">
+        <GoDeeper lesson={lesson.order} className="group max-w-[calc(var(--measure)+3rem)] rounded-lg border-2 border-dashed bg-card p-5 sm:p-6">
           <summary className="flex cursor-pointer list-none items-center gap-2 rounded-sm font-display text-lg font-bold [&::-webkit-details-marker]:hidden">
             <Telescope aria-hidden="true" className="size-5 text-primary" />
             Go deeper <span className="text-sm font-normal text-muted-foreground">(optional)</span>
             <span aria-hidden="true" className="ml-auto text-muted-foreground transition-transform group-open:rotate-45">+</span>
           </summary>
           <div className="mt-3"><Markdown widgets={placedNodes} html={lesson.goDeeper} /></div>
-        </details>
+        </GoDeeper>
       )}
 
       {/* Next lesson in order (or project 1 after the last lesson) */}

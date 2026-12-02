@@ -19,6 +19,7 @@ import {
   type Score,
 } from "@/lib/scam";
 import { makeDefaults, resetScam, setScam, useScam, type ScamState } from "@/lib/scam-store";
+import { emitReward } from "@/lib/rewards-client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "./copy-button";
@@ -344,12 +345,16 @@ function RulesPanel({ c, s, settings, train, test }: { c: TesterConfig; s: ScamS
     const prev = s.lastRun ? parseRules(s.lastRun.rulesText, settings).blockAt : null;
     const blockAt = live.blockAt !== null && live.blockAt !== prev ? live.blockAt : s.blockAt;
     setScam({ blockAt, lastRun: { rulesText: s.rulesText, blockAt } });
+    // Points and badges: the learner's own press only (Catch me up never comes through here).
+    const sc = scoreSet(train, (m) => scoreWithRules(m.text, live.rules, blockAt).scam);
+    emitReward({ kind: "train", right: sc.right, total: sc.total, missed: sc.missed, scams: train.filter((m) => m.label === "scam").length });
     requestAnimationFrame(() => resultsRef.current?.focus());
   }
 
   function runFinal() {
     setConfirming(false);
     setScam((st) => ({ final: { rulesText: st.rulesText, blockAt: st.blockAt }, finalRuns: st.finalRuns + 1 }));
+    emitReward({ kind: "final" });
     requestAnimationFrame(() => finalRef.current?.focus());
   }
 
@@ -488,6 +493,7 @@ function LearnPanel({ c, s, train, test, settings }: { c: TesterConfig; s: ScamS
           type="button"
           onClick={() => {
             setScam({ learnedFrom: s.examplesText });
+            emitReward({ kind: "learn" });
             requestAnimationFrame(() => headRef.current?.focus());
           }}
         >
