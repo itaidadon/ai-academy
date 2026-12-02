@@ -21,7 +21,7 @@ export function ClearDeviceButton({ tone = "outline" }: { tone?: "outline" | "pl
   if (step === "done") {
     return (
       <p ref={doneRef} tabIndex={-1} role="status" className="rounded-md bg-success-soft p-3 font-semibold">
-        Done. Your finished lessons, project work, XP, badges, streak, nickname, avatar, theme, motion and unit list settings, and age choice are cleared from this device.
+        Done. Your finished lessons, project work, XP, badges, streak, nickname, avatar, theme, motion and unit list choices, and age choice are cleared from this device.
       </p>
     );
   }
@@ -29,7 +29,7 @@ export function ClearDeviceButton({ tone = "outline" }: { tone?: "outline" | "pl
     return (
       <div className="rounded-md border-2 border-retry bg-retry-soft p-4">
         <p ref={confirmRef} tabIndex={-1} className="font-semibold">
-          Clear everything on this device? Your finished lessons, project work, XP, badges, streak, nickname, avatar, theme, motion and unit list settings, and age choice will be gone. This can&apos;t be undone.
+          Clear everything on this device? Your finished lessons, project work, XP, badges, streak, nickname, avatar, theme, motion and unit list choices, and age choice will be gone. This can&apos;t be undone.
         </p>
         <div className="mt-3 flex flex-wrap gap-3">
           <Button

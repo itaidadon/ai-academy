@@ -81,7 +81,7 @@ export function MePage({ badgeIds, maxXp, vaultLessons }: { badgeIds: string[]; 
                 <li>Your age range</li>
                 <li>Lessons done</li>
                 <li>XP, badges and streak</li>
-                <li>Your scam tester rules</li>
+                <li>Your scam detector work</li>
                 <li>Theme, motion and unit list choices</li>
                 <li>Your nickname and avatar</li>
               </ul>
@@ -128,7 +128,7 @@ function NicknameField({ saved, ready }: { saved: string | undefined; ready: boo
         className={cn("min-h-12 w-full rounded-md border-[1.5px] bg-surface-sunken px-3 text-base text-foreground", bad ? "border-retry" : "border-line-strong")}
       />
       <p id="me-nickname-hint" className="text-sm text-muted-foreground">
-        Not your real name. We use it to say hi.
+        Not your real name. We use it to say hi, like &ldquo;Hi, Nova&rdquo;. It stays on this device.
       </p>
       {bad && (
         <p id="me-nickname-error" className="text-sm font-semibold text-retry">

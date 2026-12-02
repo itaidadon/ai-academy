@@ -29,7 +29,7 @@ const s = { get length() { return store.size; }, key: (i: number) => [...store.k
 clearAppData(s);
 eq("Clear wipes it", store.has(COURSE_NAV_KEY), false);
 const privacy = fs.readFileSync(new URL("../../app/privacy/page.tsx", import.meta.url), "utf8");
-eq("Privacy lists it and the Clear line names it", [privacy.includes("course map unit list"), privacy.includes("motion and unit list settings")], [true, true]);
+eq("Privacy lists it and the Clear line names it", [privacy.includes("course map unit list"), privacy.includes("motion and unit list choices")], [true, true]);
 // Feedback form link (end of /course)
 eq("feedback: empty constant hides the card (live build)", feedbackFormUrl("", false), null);
 eq("feedback: the live link is Itai's Google Form, no query string", [FEEDBACK_FORM_URL.startsWith("https://docs.google.com/forms/"), new URL(FEEDBACK_FORM_URL).search, feedbackFormUrl(FEEDBACK_FORM_URL, false)], [true, "", FEEDBACK_FORM_URL]);
