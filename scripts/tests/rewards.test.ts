@@ -109,8 +109,8 @@ eq("toast: points only", toastText(["first:final"], badges), "+5 points");
 // --- First-load credit gets one calm toast
 {
   const credit = backfill([...range(1, 8), 9], units, D);
-  eq("welcome toast: points and badges merged in one line", toastText(Object.keys(credit.earned), badges, true), "Points for lessons you already finished · +115 · Badge: First step · Badge: How AI learns");
-  eq("welcome toast, badges only (points switch off)", toastText(Object.keys(backfill(range(1, 8), units, D, false).earned), badges, true), "Badges for lessons you already finished · Badge: First step · Badge: How AI learns");
+  eq("welcome toast: short, one line of points", toastText(Object.keys(credit.earned), badges, true), "Welcome back · +115 points for lessons you finished");
+  eq("welcome toast, badges only (points switch off)", toastText(Object.keys(backfill(range(1, 8), units, D, false).earned), badges, true), "Welcome back · 2 badges for lessons you finished");
 }
 
 // --- Earned dates: the learner's own calendar day, not UTC

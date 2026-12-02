@@ -1,6 +1,6 @@
-# Model Makers Club (working name)
+# LoomaStack (working name)
 
-> **The name:** the product isn't called "AI Academy" any more (Itai, Dec 1). "Model Makers Club" is a
+> **The name:** the product isn't called "AI Academy" any more (Itai, Dec 1). "LoomaStack" is a
 > **placeholder** until the final name (before Dec 9). The name shown to learners is set in ONE place,
 > `lib/brand.ts` (`PRODUCT_NAME`); the final rename is that one line.
 > **Kept on purpose:** the storage keys (`ai-academy:...`), the GitHub repo name and the

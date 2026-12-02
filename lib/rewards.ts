@@ -167,8 +167,12 @@ export function saveRewards(s: StorageLike | null, r: Rewards) {
 export function toastText(newly: string[], badges: Badge[], welcome = false): string {
   const pts = newly.reduce((n, id) => n + pointsFor(id), 0);
   const parts: string[] = [];
-  if (welcome) parts.push(pts ? `Points for lessons you already finished · +${pts}` : "Badges for lessons you already finished");
-  else if (newly.some((id) => id.startsWith("lesson:"))) parts.push(`Lesson done · +${pts}`);
+  if (welcome) {
+    // Kept short so it fits in 2 lines on a 375 px phone; the badges are on the badges page.
+    const n = newly.filter((id) => id.startsWith("badge:")).length;
+    return pts ? `Welcome back · +${pts} points for lessons you finished` : `Welcome back · ${n} ${n === 1 ? "badge" : "badges"} for lessons you finished`;
+  }
+  if (newly.some((id) => id.startsWith("lesson:"))) parts.push(`Lesson done · +${pts}`);
   else if (newly.some((id) => id.startsWith("unit:"))) parts.push(`Unit done · +${pts}`);
   else if (pts) parts.push(`+${pts} points`);
   for (const id of newly.filter((x) => x.startsWith("badge:"))) {

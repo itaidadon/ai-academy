@@ -17,7 +17,8 @@ const walk = (dir: string): string[] =>
   fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 const source = ["app", "components", "lib", "styles"].flatMap(walk).filter((f) => /\.(tsx?|css|mjs)$/.test(f) && !f.includes(".generated."));
 
-eq("the name is set (placeholder until the final name)", PRODUCT_NAME, "Model Makers Club");
+eq("the name is set (placeholder until the final name)", PRODUCT_NAME, "LoomaStack");
+eq("no earlier placeholder name left in the app's source", source.filter((f) => /Model Makers Club/i.test(fs.readFileSync(path.join(root, f), "utf8"))), []);
 eq("no old name left in the app's source", source.filter((f) => /AI Academy/i.test(fs.readFileSync(path.join(root, f), "utf8"))), []);
 eq(
   "the name is written in one place only",
