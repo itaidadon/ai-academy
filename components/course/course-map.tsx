@@ -7,7 +7,7 @@ import { useDoneLessons } from "@/lib/progress-client";
 import { needsLabel, nextUp } from "@/lib/progress";
 import type { Needed } from "@/lib/locks";
 import { labelSide, linkPath, nodeState, nodeX, solidLink, unitInView, type NodeState } from "@/lib/course-path";
-import { UnitBar, UnitSidebar, navUnits } from "@/components/course/unit-nav";
+import { UNIT_JUMP_EVENT, UnitBar, UnitSidebar, navUnits } from "@/components/course/unit-nav";
 import { Badge } from "@/components/ui/badge";
 import { UnitProgress } from "@/components/progress/lock";
 import { NewTag } from "@/components/progress/new-this-week";
@@ -55,15 +55,30 @@ export function CourseMap({ units, children }: { units: MapUnit[]; children?: Re
       const tops = [...document.querySelectorAll<HTMLElement>("section[data-unit]")].map((el) => ({ unit: Number(el.dataset.unit), top: el.getBoundingClientRect().top }));
       setInView(unitInView(tops, line));
     };
+    // A unit picked in the bar or sidebar stays marked until the learner scrolls again themselves.
+    let pinned: number | null = null;
     const onScroll = () => {
+      if (pinned !== null) return;
       if (!frame) frame = requestAnimationFrame(measure);
+    };
+    const onJump = (e: Event) => {
+      pinned = (e as CustomEvent<{ unit: number }>).detail.unit;
+      setInView(pinned);
+    };
+    const release = () => {
+      pinned = null;
     };
     measure();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    window.addEventListener(UNIT_JUMP_EVENT, onJump);
+    // The learner's own scrolling (wheel, touch, keys) lets the marker follow the page again.
+    for (const ev of ["wheel", "touchstart", "keydown"]) window.addEventListener(ev, release, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      window.removeEventListener(UNIT_JUMP_EVENT, onJump);
+      for (const ev of ["wheel", "touchstart", "keydown"]) window.removeEventListener(ev, release);
       if (frame) cancelAnimationFrame(frame);
     };
   }, []);
@@ -96,7 +111,7 @@ export function CourseMap({ units, children }: { units: MapUnit[]; children?: Re
                     </Badge>
                   )}
                 </div>
-                <h2 id={`unit-${u.unit}-title`} tabIndex={-1} className="scroll-mt-[128px] text-[24px] font-extrabold leading-8 sm:text-[26px] lg:scroll-mt-20">
+                <h2 id={`unit-${u.unit}-title`} tabIndex={-1} className="scroll-mt-[54px] text-[24px] font-extrabold leading-8 sm:text-[26px] lg:scroll-mt-0">
                   {u.title}
                 </h2>
                 <div className="flex items-center gap-4">

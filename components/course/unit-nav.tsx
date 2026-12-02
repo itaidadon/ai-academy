@@ -68,15 +68,15 @@ function UnitRow({ n, inView, onPick }: { n: NavUnit; inView: boolean; onPick: (
     >
       <Disc n={n} />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="flex flex-wrap items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+        <span className="flex flex-wrap items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
           Unit {n.u.unit}
           {n.u.premium && (
-            <span className="inline-flex items-center gap-1 rounded-pill border border-gold bg-progress-soft px-1.5 text-[11px] normal-case tracking-normal text-gold">
+            <span className="inline-flex items-center gap-1 rounded-pill border border-gold bg-progress-soft px-1.5 text-[13px] normal-case tracking-normal text-gold">
               <Crown aria-hidden="true" className="size-3" /> Premium
             </span>
           )}
           <NewTag releaseOn={n.u.releaseOn} />
-          {n.state === "here" && <span className="rounded-pill bg-primary px-1.5 text-[11px] normal-case tracking-normal text-primary-foreground">You are here</span>}
+          {n.state === "here" && <span className="rounded-pill bg-primary px-1.5 text-[13px] normal-case tracking-normal text-primary-foreground">You are here</span>}
         </span>
         <span className={cn("font-bold leading-snug", n.state === "locked" && "text-muted-foreground")}>{n.u.title}</span>
         <span aria-hidden="true" className="block h-1 overflow-hidden rounded-pill bg-surface-sunken">
@@ -92,9 +92,12 @@ function UnitRow({ n, inView, onPick }: { n: NavUnit; inView: boolean; onPick: (
 }
 
 /** Scroll to a unit's heading and move focus there (instant with reduced motion). */
+export const UNIT_JUMP_EVENT = "ai-academy:unit-jump";
 export function jumpToUnit(unit: number) {
   const h = document.getElementById(`unit-${unit}-title`);
   if (!h) return;
+  // The picked unit stays marked even if the page can't scroll far enough to bring it to the top.
+  window.dispatchEvent(new CustomEvent(UNIT_JUMP_EVENT, { detail: { unit } }));
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   h.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
   h.focus({ preventScroll: true });
@@ -157,7 +160,7 @@ export function UnitBar({ list, inView }: { list: NavUnit[]; inView: number | nu
       {open && (
         <>
           <div aria-hidden="true" className="unit-scrim fixed inset-0 z-0 bg-black/50" onClick={() => close(true)} />
-          <div ref={panel} id={listId} className="unit-list relative z-10 max-h-[70vh] overflow-y-auto border-b border-border bg-surface-raised px-2 pb-3 pt-2 shadow-raised">
+          <div ref={panel} id={listId} className="unit-list absolute inset-x-0 top-full z-10 max-h-[70vh] overflow-y-auto border-b border-border bg-surface-raised px-2 pb-3 pt-2 shadow-raised">
             <p className="px-2 pb-2 text-[13px] font-semibold text-muted-foreground">
               {list.length} units · tap one to jump there
             </p>
@@ -169,7 +172,8 @@ export function UnitBar({ list, inView }: { list: NavUnit[]; inView: number | nu
                     inView={n.u.unit === inView}
                     onPick={(unit) => {
                       setOpen(false);
-                      jumpToUnit(unit);
+                      // Jump once the list has closed, so nothing moves under the scroll.
+                      requestAnimationFrame(() => jumpToUnit(unit));
                     }}
                   />
                 </li>
