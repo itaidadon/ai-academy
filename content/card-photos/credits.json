@@ -1,0 +1,752 @@
+[
+ {
+  "lesson": "02-examples-are-the-teacher",
+  "set": "train",
+  "card": "Red apple",
+  "file": "02-train-red-apple.webp",
+  "source_page": "https://unsplash.com/photos/one-red-apple-CoqJGsFVJtM",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Priscilla Du Preez",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "02-examples-are-the-teacher",
+  "set": "train",
+  "card": "Apple with a leaf",
+  "file": "02-train-apple-with-a-leaf.webp",
+  "source_page": "https://unsplash.com/photos/a-ripe-apple-with-leaves-on-a-branch-d3qBCJ3x3QI",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Julian Zwengel",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "02-examples-are-the-teacher",
+  "set": "train",
+  "card": "Small apple",
+  "file": "02-train-small-apple.webp",
+  "source_page": "https://unsplash.com/photos/red-apple-near-persons-hand--TW6icOmR-A",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Bithinraj Mb",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "02-examples-are-the-teacher",
+  "set": "train",
+  "card": "Big apple",
+  "file": "02-train-big-apple.webp",
+  "source_page": "https://unsplash.com/photos/red-apple-on-white-background-rxN2MRdFJVg",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Amit Lahav",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "02-examples-are-the-teacher",
+  "set": "train",
+  "card": "Banana",
+  "file": "02-train-banana.webp",
+  "source_page": "https://unsplash.com/photos/yellow-banana-on-white-background-Kl3467edwsE",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Mockup Graphics",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "02-examples-are-the-teacher",
+  "set": "train",
+  "card": "Curved banana",
+  "file": "02-train-curved-banana.webp",
+  "source_page": "https://unsplash.com/photos/yellow-banana-fruit-on-blue-surface-aEwNCA_uiVg",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Deon Black",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "02-examples-are-the-teacher",
+  "set": "train",
+  "card": "Short banana",
+  "file": "02-train-short-banana.webp",
+  "source_page": "https://unsplash.com/photos/a-hand-holds-a-partially-peeled-mini-banana-bV9ky2ObW6I",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Liana S",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "02-examples-are-the-teacher",
+  "set": "train",
+  "card": "Orange",
+  "file": "02-train-orange.webp",
+  "source_page": "https://unsplash.com/photos/orange-fruit-U1iYwZ8Dx7k",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Mae Mu",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "02-examples-are-the-teacher",
+  "set": "train",
+  "card": "Big orange",
+  "file": "02-train-big-orange.webp",
+  "source_page": "https://unsplash.com/photos/round-orange-fruit-SOdyjl7A0Qk",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Marcos Ramírez",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "02-examples-are-the-teacher",
+  "set": "train",
+  "card": "Small orange",
+  "file": "02-train-small-orange.webp",
+  "source_page": "https://unsplash.com/photos/tangerine-fruit-xBxqC6ibjmw",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Madalina Batlan",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "02-examples-are-the-teacher",
+  "set": "test",
+  "card": "New red apple",
+  "file": "02-test-new-red-apple.webp",
+  "source_page": "https://unsplash.com/photos/a-red-apple-on-a-white-background-iLHCV4ZBH7s",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "engin akyurt",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "02-examples-are-the-teacher",
+  "set": "test",
+  "card": "New banana",
+  "file": "02-test-new-banana.webp",
+  "source_page": "https://unsplash.com/photos/yellow-banana-fruit-pFECUXvWaWU",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Rodion Kutsaiev",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "02-examples-are-the-teacher",
+  "set": "test",
+  "card": "New orange",
+  "file": "02-test-new-orange.webp",
+  "source_page": "https://unsplash.com/photos/an-orange-with-a-green-leaf-on-a-white-background-vRF8YpnkSHc",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Suri Huang",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "02-examples-are-the-teacher",
+  "set": "test",
+  "card": "Green apple",
+  "file": "02-test-green-apple.webp",
+  "source_page": "https://unsplash.com/photos/green-apple-on-white-surface-0zpoa3TacEo",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "IamCristian",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "02-examples-are-the-teacher",
+  "set": "fix",
+  "card": "Green apple",
+  "file": "02-fix-green-apple.webp",
+  "source_page": "https://unsplash.com/photos/a-green-apple-sitting-on-top-of-a-white-table-lKWL2esVNlQ",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Andrey Haimin",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "02-examples-are-the-teacher",
+  "set": "fix",
+  "card": "Big green apple",
+  "file": "02-fix-big-green-apple.webp",
+  "source_page": "https://unsplash.com/photos/a-green-apple-sitting-on-top-of-a-white-table-a9ENF48HOQk",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Mehmet Keskin",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "03-what-the-model-looks-at",
+  "set": "train",
+  "card": "Gray wolf",
+  "file": "03-train-gray-wolf.webp",
+  "source_page": "https://unsplash.com/photos/gray-wolf-lying-on-snow-r1miJNBdJrc",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Joshua Freake",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "03-what-the-model-looks-at",
+  "set": "train",
+  "card": "Howling wolf",
+  "file": "03-train-howling-wolf.webp",
+  "source_page": "https://unsplash.com/photos/a-wolf-is-looking-up-at-the-sky-VK58tzpW98o",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Ethan Currier",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "03-what-the-model-looks-at",
+  "set": "train",
+  "card": "Young wolf",
+  "file": "03-train-young-wolf.webp",
+  "source_page": "https://unsplash.com/photos/a-wolf-laying-in-the-snow-looking-at-the-camera-U1anxIt5d1k",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "anndre br",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "03-what-the-model-looks-at",
+  "set": "train",
+  "card": "Wolf walking",
+  "file": "03-train-wolf-walking.webp",
+  "source_page": "https://unsplash.com/photos/white-wolf-walking-on-snow-covered-ground-during-daytime-50zwgzIs5NY",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "amanda panda",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "03-what-the-model-looks-at",
+  "set": "train",
+  "card": "Dog",
+  "file": "03-train-dog.webp",
+  "source_page": "https://unsplash.com/photos/a-dog-sits-in-the-grass-Stfpt-DDbDg",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Laura Roberts",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "03-what-the-model-looks-at",
+  "set": "train",
+  "card": "Big dog",
+  "file": "03-train-big-dog.webp",
+  "source_page": "https://unsplash.com/photos/golden-retriever-lying-on-green-grass-field-during-daytime-0DrmE8Gv9S0",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Ben Pitasky",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "03-what-the-model-looks-at",
+  "set": "train",
+  "card": "Small dog",
+  "file": "03-train-small-dog.webp",
+  "source_page": "https://unsplash.com/photos/white-and-brown-shih-tzu-puppy-on-green-grass-field-during-daytime-oYVogPLrUAI",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Benjamin Grenier",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "03-what-the-model-looks-at",
+  "set": "train",
+  "card": "Dog with a ball",
+  "file": "03-train-dog-with-a-ball.webp",
+  "source_page": "https://unsplash.com/photos/a-golden-retriever-sits-on-grass-with-a-red-ball-Ln2yQh954y4",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Ilies AMMI",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "03-what-the-model-looks-at",
+  "set": "test",
+  "card": "Wolf in snow",
+  "file": "03-test-wolf-in-snow.webp",
+  "source_page": "https://unsplash.com/photos/a-wolf-standing-in-the-snow-xX6g1P6i42Q",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Honza Reznik",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "03-what-the-model-looks-at",
+  "set": "test",
+  "card": "Dog on grass",
+  "file": "03-test-dog-on-grass.webp",
+  "source_page": "https://unsplash.com/photos/brown-short-coated-dog-sitting-on-green-grass-field-during-daytime-BXfDORGRUrI",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "claire edwards",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "03-what-the-model-looks-at",
+  "set": "test",
+  "card": "Fluffy husky-style dog in snow",
+  "file": "03-test-fluffy-husky-style-dog-in-snow.webp",
+  "source_page": "https://unsplash.com/photos/adult-white-siberian-husky-walking-on-snow-during-daytime-ph5AyjFltQU",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Jeremy Bishop",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "03-what-the-model-looks-at",
+  "set": "test",
+  "card": "Wolf on summer grass",
+  "file": "03-test-wolf-on-summer-grass.webp",
+  "source_page": "https://unsplash.com/photos/brown-and-black-wolf-on-green-grass-during-daytime-Jx6jFjR_i9A",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Margot Noyelle",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "03-what-the-model-looks-at",
+  "set": "fix",
+  "card": "Dog in snow",
+  "file": "03-fix-dog-in-snow.webp",
+  "source_page": "https://unsplash.com/photos/a-dalmatian-dog-sits-in-the-snow-_jl0aQ2j_P4",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Eugene Chystiakov",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "03-what-the-model-looks-at",
+  "set": "fix",
+  "card": "Wolf on grass",
+  "file": "03-fix-wolf-on-grass.webp",
+  "source_page": "https://unsplash.com/photos/brown-and-white-wolf-on-green-grass-during-daytime-WTl9j2EKvYU",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Marvin Langer",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "train",
+  "card": "Big dog",
+  "file": "05-train-big-dog.webp",
+  "source_page": "https://unsplash.com/photos/yellow-labrador-retriever-on-green-grass-field-during-daytime-5l88_7v6Ayo",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Chris Leipelt",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "train",
+  "card": "Big dog with a ball",
+  "file": "05-train-big-dog-with-a-ball.webp",
+  "source_page": "https://unsplash.com/photos/golden-retriever-dog-with-a-ball-on-grass-Y2wXItcPqI4",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Barnabas Davoti",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "train",
+  "card": "Big sleepy dog",
+  "file": "05-train-big-sleepy-dog.webp",
+  "source_page": "https://unsplash.com/photos/brown-labrador-retriever-lying-on-floor-FPZvxhGX0uU",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "REGINE THOLEN",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "train",
+  "card": "Big dog, short tail",
+  "file": "05-train-big-dog-short-tail.webp",
+  "source_page": "https://www.pexels.com/photo/adorable-white-boxer-dog-in-green-field-31219464/",
+  "license": "Pexels License (free commercial use, no attribution required)",
+  "photographer": "kelly (Pexels)",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "train",
+  "card": "Big muddy dog, short tail",
+  "file": "05-train-big-muddy-dog-short-tail.webp",
+  "source_page": "https://www.pexels.com/photo/adorable-vizsla-dog-sitting-on-gravel-path-28898890/",
+  "license": "Pexels License (free commercial use, no attribution required)",
+  "photographer": "Andreas Schnabl",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "train",
+  "card": "Big pointy-eared dog",
+  "file": "05-train-big-pointy-eared-dog.webp",
+  "source_page": "https://unsplash.com/photos/standing-tan-and-black-german-shepherd-dog-bvMUtFN0mIE",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Katelyn MacMillan",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "train",
+  "card": "Big dog with a collar",
+  "file": "05-train-big-dog-with-a-collar.webp",
+  "source_page": "https://unsplash.com/photos/a-black-and-white-husky-dog-on-a-leash-QcaxU62NNSY",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Dulana Kodithuwakku",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "train",
+  "card": "Big dog on a walk",
+  "file": "05-train-big-dog-on-a-walk.webp",
+  "source_page": "https://unsplash.com/photos/german-shepherd-standing-on-mountain-tBY61CbBJg8",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Yuriy Bogdanov",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "train",
+  "card": "Small floppy-eared dog",
+  "file": "05-train-small-floppy-eared-dog.webp",
+  "source_page": "https://unsplash.com/photos/a-cavalier-king-charles-spaniel-dog-sits-in-tall-grass-SpmQx6HN-e0",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Jayla Crooks",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "train",
+  "card": "Cat",
+  "file": "05-train-cat.webp",
+  "source_page": "https://unsplash.com/photos/black-and-white-cat-on-green-grass-field-6oLCinI7uzQ",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Ali Kazal",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "train",
+  "card": "Raccoon",
+  "file": "05-train-raccoon.webp",
+  "source_page": "https://unsplash.com/photos/raccoon-walking-on-lawn-grass-6GMq7AGxNbE",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Gary Bendig",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "train",
+  "card": "Raccoon at night",
+  "file": "05-train-raccoon-at-night.webp",
+  "source_page": "https://unsplash.com/photos/raccoon-peering-over-wooden-fence-ykDgX2lhT9M",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Dmytro Koplyk",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "test",
+  "card": "New big dog",
+  "file": "05-test-new-big-dog.webp",
+  "source_page": "https://unsplash.com/photos/golden-retriever-lying-on-grass-field-during-daytime-RLy53iRcMz4",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Isaac Mehegan",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "test",
+  "card": "New raccoon",
+  "file": "05-test-new-raccoon.webp",
+  "source_page": "https://unsplash.com/photos/a-raccoon-walking-across-a-wooden-deck-cHyTr1fTiN0",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "fr0ggy5",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "test",
+  "card": "Tiny pointy-eared dog",
+  "file": "05-test-tiny-pointy-eared-dog.webp",
+  "source_page": "https://unsplash.com/photos/black-and-white-boston-terrier-9c1LKPnQebs",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Silvana Carlos",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "test",
+  "card": "Small dog with a stubby tail",
+  "file": "05-test-small-dog-with-a-stubby-tail.webp",
+  "source_page": "https://unsplash.com/photos/a-corgi-dog-standing-on-green-grass-outdoors-G0hDGEpwkbE",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Alvan Nee",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "test",
+  "card": "Kitten",
+  "file": "05-test-kitten.webp",
+  "source_page": "https://unsplash.com/photos/a-cute-tabby-kitten-sitting-on-green-grass-YraA6oO9qhY",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Jan Keller",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "fix",
+  "card": "Small dog",
+  "file": "05-fix-small-dog.webp",
+  "source_page": "https://unsplash.com/photos/gray-french-bulldog-VLCIceb-Hw0",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Samuel Charron",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "fix",
+  "card": "Small dog with a bow",
+  "file": "05-fix-small-dog-with-a-bow.webp",
+  "source_page": "https://unsplash.com/photos/a-brown-and-white-dog-with-a-red-bow-on-its-head-hjzs2nA4y-k",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Edson Torres",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "fix",
+  "card": "Small floppy-eared dog, short tail",
+  "file": "05-fix-small-floppy-eared-dog-short-tail.webp",
+  "source_page": "https://unsplash.com/photos/a-young-golden-cocker-spaniel-stands-on-grass-odBd8BOd07o",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "T",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "fix",
+  "card": "Small dog, long tail",
+  "file": "05-fix-small-dog-long-tail.webp",
+  "source_page": "https://unsplash.com/photos/brown-chihuahua-on-green-grass-during-daytime-AjD4LorPIWc",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Jairo Alzate",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "fix",
+  "card": "Cat on a mat",
+  "file": "05-fix-cat-on-a-mat.webp",
+  "source_page": "https://unsplash.com/photos/orange-tabby-cat-leaning-on-multicolored-striped-mat-XpiPvnx0H5M",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Sarah",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "fix",
+  "card": "Black cat",
+  "file": "05-fix-black-cat.webp",
+  "source_page": "https://unsplash.com/photos/a-black-cat-sitting-on-top-of-a-wooden-bench-cOiUy0eBY0Q",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Kristin O Karlsen",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "05-fair-or-unfair",
+  "set": "fix",
+  "card": "Young cat",
+  "file": "05-fix-young-cat.webp",
+  "source_page": "https://unsplash.com/photos/silver-tabby-kitten-on-floor-7AIDE8PrvA0",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Loan",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "train",
+  "card": "Gray wolf",
+  "file": "03-train-gray-wolf.webp",
+  "source_page": "https://unsplash.com/photos/gray-wolf-lying-on-snow-r1miJNBdJrc",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Joshua Freake",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "train",
+  "card": "Howling wolf",
+  "file": "03-train-howling-wolf.webp",
+  "source_page": "https://unsplash.com/photos/a-wolf-is-looking-up-at-the-sky-VK58tzpW98o",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Ethan Currier",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "train",
+  "card": "Young wolf",
+  "file": "03-train-young-wolf.webp",
+  "source_page": "https://unsplash.com/photos/a-wolf-laying-in-the-snow-looking-at-the-camera-U1anxIt5d1k",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "anndre br",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "train",
+  "card": "Wolf walking",
+  "file": "03-train-wolf-walking.webp",
+  "source_page": "https://unsplash.com/photos/white-wolf-walking-on-snow-covered-ground-during-daytime-50zwgzIs5NY",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "amanda panda",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "train",
+  "card": "Dog",
+  "file": "03-train-dog.webp",
+  "source_page": "https://unsplash.com/photos/a-dog-sits-in-the-grass-Stfpt-DDbDg",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Laura Roberts",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "train",
+  "card": "Big dog",
+  "file": "03-train-big-dog.webp",
+  "source_page": "https://unsplash.com/photos/golden-retriever-lying-on-green-grass-field-during-daytime-0DrmE8Gv9S0",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Ben Pitasky",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "train",
+  "card": "Small dog",
+  "file": "03-train-small-dog.webp",
+  "source_page": "https://unsplash.com/photos/white-and-brown-shih-tzu-puppy-on-green-grass-field-during-daytime-oYVogPLrUAI",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Benjamin Grenier",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "train",
+  "card": "Dog with a ball",
+  "file": "03-train-dog-with-a-ball.webp",
+  "source_page": "https://unsplash.com/photos/a-golden-retriever-sits-on-grass-with-a-red-ball-Ln2yQh954y4",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Ilies AMMI",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "test",
+  "card": "Gray wolf",
+  "file": "03-train-gray-wolf.webp",
+  "source_page": "https://unsplash.com/photos/gray-wolf-lying-on-snow-r1miJNBdJrc",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Joshua Freake",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "test",
+  "card": "Howling wolf",
+  "file": "03-train-howling-wolf.webp",
+  "source_page": "https://unsplash.com/photos/a-wolf-is-looking-up-at-the-sky-VK58tzpW98o",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Ethan Currier",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "test",
+  "card": "Young wolf",
+  "file": "03-train-young-wolf.webp",
+  "source_page": "https://unsplash.com/photos/a-wolf-laying-in-the-snow-looking-at-the-camera-U1anxIt5d1k",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "anndre br",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "test",
+  "card": "Wolf walking",
+  "file": "03-train-wolf-walking.webp",
+  "source_page": "https://unsplash.com/photos/white-wolf-walking-on-snow-covered-ground-during-daytime-50zwgzIs5NY",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "amanda panda",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "test",
+  "card": "Dog",
+  "file": "03-train-dog.webp",
+  "source_page": "https://unsplash.com/photos/a-dog-sits-in-the-grass-Stfpt-DDbDg",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Laura Roberts",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "test",
+  "card": "Big dog",
+  "file": "03-train-big-dog.webp",
+  "source_page": "https://unsplash.com/photos/golden-retriever-lying-on-green-grass-field-during-daytime-0DrmE8Gv9S0",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Ben Pitasky",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "test",
+  "card": "Small dog",
+  "file": "03-train-small-dog.webp",
+  "source_page": "https://unsplash.com/photos/white-and-brown-shih-tzu-puppy-on-green-grass-field-during-daytime-oYVogPLrUAI",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Benjamin Grenier",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "test",
+  "card": "Dog with a ball",
+  "file": "03-train-dog-with-a-ball.webp",
+  "source_page": "https://unsplash.com/photos/a-golden-retriever-sits-on-grass-with-a-red-ball-Ln2yQh954y4",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Ilies AMMI",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "newTest",
+  "card": "Wolf in deep snow",
+  "file": "11-newTest-wolf-in-deep-snow.webp",
+  "source_page": "https://unsplash.com/photos/brown-and-black-wolf-on-snow-covered-ground-during-daytime-BE2GzN6PH98",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Luemen Rutkowski",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "newTest",
+  "card": "Dog in a park",
+  "file": "11-newTest-dog-in-a-park.webp",
+  "source_page": "https://unsplash.com/photos/dog-jumping-on-lawn-during-daytime-VQJXJ4IaU_o",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Ron Fung",
+  "confidence": "needs eye check"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "newTest",
+  "card": "Fluffy dog in snow",
+  "file": "11-newTest-fluffy-dog-in-snow.webp",
+  "source_page": "https://unsplash.com/photos/medium-long-coated-black-and-white-dog-standing-on-snow-during-daytime-HdNwA4wkr18",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Ben Lambert",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "newTest",
+  "card": "Wolf on summer grass",
+  "file": "11-newTest-wolf-on-summer-grass.webp",
+  "source_page": "https://unsplash.com/photos/white-and-black-wolf-on-green-grass-during-daytime-aDtbwVU0DJg",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Jessica Mandel",
+  "confidence": "sure"
+ },
+ {
+  "lesson": "11-how-ai-models-are-tested",
+  "set": "newTest",
+  "card": "Puppy on the lawn",
+  "file": "11-newTest-puppy-on-the-lawn.webp",
+  "source_page": "https://unsplash.com/photos/a-puppy-with-a-blue-collar-lies-in-green-grass-6TmMyAnzWEQ",
+  "license": "Unsplash License (free commercial use, no attribution required)",
+  "photographer": "Laura Roberts",
+  "confidence": "sure"
+ }
+]
