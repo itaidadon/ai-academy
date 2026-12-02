@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" fill="none">
+  <defs>
+    <linearGradient id="teal-ribbon-v" x1="60" y1="54" x2="88" y2="188" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3CD6BA"/>
+      <stop offset="55%" stop-color="#22BFA9"/>
+      <stop offset="100%" stop-color="#119E86"/>
+    </linearGradient>
+    <linearGradient id="teal-ribbon-arch" x1="82" y1="140" x2="196" y2="178" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#119E86"/>
+      <stop offset="45%" stop-color="#22BFA9"/>
+      <stop offset="100%" stop-color="#3CD6BA"/>
+    </linearGradient>
+    <linearGradient id="navy-shade" x1="88" y1="60" x2="108" y2="165" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22364A"/>
+      <stop offset="100%" stop-color="#415A78"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 4-Point AI Sparkle Star above top tip of isometric cube -->
+  <path d="M158 20 C158 34 162 38 176 38 C162 38 158 42 158 56 C158 42 154 38 140 38 C154 38 158 34 158 20 Z" fill="#22BFA9"/>
+
+  <!-- Isometric Cube -->
+  <!-- Top Diamond Face -->
+  <polygon points="158,68 184,82 158,96 132,82" fill="#3CD6BA"/>
+  <!-- Left Face -->
+  <polygon points="132,82 158,96 158,124 132,110" fill="#22BFA9"/>
+  <!-- Right Face -->
+  <polygon points="184,82 158,96 158,124 184,110" fill="#415A78"/>
+
+  <!-- Interlocking Ribbon ("L" + Looping Base) -->
+  <!-- Inner Dark Navy Vertical Pillar -->
+  <path d="M84 54 C98 54 108 64 108 78 L108 164 L84 164 Z" fill="url(#navy-shade)"/>
+
+  <!-- Lower Dark Navy Horizontal Base Return -->
+  <path d="M114 172 L176 172 C190 172 200 182 200 196 L114 196 Z" fill="#415A78"/>
+
+  <!-- Outer Teal Vertical Pillar & Top Fold -->
+  <path d="M60 78 C60 62 72 54 84 54 C74 54 84 64 84 78 L84 172 L60 172 Z" fill="url(#teal-ribbon-v)"/>
+
+  <!-- Front Sweeping Teal Ribbon Loop -->
+  <path d="M60 168 C60 186 72 196 88 196 C100 196 110 190 120 180 L144 156 C152 148 160 144 170 144 C184 144 194 154 194 168 C194 182 184 196 168 196 L176 196 C194 196 206 182 206 162 C206 140 190 122 168 122 C152 122 138 128 126 140 L98 168 C90 176 84 174 84 164 L60 164 Z" fill="url(#teal-ribbon-arch)"/>
+</svg>

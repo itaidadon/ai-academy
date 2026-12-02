@@ -5,6 +5,9 @@
 > `lib/brand.ts` (`PRODUCT_NAME`); the final rename is that one line.
 > **Kept on purpose:** the storage keys (`ai-academy:...`), the GitHub repo name and the
 > `ai-academy` Worker / workers.dev address. Renaming the keys would wipe every tester's progress.
+> **The logo mark** is also in one place: `public/brand/logo-mark.svg` (path in `lib/brand.ts`). It is
+> the site icon and the small mark beside the name in the header. To swap it, replace that file and run
+> `python3 tools/brand/make-icons.py` to remake the iPhone home-screen icon; a test fails if you forget.
 
 A web app that teaches how AI works, for curious people aged 13 and up.
 Lessons are short and start with something to *do*, not a wall of text.

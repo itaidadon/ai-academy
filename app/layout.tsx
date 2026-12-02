@@ -8,7 +8,7 @@ import { RewardsHost } from "@/components/rewards/rewards-host";
 import { getUnits } from "@/lib/units";
 import { allBadges } from "@/lib/rewards";
 import { AGE_KEY } from "@/lib/age-gate";
-import { PRODUCT_NAME } from "@/lib/brand";
+import { APPLE_TOUCH_ICON, LOGO_MARK, PRODUCT_NAME } from "@/lib/brand";
 
 // Runs before the page shows: if this device hasn't answered the age question, hide the content
 // so it doesn't flash before the question appears. /privacy can always be read.
@@ -16,6 +16,7 @@ const ageScript = `try{var a=localStorage.getItem(${JSON.stringify(AGE_KEY)}),p=
 
 export const metadata: Metadata = {
   title: { default: PRODUCT_NAME, template: `%s · ${PRODUCT_NAME}` },
+  icons: { icon: [{ url: LOGO_MARK, type: "image/svg+xml" }], apple: [{ url: APPLE_TOUCH_ICON, sizes: "180x180" }] },
   description: "Short, hands-on lessons that explain how AI works. For curious people 13+.",
 };
 
