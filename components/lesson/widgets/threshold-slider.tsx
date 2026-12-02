@@ -63,7 +63,7 @@ export function ThresholdSlider({ data }: { data: ThresholdData }) {
           <>
             <p id={sliderId} className="flex flex-wrap items-center gap-x-2 font-semibold">
               <Lock aria-hidden="true" className="size-4" />
-              {w.line}: <span className="tabular-nums text-primary">{line}</span>
+              {w.line}: <span className="tabular-nums text-brand-ink">{line}</span>
               <span className="rounded-pill bg-muted px-2 text-xs font-semibold">fixed</span>
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -74,7 +74,7 @@ export function ThresholdSlider({ data }: { data: ThresholdData }) {
         ) : (
           <>
             <label htmlFor={sliderId} className="block font-semibold">
-              {w.line}: <span className="tabular-nums text-primary">{line}</span>
+              {w.line}: <span className="tabular-nums text-brand-ink">{line}</span>
             </label>
             {data.view === "messages" && <ScoreStrip data={data} line={line} pct={pct} />}
             <div className="mt-2 flex items-center gap-2">

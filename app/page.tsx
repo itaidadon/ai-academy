@@ -1,10 +1,10 @@
-import Link from "next/link";
-import { ArrowRight, Crown } from "lucide-react";
+import { Crown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { CourseLesson } from "@/lib/progress";
 import { UpNext, type UpNextLesson } from "@/components/home/up-next";
 import { StreakCard } from "@/components/home/streak-card";
 import { HomeTiles } from "@/components/home/home-tiles";
+import { LabCardAction } from "@/components/home/lab-card-action";
 import { NewThisWeekBanner } from "@/components/progress/new-this-week";
 import { allBadges } from "@/lib/rewards";
 import { getVaultWords } from "@/lib/glossary";
@@ -62,14 +62,14 @@ export default function HomePage() {
             <p className="mt-2 text-sm text-muted-foreground">
               {lab.lessons.length} lessons · {labMin === labMax ? labMin : `${labMin} to ${labMax}`} min each
             </p>
-            <p className="mt-4">
-              <Link
-                href={labUnits().includes(lab.unit) ? `/lab/${lab.unit}` : `/lessons/${labFirst.slug}`}
-                className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md border-[1.5px] border-line-strong bg-surface-raised px-5 font-bold hover:bg-muted"
-              >
-                Open the lab <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </p>
+            <LabCardAction
+              href={labUnits().includes(lab.unit) ? `/lab/${lab.unit}` : `/lessons/${labFirst.slug}`}
+              chain={neededFor(labFirst.requires)}
+              direct={labFirst.requires.flatMap((n) => {
+                const r = lessons.find((x) => x.order === n);
+                return r ? [{ n, label: r.label }] : [];
+              })}
+            />
           </section>
         )}
         <HomeTiles wordLessons={vaultLessons} badgeIds={badges.map((b) => b.id)} />

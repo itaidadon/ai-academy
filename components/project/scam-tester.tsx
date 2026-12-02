@@ -113,7 +113,7 @@ function RuleMessage({ m, parsed, blockAt }: { m: Message; parsed: ParsedRules; 
   return (
     <li>
       <details className={cn("group rounded-md border-2 bg-card", wrong ? "border-retry" : "border-transparent")}>
-        <summary className="flex cursor-pointer list-none items-start gap-2 rounded-md p-2 text-sm [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-start gap-2 rounded-md p-2 text-sm [&::-webkit-details-marker]:hidden">
           <span className="flex-1 break-words">{m.text}</span>
           <span className="shrink-0 rounded-pill bg-muted px-2 font-semibold tabular-nums">{r.score}</span>
           <span className={cn("shrink-0 rounded-pill px-2 text-xs font-semibold", r.scam ? "bg-retry text-retry-foreground" : "bg-secondary text-secondary-foreground")}>
@@ -153,7 +153,7 @@ function LearnedMessage({ m, model, cut }: { m: Message; model: Learned; cut: nu
   return (
     <li>
       <details className={cn("rounded-md border-2 bg-card", wrong ? "border-retry" : "border-transparent")}>
-        <summary className="flex cursor-pointer list-none items-start gap-2 rounded-md p-2 text-sm [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-start gap-2 rounded-md p-2 text-sm [&::-webkit-details-marker]:hidden">
           <span className="flex-1 break-words">{m.text}</span>
           <span className="shrink-0 rounded-pill bg-muted px-2 font-semibold tabular-nums">{Math.round(pct)}%</span>
           <span className={cn("shrink-0 rounded-pill px-2 text-xs font-semibold", said ? "bg-retry text-retry-foreground" : "bg-secondary text-secondary-foreground")}>
@@ -314,7 +314,7 @@ function BlockAt({ c, s }: { c: TesterConfig; s: ScamState }) {
   return (
     <div className="rounded-md bg-muted p-3">
       <label htmlFor="block-at" className="font-semibold">
-        Block at: <span className="tabular-nums text-primary">{s.blockAt}</span> points
+        Block at: <span className="tabular-nums text-brand-ink">{s.blockAt}</span> points
       </label>
       <p className="text-xs text-muted-foreground">Lower blocks more (more scams caught, more false alarms). Higher blocks less.</p>
       <input

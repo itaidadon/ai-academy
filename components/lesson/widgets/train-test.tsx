@@ -154,7 +154,7 @@ export function TrainTest({ data }: { data: TrainTestData }) {
               </p>
               <p className={cn("mt-1 flex items-start gap-1 text-sm font-semibold", ok ? "text-success" : "text-retry")}>
                 {ok ? <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> : <X aria-hidden="true" className="mt-0.5 size-4 shrink-0" />}
-                {ok ? "Right" : `Wrong: it's ${labelName(card.answer)}`}
+                {ok ? "Right" : `Not quite: it's ${labelName(card.answer)}`}
               </p>
               {g.unsure && (
                 <p className="mt-1 flex items-start gap-1 text-xs text-muted-foreground">

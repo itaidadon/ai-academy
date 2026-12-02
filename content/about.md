@@ -16,7 +16,7 @@ LoomaStack teaches how AI works through short, hands-on lessons. It's for ages 1
 
 ## How a lesson works
 
-Each lesson takes about 5 to 8 minutes.
+Each lesson takes about 6 to 8 minutes.
 
 1. **Try it.** You start with something hands-on: sort cards, train a tiny model, or move a slider.
 2. **How it breaks.** You see where the idea goes wrong, and why.

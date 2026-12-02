@@ -26,7 +26,7 @@ function Bars({ options, mine, model, label }: { options: NWOption[]; mine?: str
     <ul aria-label={label} className="grid gap-1.5">
       {sorted.map((o) => (
         <li key={o.word} className="grid grid-cols-[minmax(4.5rem,8rem)_1fr_3.25rem] items-center gap-2 text-sm">
-          <span className={cn("truncate font-semibold", o.word === model && "text-primary")}>
+          <span className={cn("truncate font-semibold", o.word === model && "text-brand-ink")}>
             {o.word}
             {o.word === mine && <span className="sr-only"> (your guess)</span>}
             {o.word === model && <span className="sr-only"> (model&apos;s pick)</span>}
@@ -77,7 +77,7 @@ function Rounds({ data, creative }: { data: NextWordData; creative: boolean }) {
         Sentence {i + 1} of {data.rounds.length}
       </p>
       <p className="mt-1 font-display text-xl font-bold sm:text-2xl">
-        {r.start} <span className="inline-block min-w-16 border-b-4 border-progress text-primary">{shown ? model : " "}</span>
+        {r.start} <span className="inline-block min-w-16 border-b-4 border-progress text-brand-ink">{shown ? model : " "}</span>
       </p>
       <p className="mt-3 text-sm">What word comes next? Tap your guess.</p>
       <div role="group" aria-label={`Your guess for: ${r.start}`} className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -108,7 +108,7 @@ function Rounds({ data, creative }: { data: NextWordData; creative: boolean }) {
                   You guessed <strong>{guesses[r.id]}</strong>.{" "}
                 </>
               ) : null}
-              The model picked <strong className="text-primary">{model}</strong>
+              The model picked <strong className="text-brand-ink">{model}</strong>
               {creative ? " (creativity on: it sometimes takes a less likely word)." : " (the most likely word)."}
             </p>
             <Bars options={r.options} mine={guesses[r.id]} model={model} label={`The model's top next words after "${r.start}"`} />
@@ -151,7 +151,7 @@ function Chain({ data, creative }: { data: NextWordData; creative: boolean }) {
   return (
     <div>
       <p className="font-display text-xl font-bold sm:text-2xl" aria-live="polite">
-        {chain.start} <span className="text-primary">{words.join(" ")}</span>
+        {chain.start} <span className="text-brand-ink">{words.join(" ")}</span>
         {!done && <span className="ml-1 inline-block w-8 border-b-4 border-progress" aria-hidden="true" />}
       </p>
       <p className="mt-1 text-sm text-muted-foreground">

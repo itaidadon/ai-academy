@@ -91,7 +91,7 @@ export default async function ProjectPage({ params }: Props) {
       {p.after.map((s) =>
         CLOSED.has(s.title.toLowerCase()) ? (
           <details key={s.title} className="group max-w-[calc(var(--measure)+3rem)] rounded-lg border-[1.5px] border-dashed border-line-strong bg-card p-4 sm:p-6">
-            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-sm font-display text-lg font-bold [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-sm font-display text-lg font-bold [&::-webkit-details-marker]:hidden">
               <Telescope aria-hidden="true" className="size-5 text-primary" /> {s.title}
               <span aria-hidden="true" className="ml-auto text-muted-foreground transition-transform group-open:rotate-45">+</span>
             </summary>

@@ -41,7 +41,8 @@ const text: [string, string[]][] = [
   ["retry-foreground", ["retry"]],
   ["progress-foreground", ["progress"]],
   ["secondary-foreground", ["secondary"]],
-  ["brand-ink", ["background", "card", "brand-soft", "surface-sunken"]],
+  // Numbers and picked words in widgets (tester "Block at", slider, next word) sit on muted / sunken boxes.
+  ["brand-ink", ["background", "card", "brand-soft", "surface-sunken", "muted", "progress-soft", "surface-raised"]],
   ["foreground", ["brand-soft", "success-soft", "retry-soft", "progress-soft", "streak-soft", "surface-sunken"]],
   ["muted-foreground", ["streak-soft", "surface-sunken"]],
   ["xp", ["xp-soft", "card", "streak-soft"]],
