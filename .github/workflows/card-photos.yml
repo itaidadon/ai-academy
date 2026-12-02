@@ -26,6 +26,8 @@ jobs:
         run: test -f content/card-photos/credits.json || python tools/photos/fetch.py
       - name: Round 2 candidates (3 per rejected card)
         run: test ! -f tools/photos/card-photos-round2.json || python tools/photos/fetch_candidates.py
+      - name: Round 3 candidates (5 more each for tiles 5, 7 and 18)
+        run: test ! -f tools/photos/card-photos-round3.json || python tools/photos/fetch_candidates.py card-photos-round3.json r3c
       - name: Commit the photos to card-photos
         run: |
           git config user.name "AI Academy Builder"
