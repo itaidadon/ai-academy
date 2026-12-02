@@ -103,6 +103,10 @@ quiz:
 
 ## Core idea
 
+A computer can do a job in two ways. It can follow rules a person wrote, like "if an email says 'win a prize', mark it spam." Or it can learn its own rules from examples, like being shown 1,000 emails already labeled spam or not spam. Which way fits each job below?
+
+<!-- widget: tryIt -->
+
 A normal computer program follows **rules a person wrote down**, like a recipe. Step 1, step 2, step 3. Same input, same answer, every time.
 
 AI that **learns** works differently. Nobody writes the rules. You show it lots of **examples**, and it finds the pattern itself.
