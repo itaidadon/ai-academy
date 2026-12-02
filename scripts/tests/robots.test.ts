@@ -63,6 +63,8 @@ eq("Google-Extended: course content disallowed", COURSE.map((u) => allowed("Goog
 for (const bot of AI_TRAINING_BOTS) eq(`${bot}: nothing at all`, [...PUBLIC, ...COURSE].some((u) => allowed(bot, u)), false);
 eq("the brief's AI-training crawlers are all listed", ["GPTBot", "CCBot", "ClaudeBot", "anthropic-ai", "PerplexityBot", "Bytespider", "Applebot-Extended", "meta-externalagent"].every((b) => (AI_TRAINING_BOTS as readonly string[]).includes(b)), true);
 eq("Content-Signal: search=yes, ai-input=yes, ai-train=no (in the * group)", /User-agent: \*\nContent-Signal: search=yes, ai-input=yes, ai-train=no\n/.test(txt), true);
+eq("the sitemap itself is readable by search engines and Google-Extended", ["Googlebot", "Bingbot", "Google-Extended"].map((a) => allowed(a, "/sitemap.xml")), [true, true, true]);
+eq("...but not by AI-training crawlers", allowed("GPTBot", "/sitemap.xml"), false);
 eq("sitemap line points to the live address", txt.includes(`Sitemap: ${SITE_URL}/sitemap.xml`), true);
 eq("course paths listed explicitly too", COURSE_PATHS.every((p) => txt.includes(`Disallow: ${p}`)), true);
 eq("sitemap pages = public pages", [...PUBLIC_PATHS], PUBLIC);

@@ -36,6 +36,7 @@ const publicRules = (assets: boolean) => [
   "Allow: /$",
   "Allow: /about",
   "Allow: /privacy",
+  "Allow: /sitemap.xml",
   // Search engines need the page's own styles and scripts to see the public pages properly.
   ...(assets ? ["Allow: /_next/static/", "Allow: /brand/"] : []),
   ...COURSE_PATHS.map((p) => `Disallow: ${p}`),
