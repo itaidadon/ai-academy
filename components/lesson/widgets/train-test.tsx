@@ -10,7 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { WidgetFrame } from "./widget-frame";
 
-// Simple drawn backgrounds. Pictures are emoji on top: no photos, nothing copyrighted.
+// Simple drawn backgrounds for cards without a photo (emoji on top). Photo cards skip them: the photo is the scene.
 const SCENES: Record<TTCard["scene"], string> = {
   none: "linear-gradient(180deg, #eef2f7 0%, #e3e8ef 100%)",
   snow: "linear-gradient(180deg, #cfe3f5 0%, #e8f1fa 58%, #ffffff 58%, #f2f6fa 100%)",
@@ -23,7 +23,17 @@ const SCENES: Record<TTCard["scene"], string> = {
 };
 const SIZE: Record<TTCard["size"], string> = { small: "text-2xl", medium: "text-4xl", big: "text-5xl" };
 
-function CardArt({ card }: { card: TTCard }) {
+function CardArt({ card, eager = false }: { card: TTCard; eager?: boolean }) {
+  if (card.photo) {
+    // Self-hosted photo (public/card-photos/), shown whole on a blurred copy of itself. The name is on the frame;
+    // the img is decorative (alt=""). The first row loads at once, the rest when scrolled near.
+    return (
+      <div role="img" aria-label={card.name} className="card-photo rounded-sm border" style={{ ["--src" as string]: `url(${card.photo})` }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={card.photo} alt="" width={480} height={360} loading={eager ? "eager" : "lazy"} decoding="async" />
+      </div>
+    );
+  }
   return (
     <div
       role="img"
@@ -161,12 +171,12 @@ export function TrainTest({ data }: { data: TrainTestData }) {
   const renderGrid = (list: { card: TTCard; guess: ReturnType<typeof guess> }[]) => {
     return (
       <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {list.map(({ card, guess: g }) => {
+        {list.map(({ card, guess: g }, i) => {
           const ok = g.label === card.answer;
           const showOk = ok && !wrongTraining;
           return (
             <li key={card.id} className={cn("flex flex-col rounded-md border-2 bg-card p-2 sm:p-3", wrongTraining ? "border-border" : ok ? "border-success" : "border-retry")}>
-              <CardArt card={card} />
+              <CardArt card={card} eager={i < 4} />
               <p className="mt-2 text-sm font-semibold leading-snug">{card.name}</p>
               <ClueChips card={card} data={data} />
               <p className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-sm">
@@ -212,7 +222,7 @@ export function TrainTest({ data }: { data: TrainTestData }) {
         </span>
       </div>
       <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {[...data.train, ...fixCards].map((card) => {
+        {[...data.train, ...fixCards].map((card, i) => {
           const isFix = fixCards.includes(card);
           const chosen = isFix ? card.answer : labels[card.id];
           const marked = !isFix && wrongTraining && !!labels[card.id] && labels[card.id] !== card.answer;
@@ -224,7 +234,7 @@ export function TrainTest({ data }: { data: TrainTestData }) {
               }}
               className={cn("flex flex-col rounded-md border-2 bg-card p-2 sm:p-3", isFix && "border-success", marked && "border-retry bg-retry-soft")}
             >
-              <CardArt card={card} />
+              <CardArt card={card} eager={i < 4} />
               <p className="mt-2 text-sm font-semibold leading-snug">
                 {card.name}
                 {isFix && <span className="ml-1 rounded-pill bg-success-soft px-2 text-xs text-success">new</span>}

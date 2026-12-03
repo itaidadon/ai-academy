@@ -18,8 +18,8 @@ trainTest:
   showClues: true
   train:
     - { name: "Gray wolf", emoji: "🐺", art: gray-wolf, scene: snow, clues: { animal: wolf, background: snow }, answer: wolf }
-    - { name: "Howling wolf", emoji: "🐺", art: howling-wolf, scene: snow, size: big, clues: { animal: wolf, background: snow }, answer: wolf }
-    - { name: "Young wolf", emoji: "🐺", art: young-wolf, scene: snow, size: small, clues: { animal: wolf, background: snow }, answer: wolf }
+    - { name: "Wolf looking up", emoji: "🐺", art: howling-wolf, scene: snow, size: big, clues: { animal: wolf, background: snow }, answer: wolf }
+    - { name: "Wolf resting in snow", emoji: "🐺", art: young-wolf, scene: snow, size: small, clues: { animal: wolf, background: snow }, answer: wolf }
     - { name: "Wolf walking", emoji: "🐺", art: wolf-walking, scene: snow, clues: { animal: wolf, background: snow }, answer: wolf }
     - { name: "Dog", emoji: "🐕", art: dog, scene: grass, clues: { animal: dog, background: grass }, answer: dog }
     - { name: "Big dog", emoji: "🐕", art: big-dog, scene: grass, size: big, clues: { animal: dog, background: grass }, answer: dog }

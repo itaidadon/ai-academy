@@ -23,6 +23,7 @@ lib/lessons.generated.json
 lib/units.generated.json
 lib/glossary.generated.json
 lib/about.generated.json
+lib/photo-credits.generated.json
 
 # misc
 .DS_Store

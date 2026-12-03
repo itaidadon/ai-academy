@@ -180,3 +180,13 @@ html[data-motion="reduce"], html[data-motion="reduce"] *, html[data-motion="redu
 /* A picked card lifts and tilts, except with reduced motion (device setting or the Me page switch). */
 html[data-motion="reduce"] .sort-lift { transform: none !important; translate: none !important; rotate: none !important; }
 @media (prefers-reduced-motion: reduce) { .sort-lift { transform: none !important; translate: none !important; rotate: none !important; } }
+
+/* Train & Test card photos (Brief #25, handoff-photos.md): a 4:3 frame, the whole photo (never cropped),
+   on a blurred copy of itself with a light wash in the theme's page colour. Nothing animates. */
+:root { --photo-wash: rgba(11, 22, 34, 0.22); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --photo-wash: rgba(247, 245, 240, 0.18); } }
+:root[data-theme="light"] { --photo-wash: rgba(247, 245, 240, 0.18); }
+.card-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; isolation: isolate; }
+.card-photo::before { content: ""; position: absolute; inset: -24px; background: var(--src) center / cover; filter: blur(18px); transform: scale(1.1); opacity: 0.85; z-index: -2; }
+.card-photo::after { content: ""; position: absolute; inset: 0; background: var(--photo-wash); z-index: -1; }
+.card-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }

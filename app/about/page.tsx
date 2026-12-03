@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getAbout } from "@/lib/about";
 import { SITE_URL } from "@/lib/brand";
+import { getAllLessons } from "@/lib/lessons";
+import credits from "@/lib/photo-credits.generated.json";
 
 // Public: no age question here (lib/age-gate.ts OPEN_PATHS), and open to search engines.
 export function generateMetadata(): Metadata {
@@ -29,6 +31,42 @@ export default function AboutPage() {
           Start learning <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </p>
+      <ImageCredits />
     </article>
+  );
+}
+
+/** Image credits for the Train & Test card photos (Brief #25). The licences don't require credit; we give it anyway. */
+function ImageCredits() {
+  if (!credits.length) return null;
+  const label = new Map(getAllLessons().map((l) => [l.slug.slice(0, 2), l.label]));
+  const site = (url: string) => (url.includes("pexels.com") ? "Pexels" : "Unsplash");
+  return (
+    <section aria-labelledby="image-credits" className="mt-10 border-t pt-6">
+      <h2 id="image-credits" className="text-xl font-bold">Image credits</h2>
+      <p className="mt-2 text-muted-foreground">
+        The photos on the Train &amp; Test cards come from Unsplash and Pexels. Their licences let anyone use them for free, and we
+        thank the photographers.
+      </p>
+      <details className="mt-3">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
+          Show all {credits.length} photo credits
+        </summary>
+        <ul className="mt-2 divide-y divide-border text-sm">
+          {credits.map((c) => (
+            <li key={c.file} className="py-2">
+              <span className="font-semibold">{c.cards.join(", ")}</span>{" "}
+              <span className="text-muted-foreground">(lesson {c.lessons.map((n) => label.get(n) ?? n).join(", ")})</span>
+              <br />
+              Photo by {c.photographer} on{" "}
+              <a href={c.source} className="inline-flex min-h-11 items-center font-bold text-brand-ink underline underline-offset-4 hover:no-underline" rel="noopener" target="_blank">
+                {site(c.source)}<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+              , {c.license}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </section>
   );
 }

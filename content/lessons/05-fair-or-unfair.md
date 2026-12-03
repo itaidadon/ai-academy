@@ -28,10 +28,10 @@ trainTest:
     - { name: "Big dog with a ball", emoji: "🐕", art: big-dog-with-a-ball, size: big, clues: { size: big, ears: floppy, tail: long }, answer: in }
     - { name: "Big sleepy dog", emoji: "🐕", art: big-sleepy-dog, size: big, clues: { size: big, ears: floppy, tail: long }, answer: in }
     - { name: "Big dog, short tail", emoji: "🐕", art: big-dog-short-tail, size: big, clues: { size: big, ears: floppy, tail: short }, answer: in }
-    - { name: "Big muddy dog, short tail", emoji: "🐕", art: big-muddy-dog-short-tail, size: big, clues: { size: big, ears: floppy, tail: short }, answer: in }
+    - { name: "Big dog in water", emoji: "🐕", art: big-muddy-dog-short-tail, size: big, clues: { size: big, ears: floppy, tail: long }, answer: in }
     - { name: "Big pointy-eared dog", emoji: "🐕‍🦺", art: big-pointy-eared-dog, size: big, clues: { size: big, ears: pointy, tail: long }, answer: in }
     - { name: "Big dog with a collar", emoji: "🐕‍🦺", art: big-dog-with-a-collar, size: big, clues: { size: big, ears: pointy, tail: long }, answer: in }
-    - { name: "Big dog on a walk", emoji: "🐕‍🦺", art: big-dog-on-a-walk, size: big, clues: { size: big, ears: pointy, tail: long }, answer: in }
+    - { name: "Big dog on a hike", emoji: "🐕‍🦺", art: big-dog-on-a-walk, size: big, clues: { size: big, ears: pointy, tail: long }, answer: in }
     - { name: "Small floppy-eared dog", emoji: "🐩", art: small-floppy-eared-dog, size: small, clues: { size: small, ears: floppy, tail: long }, answer: in }
     - { name: "Cat", emoji: "🐈", art: cat, size: small, clues: { size: small, ears: pointy, tail: long }, answer: in }
     - { name: "Raccoon", emoji: "🦝", art: raccoon, size: small, clues: { size: small, ears: pointy, tail: ringed }, answer: out }
@@ -39,7 +39,7 @@ trainTest:
   test:
     - { name: "New big dog", emoji: "🐕", art: new-big-dog, size: big, group: "big dogs", clues: { size: big, ears: floppy, tail: long }, answer: in, expect: "let in, sure", expectAfterFix: "let in, sure" }
     - { name: "New raccoon", emoji: "🦝", art: new-raccoon, size: small, group: "raccoons", clues: { size: small, ears: pointy, tail: ringed }, answer: out, expect: "keep out, sure", expectAfterFix: "keep out, sure" }
-    - { name: "Tiny pointy-eared dog", emoji: "🐕", art: tiny-pointy-eared-dog, size: small, group: "small pets", clues: { size: small, ears: pointy, tail: short }, answer: in, expect: "KEEP OUT, not sure", expectAfterFix: "let in, sure" }
+    - { name: "Small pointy-eared dog", emoji: "🐕", art: tiny-pointy-eared-dog, size: small, group: "small pets", clues: { size: small, ears: pointy, tail: short }, answer: in, expect: "KEEP OUT, not sure", expectAfterFix: "let in, sure" }
     - { name: "Small dog with a stubby tail", emoji: "🐕", art: small-dog-with-a-stubby-tail, size: small, group: "small pets", clues: { size: small, ears: pointy, tail: short }, answer: in, expect: "KEEP OUT, not sure", expectAfterFix: "let in, sure" }
     - { name: "Kitten", emoji: "🐈", art: kitten, size: small, group: "small pets", clues: { size: small, ears: pointy, tail: short }, answer: in, expect: "KEEP OUT, not sure", expectAfterFix: "let in, sure" }
   afterTest: "Look at the \"Right for...\" lines. Compare big dogs with small pets. Then look back at your training cards and count the small pets."
@@ -50,7 +50,7 @@ trainTest:
     cards:
       - { name: "Small dog", emoji: "🐕", art: small-dog, size: small, clues: { size: small, ears: pointy, tail: short }, answer: in }
       - { name: "Small dog with a bow", emoji: "🐕", art: small-dog-with-a-bow, size: small, clues: { size: small, ears: pointy, tail: short }, answer: in }
-      - { name: "Small floppy-eared dog, short tail", emoji: "🐩", art: small-floppy-eared-dog-short-tail, size: small, clues: { size: small, ears: floppy, tail: short }, answer: in }
+      - { name: "Small floppy-eared dog", emoji: "🐩", art: small-floppy-eared-dog-short-tail, size: small, clues: { size: small, ears: floppy, tail: short }, answer: in }
       - { name: "Small dog, long tail", emoji: "🐕", art: small-dog-long-tail, size: small, clues: { size: small, ears: pointy, tail: long }, answer: in }
       - { name: "Cat on a mat", emoji: "🐈", art: cat-on-a-mat, size: small, scene: indoor, clues: { size: small, ears: pointy, tail: long }, answer: in }
       - { name: "Black cat", emoji: "🐈‍⬛", art: black-cat, size: small, clues: { size: small, ears: pointy, tail: long }, answer: in }

@@ -5,6 +5,7 @@
 // Each key can hold one widget or a list of widgets. The README "Widgets" section
 // documents every field. Problems are reported in plain English via `need`.
 
+import fs from "node:fs";
 import path from "node:path";
 import { loadSvg } from "./svg.mjs";
 import { root } from "./content-dirs.mjs";
@@ -13,6 +14,14 @@ const TRAIN_ART_DIR = path.join(root, "content", "train-art");
 // Itai, Dec 2 12:10: the drawings are rejected; real photos come later. `art:` stays checked (names and
 // files) but isn't sent to the page, so cards keep their emoji until this is switched on again.
 const SHOW_TRAIN_ART = false;
+// Card photos (Brief #25, Itai approved all 75 on Dec 2): content/card-photos.json maps
+// "<lesson number>/<set>/<art>" to a file in public/card-photos/ (self-hosted), plus each photo's credit.
+const PHOTO_DIR = path.join(root, "public", "card-photos");
+const PHOTOS = (() => {
+  const f = path.join(root, "content", "card-photos.json");
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : { cards: {}, credits: [] };
+})();
+export const PHOTOS_USED = new Map(); // key -> card name
 const PLACES = ["try", "breaks"];
 const SCENES = ["none", "snow", "grass", "sky", "indoor", "night", "water", "sand"];
 const SIZES = ["small", "medium", "big"];
@@ -78,7 +87,15 @@ function normCard(c, i, ctx) {
   const art = c.art ? str(c.art) : "";
   const checked = art ? loadSvg(TRAIN_ART_DIR, art, where, need, `${tag}: art`) : "";
   const artSvg = SHOW_TRAIN_ART ? checked : "";
-  return { id, name, emoji: str(c.emoji ?? c.picture ?? "❓"), art, artSvg, scene, size, clues: out, answer, group: c.group ? str(c.group) : null, note: str(c.note ?? c.why) };
+  // photo: found by lesson number, set and art key (never by name: two lesson 05 cards share a name).
+  const key = `${ctx.lesson}/${what}/${art}`;
+  const file = art ? PHOTOS.cards[key] : undefined;
+  if (file) {
+    need(/^[A-Za-z0-9-]+\.webp$/.test(file) && fs.existsSync(path.join(PHOTO_DIR, file)), where, `${tag}: photo "${file}" is missing from public/card-photos/`);
+    PHOTOS_USED.set(key, name);
+  }
+  const photo = file ? `/card-photos/${file}` : "";
+  return { id, name, emoji: str(c.emoji ?? c.picture ?? "❓"), art, artSvg, photo, scene, size, clues: out, answer, group: c.group ? str(c.group) : null, note: str(c.note ?? c.why) };
 }
 
 export function normalizeTrainTest(w, file, n, need) {
@@ -88,7 +105,7 @@ export function normalizeTrainTest(w, file, n, need) {
   const features = normFeatures(w.clues ?? w.features, where, need);
   need(features.length >= 1, where, 'needs at least 1 entry under "clues" (what the model can see, e.g. colour, shape)');
   const ids = new Set();
-  const ctx = { where, need, features, labelKeys: labels.map((l) => l.key), ids };
+  const ctx = { where, need, features, labelKeys: labels.map((l) => l.key), ids, lesson: path.basename(String(file)).slice(0, 2) };
   const train = asList(w.train ?? w.cards ?? w.trainCards).map((c, i) => normCard(c, i, { ...ctx, what: "train" }));
   const test = asList(w.test ?? w.tests ?? w.testCards).map((c, i) => normCard(c, i, { ...ctx, what: "test" }));
   need(train.length >= 2, where, 'needs at least 2 "train" cards');
@@ -463,5 +480,22 @@ export function checkUnknownKeys(data, file, need) {
       keys(p?.b, "side", where, need);
       keys(p?.votes, "votes", where, need);
     });
+  });
+}
+
+/** After every lesson is read: each photo in content/card-photos.json is used by a card, and each has a credit. */
+export function checkPhotos(need) {
+  for (const key of Object.keys(PHOTOS.cards)) need(PHOTOS_USED.has(key), "content/card-photos.json", `photo for "${key}" isn't used by any card (check the lesson number, set and art key)`);
+  const credited = new Set(PHOTOS.credits.map((c) => c.file));
+  for (const f of new Set(Object.values(PHOTOS.cards))) need(credited.has(f), "content/card-photos.json", `"${f}" has no credit`);
+  for (const c of PHOTOS.credits) need(c.photographer && c.license && /^https:\/\//.test(c.source), "content/card-photos.json", `"${c.file}" needs a photographer, licence and https source`);
+}
+/** Credits for the About page: one entry per photo, with the lessons and card names that show it. */
+export function photoCredits() {
+  return PHOTOS.credits.map((c) => {
+    const uses = Object.entries(PHOTOS.cards).filter(([k, f]) => f === c.file && PHOTOS_USED.has(k));
+    const lessons = [...new Set(uses.map(([k]) => k.split("/")[0]))].sort();
+    const cards = [...new Set(uses.map(([k]) => PHOTOS_USED.get(k)))];
+    return { file: c.file, photographer: c.photographer, license: c.license, source: c.source, lessons, cards };
   });
 }

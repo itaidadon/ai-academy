@@ -12,6 +12,8 @@ export type TTCard = {
   /** Card art name (content/train-art/<art>.svg) and its checked, inlined markup; "" = use the emoji. */
   art: string;
   artSvg: string;
+  /** Approved photo (Brief #25): "/card-photos/<file>.webp", or "" for none. */
+  photo: string;
   scene: "none" | "snow" | "grass" | "sky" | "indoor" | "night" | "water" | "sand";
   size: "small" | "medium" | "big";
   clues: Record<string, string | number>;

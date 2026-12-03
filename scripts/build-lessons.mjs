@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { marked } from "marked";
-import { readWidgets, keyPos, checkUnknownKeys } from "./widgets.mjs";
+import { readWidgets, keyPos, checkUnknownKeys, checkPhotos, photoCredits } from "./widgets.mjs";
 import { readRequires } from "./requires.mjs";
 import { readQuiz } from "./quiz.mjs";
 import { readLabSteps } from "./lab.mjs";
@@ -250,6 +250,10 @@ const glossary = buildGlossary(lessons, draftUnitNumbers, need, hiddenLessons);
 
 for (const l of lessons) delete l.file;
 
+// Card photos: every mapped photo is used and credited (only when the real lessons are built).
+if (!useFixtures) checkPhotos(need);
+const credits = photoCredits().filter((c) => c.cards.length);
+
 if (problems.length) {
   console.error("\nLesson files need fixing:\n  - " + problems.join("\n  - ") + "\n");
   process.exit(1);
@@ -262,6 +266,7 @@ fs.writeFileSync(glossaryFile, JSON.stringify(glossary, null, 2));
 // Test builds only (content-fixtures on): lets the app show test-only placeholders, e.g. the feedback form link.
 fs.writeFileSync(path.join(root, "lib", "build-info.generated.json"), JSON.stringify({ fixtures: useFixtures }, null, 2));
 fs.writeFileSync(aboutFile, JSON.stringify(about, null, 2));
+fs.writeFileSync(path.join(root, "lib", "photo-credits.generated.json"), JSON.stringify(credits, null, 2));
 const drafts = lessons.filter((l) => l.draft).length;
 for (const [n, d] of unreleased) console.log(`Unit ${n} isn't released yet (releaseOn ${d}, Pacific time): left out of this build.`);
 console.log(`Built ${lessons.length} lesson(s)${drafts ? ` (${drafts} draft)` : ""} in ${units.length} unit(s), ${glossary.length} vault word(s)${useFixtures ? " WITH TEST OVERRIDES from content-fixtures/" : ""} -> lib/lessons.generated.json, lib/units.generated.json`);
