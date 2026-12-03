@@ -341,7 +341,7 @@ export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try
                       <button
                         type="button"
                         aria-pressed={on}
-                        aria-label={`${it.text}: ${ok ? "right" : "not quite"}. Pick it up to move it.`}
+                        aria-label={`${it.text.replace(/[.!?]+$/, "")}: ${ok ? "right" : "not quite"}. Pick it up to move it.`}
                         onClick={() => pick(on ? null : it.id)}
                         className={cn(
                           // While another card is picked, a tap on a chip falls through to the bucket (it drops there).

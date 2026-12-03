@@ -185,6 +185,7 @@ function AutoPick({ data, creative }: { data: NextWordData; creative: boolean })
     setLastMode(creative);
     setPick(null);
     setTally({});
+    setCount(0);
   }
   const choose = () => {
     const w = pickWord(r.options, creative, rand);

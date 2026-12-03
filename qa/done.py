@@ -48,7 +48,7 @@ with sync_playwright() as p:
                     right = next(o for o in q["options"] if o["correct"])
                     check(f"{t} Q{i+1}: right option marked '(your answer, right)' with its why", right["text"] in li.locator("li", has_text="your answer, right").inner_text() and right["why"][:30] in li.inner_text())
                 else:
-                    check(f"{t} Q{i+1}: typed answer shown ('{q['answers'][0]}') with the why", f"Your answer: {q['answers'][0]}" in li.inner_text().replace("\n", " ") or q["answers"][0] in li.inner_text())
+                    check(f"{t} Q{i+1}: typed question says 'Right answer: {q['answers'][0]}' (seen and heard), not 'Your answer'", f"Right answer: {q['answers'][0]}" in li.inner_text().replace("\n", " ") and "Your answer" not in li.inner_text() and li.locator(".sr-only", has_text="Your answer").count() == 0 and q["explanation"][:30] in li.inner_text())
             btn = quiz.get_by_role("button", name="Try the quiz again")
             check(f"{t} 'Try the quiz again' 44px+, focus ring", btn.count() == 1 and btn.bounding_box()["height"] >= 44 or (btn.focus() or True) and "rgb" in pg.evaluate("getComputedStyle(document.activeElement).boxShadow"))
             btn.focus(); ring = pg.evaluate("getComputedStyle(document.activeElement).boxShadow")

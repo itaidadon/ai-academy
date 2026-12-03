@@ -134,6 +134,7 @@ with sync_playwright() as p:
             two = s.locator("ul[aria-label^='Cards to sort'] button").first.evaluate("e => { const sp = [...e.querySelectorAll('span.flex-col > span')]; return sp.length === 2 && sp[0].innerText.startsWith('Q:') && sp[1].innerText.startsWith('A:') && sp[1].getBoundingClientRect().top > sp[0].getBoundingClientRect().top }")
             pool(s).nth(0).click(); s.locator("[data-sort-bin] > button").first.click(); pg.wait_for_timeout(100)
             chip = s.locator("[data-sort-bin] li button").first
+            check(f"{slug} {k}: Q/A chip's name has no '.:'", ".:" not in chip.get_attribute("aria-label"))
             chip_two = chip.evaluate("e => { const sp = [...e.querySelectorAll('span.flex-col > span')]; return sp.length === 2 && sp[1].getBoundingClientRect().top > sp[0].getBoundingClientRect().top }")
             fits = s.evaluate("s => [...s.querySelectorAll('button')].every(b => b.scrollWidth <= b.clientWidth + 1)")
             check(f"{slug} {k}: {len(qa_items)} Q/A cards show Q and A on two lines, as cards and chips, nothing cut off at 375", two and chip_two and fits)

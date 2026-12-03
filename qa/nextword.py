@@ -51,9 +51,12 @@ with sync_playwright() as p:
             check(f"{t} 'But it's not true' + Canberra shown", "But it's not true." in sec.inner_text() and "The right answer is Canberra" in sec.inner_text())
             sec.get_by_role("button", name=re.compile("^Creativity: off")).click(); pg.wait_for_timeout(100)
             check(f"{t} Creativity on: starts over ('Let the chatbot pick'), no tally yet", sec.get_by_role("button", name="Let the chatbot pick").count() == 1 and not re.search(r"Sydney \d", sec.inner_text()))
-            sec.get_by_role("button", name="Let the chatbot pick").click()
+            sec.get_by_role("button", name="Let the chatbot pick").click(); pg.wait_for_timeout(50)
+            live = sec.locator("[aria-live=polite]").first.inner_text()
+            check(f"{t} Creativity switch resets the pick counter: '{live}'", live.startswith("Pick 1:"))
             for _ in range(19): sec.get_by_role("button", name="Pick again").click()
             pg.wait_for_timeout(100)
+            check(f"{t} counter matches the tally after 20 picks", sec.locator("[aria-live=polite]").first.inner_text().startswith("Pick 20:"))
             tally = sec.locator("p[aria-label^='Picks so far']").inner_text()
             counts = {w: int(n) for w, n in re.findall(r"(\w+) (\d+)", tally)}
             check(f"{t} Creativity on, seed 42, 20 picks: a mix ({tally})", sum(counts.values()) == 20 and len(counts) >= 2 and counts.get("Sydney", 0) >= 1)
@@ -61,6 +64,7 @@ with sync_playwright() as p:
             first_tally = tally
             sec.get_by_role("button", name=re.compile("^Creativity: on")).click(); pg.wait_for_timeout(100)
             sec.get_by_role("button", name="Let the chatbot pick").click(); pg.wait_for_timeout(50)
+            check(f"{t} Creativity off again: counter back to Pick 1", sec.locator("[aria-live=polite]").first.inner_text().startswith("Pick 1:"))
             check(f"{t} Creativity off again: back to Sydney, tally gone", "is Sydney." in sec.inner_text() and sec.locator("p[aria-label^='Picks so far']").count() == 0)
             check(f"{t} one live region in the widget", sec.locator("[aria-live]").count() == 1)
             if W == 375: sec.screenshot(path=f"{SHOTS_DIR}/autopick-{scheme}-375.png")

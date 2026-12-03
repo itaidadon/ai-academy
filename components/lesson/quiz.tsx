@@ -182,7 +182,7 @@ function DoneQuestion({ q }: { q: QuizQuestion }) {
         </ul>
       ) : (
         <p className="mt-3 flex min-h-11 items-center rounded-md border-[1.5px] border-success bg-success-soft px-4 font-semibold">
-          <span className="sr-only">Your answer: </span>
+          <span className="mr-1 font-normal">Right answer:</span>
           {answer}
         </p>
       )}
