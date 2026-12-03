@@ -16,27 +16,35 @@ tryIt:
     ask: "Ask a human first"
   items:
     - text: "Break \"study for the science test\" into 4 sessions"
+      icon: split-into-sessions
       answer: plan
       why: "Turning a big goal into smaller steps is planning."
     - text: "Pick which topics to study first"
+      icon: pick-topics-order
       answer: plan
       why: "Choosing the order of the steps is part of the plan."
     - text: "Read the test date from the class calendar"
+      icon: class-calendar-date
       answer: tool
       why: "The agent uses a tool, the calendar, to get facts it can't know on its own."
     - text: "Search the web for practice questions"
+      icon: web-search-practice
       answer: tool
       why: "Web search is a tool. The agent uses it to act, not just to talk."
     - text: "Make sure no session clashes with soccer practice"
+      icon: session-clash-check
       answer: check
       why: "Checking its own work catches mistakes before they cause trouble."
     - text: "Re-read the plan to see if every topic is covered"
+      icon: reread-plan
       answer: check
       why: "A check step: does the result match the goal?"
     - text: "Email your teacher to ask for more time"
+      icon: email-teacher
       answer: ask
       why: "Sending a message in your name can't be undone. The agent should ask you first."
     - text: "Buy a $30 study guide"
+      icon: buy-study-guide
       answer: ask
       why: "Spending money always needs a human to say yes."
 

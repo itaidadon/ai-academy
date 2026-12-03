@@ -15,9 +15,11 @@ tryIt:
     make: "Makes something new"
   items:
     - text: "A spam filter"
+      icon: spam-filter
       answer: sort
       why: "It puts each message in one of two piles: spam or not."
     - text: "Face unlock on a phone"
+      icon: face-unlock
       answer: sort
       why: "It decides one thing: is this the owner's face, yes or no?"
     - text: "A music app picks your next song"
@@ -25,18 +27,23 @@ tryIt:
       answer: sort
       why: "It picks from songs that already exist. It doesn't make a new one."
     - text: "A photo app groups pictures by who's in them"
+      icon: photo-groups
       answer: sort
       why: "It labels photos that already exist. Nothing new is made."
     - text: "\"Write a birthday poem for my friend\""
+      icon: birthday-poem
       answer: make
       why: "The poem didn't exist before. The AI wrote it, token by token."
     - text: "\"Make a picture of a cat astronaut\""
+      icon: cat-astronaut
       answer: make
       why: "A brand-new image that looks like the kinds of pictures it learned from."
     - text: "A cloned voice reads a story aloud"
+      icon: cloned-voice-story
       answer: make
       why: "The AI makes new sound that copies how a voice sounds."
     - text: "\"Turn my notes into a quiz\""
+      icon: notes-to-quiz
       answer: make
       why: "The questions are new text, built from your notes."
 
@@ -50,18 +57,23 @@ breaksSort:
     dont: "Don't do it"
   items:
     - text: "Make a funny AI picture of your own dog in a superhero cape"
+      icon: dog-superhero-cape
       answer: fine
       why: "It's your dog, nobody is fooled, and nobody gets hurt. Saying it's AI-made is still a good habit."
     - text: "A photo of a huge storm is going viral. Share it?"
+      icon: storm-photo-viral
       answer: check
       why: "It could be real news or a fake. Look for a trusted news source before you share."
     - text: "A friend sends a clip of a famous singer saying something shocking"
+      icon: singer-clip
       answer: check
       why: "Voices and videos can be faked. Ask who made it, and look for a trusted source."
     - text: "Post a song in a famous singer's cloned voice, as if it were really them"
+      icon: cloned-singer-song
       answer: dont
       why: "It uses a real person's voice without their OK, and it's made to fool people."
     - text: "Make a fake picture of a classmate as a joke"
+      icon: classmate-fake-picture
       answer: dont
       why: "Fakes of real people, made without their OK, can hurt them, even as a joke."
 

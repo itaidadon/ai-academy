@@ -15,24 +15,31 @@ tryIt:
     opinion: "Opinion"
   items:
     - text: "\"A model scored 90% on a math benchmark.\""
+      icon: benchmark-score
       answer: fact
       why: "You can check it. Then ask lesson 2.3's questions: which test, who ran it, and could the model have seen it in training?"
     - text: "\"Surveys show AI researchers disagree about when AGI could arrive.\""
+      icon: researcher-survey
       answer: fact
       why: "You can check this one too, by reading the surveys."
     - text: "\"AGI will arrive in 2030.\""
+      icon: agi-arrives-date
       answer: prediction
       why: "It's about the future, so nobody can check it yet. Ask what they mean by AGI, and what their evidence is."
     - text: "\"AI will never be creative.\""
+      icon: never-creative
       answer: prediction
       why: "\"Never\" is a claim about the future. It also depends on what you count as creative."
     - text: "\"This chatbot is basically a person.\""
+      icon: chatbot-person
       answer: opinion
       why: "It's a view, not something you can measure. Lesson 1.7 showed how a chatbot can sound sure and still be guessing."
     - text: "\"AGI would be the best thing ever to happen to people.\""
+      icon: best-thing-ever
       answer: opinion
       why: "Some people believe this. Others disagree. It's a view about something that doesn't exist yet."
     - text: "\"AGI would be a disaster.\""
+      icon: agi-disaster
       answer: opinion
       why: "Some people believe this. Others disagree. It's a view about something that doesn't exist yet."
 
@@ -45,15 +52,19 @@ breaksSort:
     notalone: "Doesn't show it on its own"
   items:
     - text: "Beat the world chess champion"
+      icon: chess-champion
       answer: notalone
       why: "Amazing at chess, but that's one job. It can't do your homework or tie a shoe."
     - text: "Scored top marks on an exam it may have seen in training"
+      icon: exam-top-marks
       answer: notalone
       why: "Remember lesson 2.3: if it saw the questions, the score means less."
     - text: "Wrote a convincing essay"
+      icon: convincing-essay
       answer: notalone
       why: "Fluent writing is likely words, not proof of understanding (lesson 1.6)."
     - text: "Imagine: it learns a brand-new job with no special training, and does it as well as a person"
+      icon: learn-new-job
       answer: general
       why: "This is close to what most definitions mean by general. It's an imagined example. Whether and when it could happen is exactly what experts disagree on."
 

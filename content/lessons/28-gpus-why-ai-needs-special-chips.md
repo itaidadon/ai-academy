@@ -15,18 +15,23 @@ tryIt:
     gpu: "Thousands of line cooks (GPU)"
   items:
     - text: "Color all 8 million pixels of a game frame"
+      icon: game-frame-pixels
       answer: gpu
       why: "Every pixel needs the same kind of small sum, and none waits for another. Perfect for thousands of line cooks."
     - text: "Train a neural network"
+      icon: train-network
       answer: gpu
       why: "Training is billions of multiply-and-adds. Lots of them can run at the same time."
     - text: "Brighten every pixel in a photo"
+      icon: brighten-photo
       answer: gpu
       why: "The same small change, millions of times. Each pixel can be done at once."
     - text: "Run one neuron's sum for 10,000 messages"
+      icon: neuron-many-messages
       answer: gpu
       why: "Same sum, different messages. They don't depend on each other, so they can all run together."
     - text: "Decide which app opens a file you double-clicked"
+      icon: open-file-app
       answer: cpu
       why: "One small job with choices to make. A capable chef does this fast. Thousands of cooks wouldn't help."
     - text: "Add up one shopping bill"
@@ -34,6 +39,7 @@ tryIt:
       answer: cpu
       why: "A short list of sums, one after another. A single chef finishes before the line cooks get organized."
     - text: "Follow a recipe where each step needs the last one"
+      icon: recipe-steps
       answer: cpu
       why: "Each step waits for the one before. Only one cook can work at a time, so you want a fast, capable one."
 
@@ -46,15 +52,19 @@ breaksSort:
     nohelp: "More cooks don't help"
   items:
     - text: "Make 1,000 burgers"
+      icon: burgers-batch
       answer: faster
       why: "Each burger is its own job. 1,000 cooks can make them all at once."
     - text: "Brighten 1,000 photos"
+      icon: brighten-many-photos
       answer: faster
       why: "Each photo is separate, so they can all be done at the same time."
     - text: "Bake one cake: mix, then bake, then ice"
+      icon: bake-one-cake
       answer: nohelp
       why: "You can't ice a cake before it's baked. Each step waits for the last one."
     - text: "Write a chatbot's answer"
+      icon: chatbot-answer
       answer: nohelp
       why: "Each token needs the tokens before it. The sums inside each step run in parallel, but the tokens still come one at a time."
 
