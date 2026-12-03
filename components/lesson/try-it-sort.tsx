@@ -26,6 +26,8 @@ const TONES = [
   { box: "border-gold bg-progress-soft shadow-[var(--glow-gold)]", text: "text-gold" },
 ] as const;
 
+// In a status message, text after this mark is read to screen readers only (it's shown elsewhere).
+const HEAR_ONLY = "\u0001";
 const TOUCH_HOLD_MS = 250; // touch: hold this long before a drag starts (a quick swipe scrolls instead)
 const DRAG_PX = 6; // mouse or pen: move this far before a press becomes a drag
 
@@ -77,7 +79,10 @@ export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try
     setPicked(null);
     setLast(id);
     const ok = it.answer === bin;
-    setStatus(`${it.text}: in ${binLabel(bin)}. ${ok ? "Right." : `Not quite. It's more "${binLabel(it.answer)}".`}`);
+    // The status line is the only live region: it says where the card went, right or not, and why.
+    const all = items.every((x) => next[x.id]);
+    const matched = items.filter((x) => next[x.id] === x.answer).length;
+    setStatus(`${it.text}: in ${binLabel(bin)}. ${ok ? "Right." : `Not quite. It's more "${binLabel(it.answer)}".`}${HEAR_ONLY}${it.why}${all ? ` You sorted all ${items.length}: ${matched} matched.` : ""}`);
     if (how === "tap") {
       // Focus the next card still to sort, or stay on the bucket when all are sorted.
       const nextCard = items.find((x) => !next[x.id] && x.id !== id);
@@ -264,7 +269,11 @@ export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try
               <b>Picked:</b> {status.slice(8)}
             </>
           ) : (
-            status
+            <>
+              {status.split(HEAR_ONLY)[0]}
+              {/* The "why" and the summary are on screen below; screen readers hear them here, once. */}
+              {status.includes(HEAR_ONLY) && <span className="sr-only"> {status.split(HEAR_ONLY)[1]}</span>}
+            </>
           )
         ) : done ? (
           "All sorted. Pick up any card in a bucket to move it."
@@ -342,7 +351,8 @@ export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try
         })}
       </div>
 
-      <div aria-live="polite">
+      {/* Shown, not announced: the status line above already said it. */}
+      <div>
         {lastItem && choices[lastItem.id] && (
           <p className={cn("mt-3 rounded-md border-[1.5px] p-3 text-[15px] leading-[22px]", choices[lastItem.id] === lastItem.answer ? "border-success bg-success-soft" : "border-retry bg-retry-soft")}>
             <strong className={choices[lastItem.id] === lastItem.answer ? "text-success" : "text-retry"}>
@@ -353,7 +363,7 @@ export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try
         )}
       </div>
 
-      <div aria-live="polite" className="mt-4 flex flex-wrap items-center gap-3">
+      <div className="mt-4 flex flex-wrap items-center gap-3">
         {done && (
           <p className="flex items-center gap-2 font-semibold">
             <Check aria-hidden="true" className="size-5 text-success" />
@@ -370,6 +380,8 @@ export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try
               setLast(null);
               pick(null);
               setStatus("Started over. All cards are back.");
+              // The button disappears, so focus goes to the first card (not the top of the page).
+              requestAnimationFrame(() => cardRefs.current[items[0].id]?.focus());
             }}
           >
             <RotateCcw aria-hidden="true" /> Start over
