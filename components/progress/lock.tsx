@@ -1,5 +1,7 @@
 "use client";
 
+import { cn } from "@/lib/utils";
+
 import * as React from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Lock } from "lucide-react";
@@ -82,6 +84,21 @@ export function DoneMark({ lesson, className }: { lesson: number; className?: st
       <span className="inline-flex items-center gap-1 rounded-pill bg-success-soft px-3 py-1 text-sm font-semibold text-success">
         <CheckCircle2 aria-hidden="true" className="size-4" /> Done
       </span>
+    </p>
+  );
+}
+
+/**
+ * Under a finished lesson's header (Brief #26): a quiet success line, so a done lesson never reopens
+ * looking blank. Not a toast and not live: it's simply there on load.
+ */
+export function DoneBanner({ lesson, className }: { lesson: number; className?: string }) {
+  const done = useDoneLessons();
+  if (!done?.includes(lesson)) return null;
+  return (
+    <p className={cn("flex items-center gap-2 rounded-md border-[1.5px] border-success bg-success-soft px-3 py-2 font-semibold", className)}>
+      <CheckCircle2 aria-hidden="true" className="size-5 shrink-0 text-success" />
+      You finished this lesson. Redo it any time.
     </p>
   );
 }

@@ -21,6 +21,7 @@ def no_side(pg, where):
     w = pg.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"); check(f"no sideways scroll: {where} {w}", w[0] <= w[1])
 def finish(pg, n):
     go(pg, url(n)); quiz = pg.locator("section[aria-labelledby=quiz-title]"); items = quiz.locator("ol > li")
+    _rq = quiz.get_by_role("button", name="Try the quiz again"); _rq.count() and _rq.click()  # Brief #26: done lessons open in review
     for i, q in enumerate(L[n]["quiz"]):
         li = items.nth(i)
         if q["type"] == "choice": li.get_by_role("button", name=next(o["text"] for o in q["options"] if o["correct"]), exact=True).click()
@@ -167,6 +168,7 @@ with sync_playwright() as p:
         # Recap check doesn't mark anything done
         before = pg.evaluate(f"localStorage.getItem('{KEY_DONE}')")
         quiz = pg.locator("section[aria-labelledby=quiz-title]"); items = quiz.locator("ol > li")
+        _rq = quiz.get_by_role("button", name="Try the quiz again"); _rq.count() and _rq.click()  # Brief #26: done lessons open in review
         for i, q in enumerate(U[3]["recap"]):
             li = items.nth(i)
             if q["type"] == "choice": li.get_by_role("button", name=next(o["text"] for o in q["options"] if o["correct"]), exact=True).click()

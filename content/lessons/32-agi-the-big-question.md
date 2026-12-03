@@ -99,7 +99,7 @@ quiz:
 
 You've seen AIs that sort messages, write text and take steps. Each one is good at some jobs and bad at others. Could one AI ever be good at almost everything?
 
-Every AI in this course is **narrow**: built or trained for one kind of job. Even a chatbot that does many things still makes things up, can't check facts by itself, and fails in odd ways.
+Every AI in this course is **narrow**: built or trained for one kind of job. Even a chatbot that does many things still makes things up, can't be trusted to check its own facts, and fails in odd ways.
 
 **AGI** (artificial general intelligence) usually means an AI that could learn and do most thinking tasks people can do, about as well as people. That includes new tasks it wasn't trained for.
 

@@ -39,6 +39,26 @@ function Icon({ item, size }: { item: TryItItem; size: number }) {
   return <span aria-hidden="true" className="sort-icon flex items-center justify-center" style={{ width: size, height: size }} dangerouslySetInnerHTML={{ __html: item.iconSvg }} />;
 }
 
+/** "Q: … A: …" cards read as two lines (a generic rule: any card text with both, no schema field). */
+const QA = /^Q:\s*(.+?)\s+A:\s*(.+)$/s;
+function CardText({ text, className }: { text: string; className?: string }) {
+  const m = text.match(QA);
+  if (!m) return <span className={className}>{text}</span>;
+  return (
+    <span className={cn(className, "flex flex-col gap-0.5 text-left")}>
+      <span>
+        <span className="font-extrabold text-muted-foreground">Q:</span> {m[1]}
+      </span>
+      <span>
+        <span className="font-extrabold text-muted-foreground">A:</span> {m[2]}
+      </span>
+    </span>
+  );
+}
+
+/** A card's name for the status line: a Q/A card goes by its question. */
+const shortText = (text: string) => text.match(QA)?.[1].replace(/^/, "Q: ") ?? text;
+
 export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try" | "breaks" }) {
   const titleId = React.useId();
   const hintId = React.useId();
@@ -82,7 +102,7 @@ export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try
     // The status line is the only live region: it says where the card went, right or not, and why.
     const all = items.every((x) => next[x.id]);
     const matched = items.filter((x) => next[x.id] === x.answer).length;
-    setStatus(`${it.text}: in ${binLabel(bin)}. ${ok ? "Right." : `Not quite. It's more "${binLabel(it.answer)}".`}${HEAR_ONLY}${it.why}${all ? ` You sorted all ${items.length}: ${matched} matched.` : ""}`);
+    setStatus(`Put “${shortText(it.text)}” in ${binLabel(bin)}. ${ok ? "Right." : `Not quite. It's more "${binLabel(it.answer)}".`}${HEAR_ONLY}${it.why}${all ? ` You sorted all ${items.length}: ${matched} matched.` : ""}`);
     if (how === "tap") {
       // Focus the next card still to sort, or stay on the bucket when all are sorted.
       const nextCard = items.find((x) => !next[x.id] && x.id !== id);
@@ -254,7 +274,7 @@ export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try
                       <Icon item={item} size={48} />
                     </span>
                   )}
-                  <span className="text-sm font-bold leading-[18px]">{item.text}</span>
+                  <CardText text={item.text} className="w-full text-sm font-bold leading-[18px]" />
                 </button>
               </li>
             );
@@ -337,7 +357,7 @@ export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try
                             {ok ? <Check className="size-3" strokeWidth={3} /> : <Undo2 className="size-3" strokeWidth={3} />}
                           </span>
                         </span>
-                        <span className="min-w-0 flex-1">{it.text}</span>
+                        <CardText text={it.text} className="min-w-0 flex-1" />
                       </button>
                     </li>
                   );
@@ -401,7 +421,7 @@ export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try
           style={{ left: drag.x, top: drag.y, width: drag.w }}
         >
           {byId(drag.id) && <Icon item={byId(drag.id)!} size={40} />}
-          <span className="text-sm font-bold leading-[18px]">{byId(drag.id)?.text}</span>
+          <CardText text={byId(drag.id)?.text ?? ""} className="text-sm font-bold leading-[18px]" />
         </div>
       )}
     </section>

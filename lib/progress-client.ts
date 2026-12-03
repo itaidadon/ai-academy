@@ -60,6 +60,17 @@ export function useDoneLessons(): number[] | null {
  */
 export const LESSON_DONE_EVENT = "ai-academy:lesson-done";
 
+/** Was this lesson already finished when the page first read it? Read once; later changes don't flip it. */
+export function useDoneAtLoad(lesson: number | undefined): boolean | null {
+  const [box] = React.useState<{ v: boolean | null }>(() => ({ v: null }));
+  return React.useSyncExternalStore(
+    noSubscribe,
+    () => (box.v ??= lesson !== undefined && readDone(storage()).includes(lesson)),
+    () => null
+  );
+}
+const noSubscribe = () => () => {};
+
 export function markLessonDone(lesson: number) {
   const before = readDone(storage());
   const done = markDone(storage(), lesson);

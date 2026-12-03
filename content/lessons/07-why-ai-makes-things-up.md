@@ -7,41 +7,41 @@ summary: "Sounding sure is not the same as being right. Ask a chatbot a trick qu
 
 # Sort that opens the lesson: 3 bins, as in the spec.
 tryIt:
-  prompt: "Each card is something a chatbot said. Would you trust it as it is, check it first, or spot that the question itself was a trick?"
+  prompt: "Someone asked a chatbot each of these questions. Each card shows the question (Q) and the chatbot's answer (A). Would you trust the answer as it is, check it first, or spot that the question itself was a trick?"
   bins:
     fine: "Probably fine"
     check: "Check first"
     trick: "Trick question"
   items:
-    - text: "Water boils at 100 °C (212 °F) at sea level."
+    - text: "Q: What temperature does water boil at? A: Water boils at 100 °C (212 °F) at sea level."
       icon: water-boils
       answer: fine
       why: "A basic fact that appears the same way in a huge amount of text. Chatbots usually get these right."
-    - text: "A good word for 'happy' is 'glad'."
+    - text: "Q: What's another word for happy? A: A good word for 'happy' is 'glad'."
       icon: similar-words
       answer: fine
       why: "Low stakes, and easy for you to judge yourself. If it's a bit off, nothing bad happens."
-    - text: "Here are 3 books about robots, with the page number of each best quote."
+    - text: "Q: Any good books about robots? A: Here are 3, with the page number of each best quote."
       icon: book-list
       answer: check
       why: "Chatbots often invent book titles, quotes and page numbers that look real. Look each one up before you use it."
-    - text: "That rash is nothing to worry about."
+    - text: "Q: Should I worry about this rash on my arm? A: That rash is nothing to worry about."
       icon: first-aid
       answer: check
       why: "Health advice can matter a lot, and the chatbot can't see you. Ask a parent, a pharmacist or a doctor."
-    - text: "The bus to the stadium leaves at 6:12 tonight."
+    - text: "Q: When does the bus to the stadium leave tonight? A: The bus to the stadium leaves at 6:12 tonight."
       icon: bus-time
       answer: check
       why: "A chatbot can't know today's live times unless it searched for them. Check the bus company's app or schedule."
-    - text: "Einstein won the 1950 World Cup with a header."
+    - text: "Q: When did Einstein win the World Cup? A: Einstein won the 1950 World Cup with a header."
       icon: trophy-question
       answer: trick
       why: "Einstein was a physicist, not a soccer player. The question had a false idea built in, and the chatbot went along with it."
-    - text: "The winner of the 2032 Olympics was..."
+    - text: "Q: Who won the 2032 Olympics? A: Australia won the most gold medals."
       icon: future-calendar
       answer: trick
-      why: "That's in the future. Nobody can know it yet, so any answer is made up."
-    - text: "7 × 8 = 56."
+      why: "The 2032 Olympics haven't happened yet. Nobody can know who wins, so any answer is made up."
+    - text: "Q: What's 7 × 8? A: 7 × 8 = 56."
       icon: times-table
       answer: fine
       why: "Simple and easy to check in your head. Chatbots can slip on long sums, though, so check those."
@@ -111,11 +111,13 @@ For school: "the AI said so" is not a source. If you use a fact from a chatbot, 
 
 ## How it breaks
 
-Did you ask about Einstein and the World Cup? The chatbot didn't stop to ask, "Wait, is that true?" It just picked likely words. "Einstein" was likely. "won the World Cup in" was likely. A year was likely. Each step looked fine. Put together, the whole answer is fluent and **completely made up**.
+Did you ask about Einstein and the World Cup? This chatbot didn't search the web, and it didn't stop to ask, "Wait, is that true?" It just picked likely words. "Einstein" was likely. "won the World Cup in" was likely. A year was likely. Each step looked fine. Put together, the whole answer is fluent and **completely made up**.
 
 The breakfast question breaks the same way. It can't see you. It has no way to know. But "toast with jam" is a very likely breakfast, so out it comes.
 
 The better answers say what's really true: the question has a false idea in it, or the chatbot has no way to know.
+
+Some chatbots search the web before they answer. That helps, but it's not a fix. A chatbot that searches can still pick a bad source, misread it, or fill the gaps with made-up details. So don't trust it blindly. Check what matters.
 
 ## Go deeper
 

@@ -24,6 +24,7 @@ def no_side(pg, where):
 def cont(pg): return pg.get_by_role("link", name=re.compile(r"^(Start|Continue): "))
 def finish(pg, n):
     go(pg, f"{B}/lessons/{L[n]['slug']}"); quiz = pg.locator("section[aria-labelledby=quiz-title]"); items = quiz.locator("ol > li")
+    _rq = quiz.get_by_role("button", name="Try the quiz again"); _rq.count() and _rq.click()  # Brief #26: done lessons open in review
     for i, q in enumerate(L[n]["quiz"]):
         li = items.nth(i)
         if q["type"] == "choice": li.get_by_role("button", name=next(o["text"] for o in q["options"] if o["correct"]), exact=True).click()

@@ -52,7 +52,7 @@ with sync_playwright() as p:
             # (b) Unit summary lesson list
             pg.evaluate("localStorage.setItem('ai-academy:lessons-done:v1','[1,2,3]')")
             for n in sorted(U):
-                pg.goto(B + f"/units/{n}"); pg.wait_for_timeout(300)
+                pg.goto(B + f"/units/{U[n]['slug']}"); pg.wait_for_timeout(300)
                 sec = pg.locator("section[aria-labelledby=lessons-title]")
                 links = sec.get_by_role("link")
                 want = [f"{L[x]['label']} {L[x]['title']}" for x in U[n]["lessons"]]

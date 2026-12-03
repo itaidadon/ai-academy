@@ -296,6 +296,9 @@ export function normalizeNextWord(w, file, n, need) {
     title: str(w.title),
     prompt: str(w.prompt),
     creativity: w.creativity === true || w.creativity === "true",
+    // autoPick (Brief #26, lesson 1.6): the chatbot picks, not the learner. Read-only bars, "Let the chatbot
+    // pick" / "Pick again", and a running tally with Creativity on.
+    autoPick: w.autoPick === true || w.autoPick === "true",
     rounds,
     chain,
     chat,
@@ -395,7 +398,7 @@ const ALLOWED = {
   thresholdSlider: L("place title prompt view mode flag flagWhen min max step start locked lockedNote showAccuracy banner words labels items messages readings"),
   words: L("score line flagged notFlagged positive negative falseAlarm falseAlarmOne miss missOne"),
   item: L("text message name emoji score reading positive spam scam dark shouldFlag count time note event"),
-  nextWord: L("place title prompt creativity rounds sentences chain chat tokens"),
+  nextWord: L("place title prompt creativity autoPick rounds sentences chain chat tokens"),
   round: L("start text options truth true note why"),
   chain: L("start steps note"),
   chatQ: L("ask question answer steps better betterAnswer note"),

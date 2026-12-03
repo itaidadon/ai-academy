@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
-import { markLessonDone } from "@/lib/progress-client";
+import { markLessonDone, useDoneAtLoad } from "@/lib/progress-client";
 import { LESSON_END_EVENT, LESSON_END_START, emitReward } from "@/lib/rewards-client";
 
 /*
@@ -153,10 +153,60 @@ function TextQ({ q, onResult }: { q: TextQuestion; onResult: (r: Result | null) 
   );
 }
 
+/**
+ * A finished lesson's quiz, opened again (Brief #26): every question shows its right answer and the why,
+ * read-only. Nothing is saved: finishing needs every answer right, so the right answers ARE the learner's.
+ * Plain text, not disabled controls, so screen readers hear the answer, not "checked, disabled".
+ */
+function DoneQuestion({ q }: { q: QuizQuestion }) {
+  const right = q.type === "choice" ? q.options.find((o) => o.correct) : undefined;
+  const answer = q.type === "choice" ? right?.text ?? "" : q.answers[0] ?? "";
+  const why = q.type === "choice" ? right?.why ?? "" : q.explanation;
+  return (
+    <>
+      {q.type === "choice" ? (
+        <ul aria-label="Answer options" className="mt-3 grid gap-2">
+          {q.options.map((o) => (
+            <li
+              key={o.id}
+              className={cn(
+                "flex min-h-11 items-center gap-2 rounded-md border-[1.5px] px-4 py-3 font-semibold",
+                o.correct ? "border-success bg-success-soft" : "border-border bg-card text-muted-foreground"
+              )}
+            >
+              {o.correct && <CheckCircle2 aria-hidden="true" className="size-5 shrink-0 text-success" />}
+              <span>{o.text}</span>
+              {o.correct && <span className="sr-only"> (your answer, right)</span>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-3 flex min-h-11 items-center rounded-md border-[1.5px] border-success bg-success-soft px-4 font-semibold">
+          <span className="sr-only">Your answer: </span>
+          {answer}
+        </p>
+      )}
+      <div className="mt-3 flex gap-2 rounded-md border-[1.5px] border-success bg-success-soft p-3 text-base">
+        <CheckCircle2 aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-success" />
+        <p>
+          <strong className="text-success">Right. </strong>
+          {why}
+        </p>
+      </div>
+    </>
+  );
+}
+
 /** lesson: the lesson number. Getting every question right marks it done on this device. */
 export function Quiz({ questions, lesson, title = "Quick check", completeText }: { questions: QuizQuestion[]; lesson?: number; title?: string; completeText?: string }) {
   const [results, setResults] = React.useState<Record<string, boolean>>({});
   const [round, setRound] = React.useState(0); // bump to reset everything
+  // A lesson finished before this visit opens its quiz in a done state; "Try the quiz again" gives a
+  // fresh quiz for this view only (lessons-done keeps the lesson; a redo earns no XP, as before).
+  const doneAtLoad = useDoneAtLoad(lesson);
+  const [retake, setRetake] = React.useState(false);
+  const review = !!doneAtLoad && !retake;
+  const firstRef = React.useRef<HTMLOListElement>(null);
   const correct = Object.values(results).filter(Boolean).length;
   const total = questions.length;
   const allRight = total > 0 && correct === total;
@@ -189,20 +239,42 @@ export function Quiz({ questions, lesson, title = "Quick check", completeText }:
         {total} questions. No timer, no lives. Retry as often as you like.
       </p>
       <div className="mt-3 flex items-center gap-3">
-        <Progress value={(correct / total) * 100} label="Questions answered correctly" />
+        <Progress value={((review ? total : correct) / total) * 100} label="Questions answered correctly" />
         <span className="shrink-0 text-sm font-semibold tabular-nums">
-          {correct}/{total} right
+          {review ? total : correct}/{total} right
         </span>
       </div>
 
-      <ol key={round} className="mt-5 grid gap-4">
+      {review && (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <p className="font-semibold">You got all {total} right. Here are your answers.</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setRetake(true);
+              setResults({});
+              setRound((r) => r + 1);
+              // The button goes away: move focus to the fresh quiz's first question.
+              requestAnimationFrame(() => firstRef.current?.querySelector<HTMLElement>("button, input")?.focus());
+            }}
+          >
+            <RotateCcw aria-hidden="true" /> Try the quiz again
+          </Button>
+        </div>
+      )}
+
+      <ol key={round} ref={firstRef} className="mt-5 grid gap-4">
         {questions.map((q, i) => (
           <li key={q.id} className="rounded-lg border bg-card p-4 shadow-card sm:p-6">
             <p className="font-semibold">
               <span className="text-muted-foreground">{i + 1}. </span>
               {q.question}
             </p>
-            {q.type === "choice" ? (
+            {review ? (
+              <DoneQuestion q={q} />
+            ) : q.type === "choice" ? (
               <ChoiceQ q={q} onResult={record(q.id)} />
             ) : (
               <TextQ q={q} onResult={record(q.id)} />

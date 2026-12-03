@@ -3,7 +3,7 @@ title: "What's inside an AI assistant"
 minutes: 7
 order: 10
 requires: [6]
-summary: "AI assistants run on large language models. Find out how one is built, why it doesn't know last weekend's news, and what \"open-weight\" means."
+summary: "AI assistants run on large language models. Find out how one is built, why it may not know last weekend's news, and what \"open-weight\" means."
 
 # Sort that opens the lesson: 3 bins.
 tryIt:
@@ -77,7 +77,7 @@ quiz:
   - question: "Why didn't the first bot know last weekend's result?"
     type: choice
     options:
-      - text: "It was trained once, up to a date, and knows nothing after it (its knowledge cutoff)"
+      - text: "It was trained on text up to a certain date (its knowledge cutoff), and it didn't search for anything newer"
         correct: true
         why: "Training happens once, on text up to a certain date. Anything newer isn't in the model, unless the tool also searches the web."
       - text: "It didn't want to tell you"

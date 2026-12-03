@@ -89,6 +89,8 @@ export type NextWordData = {
   title: string;
   prompt: string;
   creativity: boolean;
+  /** The chatbot picks (read-only words, "Let the chatbot pick", a tally with Creativity on). Rounds only. */
+  autoPick: boolean;
   rounds: { id: string; start: string; options: NWOption[]; truth: string; note: string }[];
   chain: { start: string; steps: NWOption[][]; note: string } | null;
   chat: { id: string; ask: string; answer: string; steps: { said: string; options: NWOption[] }[]; better: string; note: string }[];

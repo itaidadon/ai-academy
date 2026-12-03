@@ -20,6 +20,7 @@ def no_sideways(page, where):
 def finish_quiz(page, n):
     page.goto(f"{BASE}/lessons/{L[n]['slug']}"); page.wait_for_load_state("networkidle")
     quiz = page.locator("section[aria-labelledby=quiz-title]")
+    _rq = quiz.get_by_role("button", name="Try the quiz again"); _rq.count() and _rq.click()  # Brief #26: done lessons open in review
     items = quiz.locator("ol > li")
     for i, q in enumerate(L[n]["quiz"]):
         li = items.nth(i)
@@ -104,7 +105,7 @@ with sync_playwright() as p:
         check(f"{tag} keyboard: Enter opens lesson 2", L[2]["slug"] in page.url)
         # Finish lesson 2
         finish_quiz(page, 2)
-        check(f"{tag} L2: Done mark on lesson page", page.locator("header").get_by_text("Done", exact=True).is_visible())
+        check(f"{tag} L2: done banner on lesson page", page.locator("header").get_by_text("You finished this lesson. Redo it any time.").is_visible())
         check(f"{tag} L2: Next note gone once lesson 2 is done", page.get_by_role("navigation", name="Next").get_by_text("Needs lesson").count() == 0)
         # Lesson 3 opens
         page.goto(f"{BASE}/lessons/{L[3]['slug']}"); page.wait_for_load_state("networkidle")

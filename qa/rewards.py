@@ -24,6 +24,7 @@ def total(pg):
 def toast(pg): return pg.locator("div.fixed [role=status]")
 def answer(pg, n):
     quiz = pg.locator("section[aria-labelledby=quiz-title]"); items = quiz.locator("ol > li")
+    _rq = quiz.get_by_role("button", name="Try the quiz again"); _rq.count() and _rq.click()  # Brief #26: done lessons open in review
     for i, q in enumerate(L[n]["quiz"]):
         li = items.nth(i)
         if q["type"] == "choice": li.get_by_role("button", name=next(o["text"] for o in q["options"] if o["correct"]), exact=True).click()

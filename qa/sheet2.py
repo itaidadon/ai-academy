@@ -13,6 +13,7 @@ def check(n, c): res.append((n, bool(c))); print(("PASS " if c else "FAIL ") + n
 def answer(pg, n):
     pg.goto(B + f"/lessons/{L[n]['slug']}"); pg.wait_for_load_state("networkidle")
     q = pg.locator("section[aria-labelledby=quiz-title]"); items = q.locator("ol > li")
+    _rq = q.get_by_role("button", name="Try the quiz again"); _rq.count() and _rq.click()  # Brief #26: done lessons open in review
     for i, x in enumerate(L[n]["quiz"]):
         li = items.nth(i)
         if x["type"] == "choice": li.get_by_role("button", name=next(o["text"] for o in x["options"] if o["correct"]), exact=True).click()

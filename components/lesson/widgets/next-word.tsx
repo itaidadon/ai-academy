@@ -1,24 +1,50 @@
 "use client";
 
-import { prefersLessMotion } from "@/lib/motion";
 import * as React from "react";
-import { ArrowLeft, ArrowRight, Check, Dices, FastForward, MessageCircle, Plus, Undo2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Dices, MessageCircle, Plus, Undo2 } from "lucide-react";
 import type { NextWordData, NWOption } from "@/lib/widgets";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { WidgetFrame } from "./widget-frame";
 
 /** Model's pick: the top word, or (creativity on) a weighted random pick that sometimes takes a less likely word. */
-function pickWord(options: NWOption[], creative: boolean) {
+function pickWord(options: NWOption[], creative: boolean, rand: () => number = Math.random) {
   const sorted = [...options].sort((a, b) => b.p - a.p);
   if (!creative) return sorted[0].word;
   const weights = sorted.map((o) => Math.pow(o.p, 1 / 1.5)); // a little flatter than the real odds
-  let r = Math.random() * weights.reduce((s, x) => s + x, 0);
+  let r = rand() * weights.reduce((s, x) => s + x, 0);
   for (let i = 0; i < sorted.length; i++) {
     r -= weights[i];
     if (r <= 0) return sorted[i].word;
   }
   return sorted[0].word;
+}
+
+/** Words joined into text, with no space before punctuation tokens: "mat. The cat", not "mat . The cat". */
+export function joinWords(words: string[]): string {
+  return words.reduce((out, w) => (!out ? w : /^[.,!?:;]/.test(w) ? out + w : `${out} ${w}`), "");
+}
+
+/**
+ * Seedable random numbers for autoPick (tests set window.__AIA_SEED or ?seed=N for a fixed sequence).
+ * mulberry32: small, fast, good enough for picking words.
+ */
+function makeRand(): () => number {
+  let seed: number | null = null;
+  if (typeof window !== "undefined") {
+    const w = (window as unknown as { __AIA_SEED?: number }).__AIA_SEED;
+    const q = new URLSearchParams(window.location.search).get("seed");
+    seed = Number.isFinite(w) ? Number(w) : q && /^\d+$/.test(q) ? Number(q) : null;
+  }
+  if (seed === null) return Math.random;
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
 function Bars({ options, mine, model, label }: { options: NWOption[]; mine?: string; model?: string; label: string }) {
@@ -142,6 +168,71 @@ function Rounds({ data, creative }: { data: NextWordData; creative: boolean }) {
   );
 }
 
+/**
+ * autoPick (lesson 1.6, "Likely is not the same as true"): the chatbot picks, not the learner. The words and
+ * their odds are read-only. Creativity off: always the top word. On: each "Pick again" samples by the odds,
+ * and a running tally shows the spread. One polite live region says each pick once.
+ */
+function AutoPick({ data, creative }: { data: NextWordData; creative: boolean }) {
+  const r = data.rounds[0];
+  const [rand] = React.useState(makeRand);
+  const [pick, setPick] = React.useState<string | null>(null);
+  const [count, setCount] = React.useState(0);
+  const [tally, setTally] = React.useState<Record<string, number>>({});
+  const [lastMode, setLastMode] = React.useState(creative);
+  // Switching Creativity starts over: off goes back to "always the top word", and the tally restarts.
+  if (lastMode !== creative) {
+    setLastMode(creative);
+    setPick(null);
+    setTally({});
+  }
+  const choose = () => {
+    const w = pickWord(r.options, creative, rand);
+    setPick(w);
+    setCount((n) => n + 1);
+    setTally((t) => ({ ...t, [w]: (t[w] ?? 0) + 1 }));
+  };
+  const spread = Object.entries(tally).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const wrong = pick && r.truth && pick !== r.truth;
+  return (
+    <div>
+      <p className="font-display text-xl font-bold sm:text-2xl">
+        {r.start} <span className="inline-block min-w-16 border-b-4 border-progress text-brand-ink">{pick ? `${pick}.` : " "}</span>
+      </p>
+      <div className="mt-3 rounded-md bg-card p-3 sm:p-4">
+        <Bars options={r.options} model={pick ?? undefined} label={`The chatbot's top next words after "${r.start}"`} />
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <Button type="button" onClick={choose}>
+          <Dices aria-hidden="true" /> {pick ? "Pick again" : "Let the chatbot pick"}
+        </Button>
+        {creative && spread.length > 0 && (
+          <p className="text-sm font-semibold" aria-label={`Picks so far: ${spread.map(([w, n]) => `${w} ${n}`).join(", ")}`}>
+            {spread.map(([w, n]) => `${w} ${n}`).join(" · ")}
+          </p>
+        )}
+      </div>
+      <div aria-live="polite" className="sr-only">
+        {pick ? `Pick ${count}: the chatbot picked ${pick}.` : ""}
+      </div>
+      {pick && (
+        <div className="mt-3 grid gap-2">
+          <p className="text-sm">
+            The chatbot picked <strong className="text-brand-ink">{pick}</strong>
+            {creative ? " (Creativity on: it sometimes takes a less likely word)." : " (Creativity off: always the most likely word)."}
+          </p>
+          {wrong && (
+            <p className="rounded-sm bg-retry-soft p-2 text-sm">
+              <strong className="text-retry">But it&apos;s not true.</strong> The right answer is <strong>{r.truth}</strong>. Most likely to be written is not the same as true.
+            </p>
+          )}
+          {r.note && <p className="text-sm">{r.note}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Chain({ data, creative }: { data: NextWordData; creative: boolean }) {
   const chain = data.chain!;
   const [words, setWords] = React.useState<string[]>([]);
@@ -152,7 +243,9 @@ function Chain({ data, creative }: { data: NextWordData; creative: boolean }) {
   return (
     <div>
       <p className="font-display text-xl font-bold sm:text-2xl" aria-live="polite">
-        {chain.start} <span className="text-brand-ink">{words.join(" ")}</span>
+        {chain.start}
+        {words.length > 0 && (/^[.,!?:;]/.test(words[0]) ? "" : " ")}
+        <span className="text-brand-ink">{joinWords(words)}</span>
         {!done && <span className="ml-1 inline-block w-8 border-b-4 border-progress" aria-hidden="true" />}
       </p>
       <p className="mt-1 text-sm text-muted-foreground">
@@ -189,27 +282,14 @@ function Chain({ data, creative }: { data: NextWordData; creative: boolean }) {
   );
 }
 
+/**
+ * "Ask the chatbot": tap a question, see the whole answer at once (Itai, Dec 3: no typing effect and no
+ * "Show the whole answer" toggle; it only showed while typing, so it was easy to miss). Every part of the
+ * answer is open: how it chose its first words (when the lesson gives them), the note and a better answer.
+ */
 function Chat({ data }: { data: NextWordData }) {
   const [active, setActive] = React.useState<string | null>(null);
-  const [shownWords, setShownWords] = React.useState(0);
-  const [showBetter, setShowBetter] = React.useState(false);
   const q = data.chat.find((c) => c.id === active);
-  const words = q ? q.answer.split(/\s+/) : [];
-  const typing = q !== undefined && shownWords < words.length;
-
-  React.useEffect(() => {
-    if (!typing) return;
-    const t = window.setTimeout(() => setShownWords((n) => n + 1), 140);
-    return () => window.clearTimeout(t);
-  }, [typing, shownWords]);
-
-  function ask(id: string) {
-    setActive(id);
-    setShowBetter(false);
-    const reduce = prefersLessMotion();
-    const len = data.chat.find((c) => c.id === id)!.answer.split(/\s+/).length;
-    setShownWords(reduce ? len : 0);
-  }
 
   return (
     <div>
@@ -220,7 +300,7 @@ function Chat({ data }: { data: NextWordData }) {
             type="button"
             variant={active === c.id ? "default" : "outline"}
             aria-pressed={active === c.id}
-            onClick={() => ask(c.id)}
+            onClick={() => setActive(c.id)}
             className="h-auto min-h-11 justify-start whitespace-normal py-2 text-left leading-snug"
           >
             <MessageCircle aria-hidden="true" /> {c.ask}
@@ -228,55 +308,37 @@ function Chat({ data }: { data: NextWordData }) {
         ))}
       </div>
       {q && (
-        <div className="mt-4 grid gap-3">
+        <div className="mt-4 grid gap-3" data-chat-answer={q.id}>
           <p className="ml-auto max-w-[85%] rounded-lg rounded-br-sm bg-primary px-3 py-2 text-primary-foreground">{q.ask}</p>
-          <div className="max-w-[90%] rounded-lg rounded-bl-sm bg-card px-3 py-2">
+          <div className="max-w-[90%] rounded-lg rounded-bl-sm bg-card px-3 py-2" aria-live="polite">
             <span className="sr-only">Chatbot says: </span>
-            <span aria-hidden={typing}>{words.slice(0, shownWords).join(" ")}</span>
-            {typing && <span aria-hidden="true" className="ml-0.5 inline-block h-4 w-2 animate-pulse bg-foreground align-middle" />}
+            {q.answer}
           </div>
-          <div aria-live="polite" className="sr-only">
-            {!typing ? `Chatbot answered: ${q.answer}` : ""}
-          </div>
-          {typing && (
-            <Button type="button" variant="ghost" size="sm" className="justify-self-start" onClick={() => setShownWords(words.length)}>
-              <FastForward aria-hidden="true" /> Show the whole answer
-            </Button>
+          {q.steps.length > 0 && (
+            <div className="rounded-md bg-card p-3 sm:p-4">
+              <h4 className="font-bold">How it chose its first words</h4>
+              <div className="mt-2 grid gap-4">
+                {q.steps.map((st, i) => {
+                  const top = [...st.options].sort((a, b) => b.p - a.p)[0].word;
+                  return (
+                    <div key={i}>
+                      <p className="mb-1 text-sm">
+                        After <q className="font-semibold">{st.said || q.ask}</q>
+                      </p>
+                      <Bars options={st.options} model={top} label={`Next words after "${st.said || q.ask}"`} />
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="mt-3 text-sm">Every step looked likely, so the whole answer sounds smooth and sure.</p>
+            </div>
           )}
-          {!typing && (
-            <>
-              {q.steps.length > 0 && (
-                <div className="rounded-md bg-card p-3 sm:p-4">
-                  <h4 className="font-bold">How it chose its first words</h4>
-                  <div className="mt-2 grid gap-4">
-                    {q.steps.map((s, i) => {
-                      const top = [...s.options].sort((a, b) => b.p - a.p)[0].word;
-                      return (
-                        <div key={i}>
-                          <p className="mb-1 text-sm">
-                            After <q className="font-semibold">{s.said || q.ask}</q>
-                          </p>
-                          <Bars options={s.options} model={top} label={`Next words after "${s.said || q.ask}"`} />
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <p className="mt-3 text-sm">Every step looked likely, so the whole answer sounds smooth and sure.</p>
-                </div>
-              )}
-              {q.note && <p className="text-sm">{q.note}</p>}
-              {q.better &&
-                (showBetter ? (
-                  <p className="rounded-md border-2 border-success bg-success-soft p-3" aria-live="polite">
-                    <strong className="text-success">A better answer: </strong>
-                    {q.better}
-                  </p>
-                ) : (
-                  <Button type="button" variant="progress" className="justify-self-start" onClick={() => setShowBetter(true)}>
-                    Show a better answer
-                  </Button>
-                ))}
-            </>
+          {q.note && <p className="text-sm">{q.note}</p>}
+          {q.better && (
+            <p className="rounded-md border-2 border-success bg-success-soft p-3">
+              <strong className="text-success">A better answer: </strong>
+              {q.better}
+            </p>
           )}
         </div>
       )}
@@ -358,7 +420,7 @@ export function NextWordPicker({ data }: { data: NextWordData }) {
         {data.rounds.length > 0 && (
           <div>
             {heading("Guess the next word")}
-            <Rounds key={nonce} data={data} creative={creative} />
+            {data.autoPick ? <AutoPick key={nonce} data={data} creative={creative} /> : <Rounds key={nonce} data={data} creative={creative} />}
           </div>
         )}
         {data.chain && (

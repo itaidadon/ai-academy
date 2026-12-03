@@ -16,6 +16,7 @@ res = []
 def check(n, c): res.append((n, bool(c))); print(("PASS " if c else "FAIL ") + n)
 def answer(pg, n, wrong_text=False):
     q = pg.locator("section[aria-labelledby=quiz-title]"); items = q.locator("ol > li")
+    _rq = q.get_by_role("button", name="Try the quiz again"); _rq.count() and _rq.click()  # Brief #26: done lessons open in review
     for i, x in enumerate(L[n]["quiz"]):
         li = items.nth(i)
         if x["type"] == "choice":
@@ -53,6 +54,7 @@ with sync_playwright() as p:
         pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+'); localStorage.setItem('ai-academy:lessons-done:v1','[1,2,3,5]'); localStorage.setItem('ai-academy:rewards:v1', JSON.stringify({earned: {'lesson:1':'2026-12-02','lesson:2':'2026-12-02','lesson:3':'2026-12-02','lesson:5':'2026-12-02','badge:first-step':'2026-12-02'}}))")
         pg.goto(B + f"/lessons/{L[4]['slug']}"); pg.wait_for_load_state("networkidle")
         q = pg.locator("section[aria-labelledby=quiz-title]"); items = q.locator("ol > li")
+        _rq = q.get_by_role("button", name="Try the quiz again"); _rq.count() and _rq.click()  # Brief #26: done lessons open in review
         for i, x in enumerate(L[4]["quiz"]):
             li = items.nth(i)
             if x["type"] == "choice": li.get_by_role("button", name=next(o["text"] for o in x["options"] if o["correct"]), exact=True).click()

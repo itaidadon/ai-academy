@@ -128,6 +128,17 @@ with sync_playwright() as p:
         ok = pool(s).count() == len(blk["items"]) and s.locator(".sort-icon svg").count() == want_icons and s.locator("[data-sort-bin]").count() == len(blk["bins"])
         total += len(blk["items"])
         if not ok: print("  debug", pool(s).count(), s.locator(".sort-icon svg").count(), s.locator("[data-sort-bin]").count(), pg.locator("main h1").inner_text()[:40])
+        qa_items = [it for it in blk["items"] if re.match(r"^Q:.+\sA:", it["text"])]
+        if qa_items:
+            # Q/A cards (1.7): "Q:" and "A:" on their own lines, in the pool and as chips; readable at 375
+            two = s.locator("ul[aria-label^='Cards to sort'] button").first.evaluate("e => { const sp = [...e.querySelectorAll('span.flex-col > span')]; return sp.length === 2 && sp[0].innerText.startsWith('Q:') && sp[1].innerText.startsWith('A:') && sp[1].getBoundingClientRect().top > sp[0].getBoundingClientRect().top }")
+            pool(s).nth(0).click(); s.locator("[data-sort-bin] > button").first.click(); pg.wait_for_timeout(100)
+            chip = s.locator("[data-sort-bin] li button").first
+            chip_two = chip.evaluate("e => { const sp = [...e.querySelectorAll('span.flex-col > span')]; return sp.length === 2 && sp[1].getBoundingClientRect().top > sp[0].getBoundingClientRect().top }")
+            fits = s.evaluate("s => [...s.querySelectorAll('button')].every(b => b.scrollWidth <= b.clientWidth + 1)")
+            check(f"{slug} {k}: {len(qa_items)} Q/A cards show Q and A on two lines, as cards and chips, nothing cut off at 375", two and chip_two and fits)
+            s.screenshot(path=f"{SHOTS_DIR}/qa-cards-{slug[:2]}-375.png")
+            s.get_by_role("button", name="Start over").click(); pg.wait_for_timeout(100)
         check(f"{slug} {k}: {len(blk['items'])} cards ({want_icons} with icons), {len(blk['bins'])} buckets, fits 375", ok and pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
     check(f"sort cards in lessons 1-32 have icons, except 3.3 ({total} cards in all)", total >= 140)
     # 1.4: mistake counters gold with a warning icon; score dots never overlap at 375

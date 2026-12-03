@@ -50,6 +50,7 @@ with sync_playwright() as p:
         n = 2
         page.goto(f"{BASE}/lessons/{L[n]['slug']}"); page.wait_for_load_state("networkidle")
         quiz = page.locator("section[aria-labelledby=quiz-title]")
+        _rq = quiz.get_by_role("button", name="Try the quiz again"); _rq.count() and _rq.click()  # Brief #26: done lessons open in review
         items = quiz.locator("ol > li")
         q0 = L[n]["quiz"][0]; li = items.nth(0)
         shown = li.get_by_role("button").all_inner_texts()

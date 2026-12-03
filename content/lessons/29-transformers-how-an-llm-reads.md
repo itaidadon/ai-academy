@@ -95,7 +95,7 @@ When it reads your prompt, it does this for every token at the same time, in man
 Two limits:
 
 - Attention can only look at what's inside the **context window** (lesson 2.1). Anything outside it, the model can't see.
-- It's still a next-token predictor. Reading well doesn't mean it checks facts (lesson 1.7).
+- It's still a next-token predictor. Reading well doesn't mean its facts are right (lesson 1.7).
 
 ## How it breaks
 

@@ -93,7 +93,7 @@ quiz:
     options:
       - text: "The prompt didn't say which Mercury, so it picked the most common meaning"
         correct: true
-        why: "An AI only has your prompt. When a word has two meanings and nothing points to one, it goes with the one that's most common in text."
+        why: "The AI only knows what your prompt says. When a word has two meanings and nothing points to one, it goes with the one that's most common in text."
       - text: "The AI is broken"
         why: "It answered the question it was given, clearly and correctly. Once the prompt said \"the metal\", it got it right."
       - text: "It was searching the web and found the planet first"
@@ -108,7 +108,7 @@ quiz:
 
 An AI assistant is the chatbot from lesson 1.6, with a chat window. Whatever you send it is called a **prompt**.
 
-Here's the key thing. The AI can't see you, your screen or your homework sheet. It only has three things: your prompt, the earlier messages in that chat, and what it learned in training. And because it predicts likely text, a vague prompt gets a vague, generic guess.
+Here's the key thing. The AI can't see you, your screen or your homework sheet. Mostly, it works from three things: your prompt, the earlier messages in that chat, and what it learned in training. Some assistants can also search the web or read a file you add. But none of them can see what you meant and didn't say. And because it predicts likely text, a vague prompt gets a vague, generic guess.
 
 Think of ordering at a sandwich counter. Say "a sandwich", and you get whatever's most common. Say "toasted turkey on whole wheat, no onions, cut in half", and you get what you wanted.
 
