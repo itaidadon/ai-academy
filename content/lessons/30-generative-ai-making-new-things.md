@@ -100,7 +100,7 @@ quiz:
         why: "Generative AI can make fakes that look and sound real. Looking real isn't proof."
   - question: "A fake image, voice or video of a real person, made with AI, is called a ____."
     type: text
-    answers: ["deepfake", "deepfakes", "deep fake", "deep fakes", "deep-fake", "deep-fakes", "fake", "ai fake"]
+    answers: ["deepfake", "deepfakes", "deep fake", "deep fakes", "deep-fake", "deep-fakes", "ai fake"]
     explanation: "A deepfake. Ask who made it and how they'd know, and look for a trusted source."
 ---
 

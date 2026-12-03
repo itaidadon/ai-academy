@@ -22,15 +22,17 @@ function p1Redirects() {
 }
 
 /**
- * Units moved from /units/<number> to /units/<slug> (the new units, Dec 2). Old addresses used the
- * fixed key, so /units/3 and /lab/4 still reach the same unit (Scam, ChatGPT) at its new address.
+ * Units moved from /units/<number> to /units/<slug> (the new units, Dec 2). Only addresses that existed
+ * before redirect: /units/1-4 and /lab/4 (by key, so /units/3 still reaches Scam, /lab/4 ChatGPT).
  */
+const OLD_UNIT_PAGES = [1, 2, 3, 4];
+const OLD_LAB_PAGES = [4];
 function unitRedirects() {
   try {
     const units: { unit: number; slug: string }[] = JSON.parse(fs.readFileSync(path.join(process.cwd(), "lib", "units.generated.json"), "utf8"));
     return units.flatMap((u) => [
-      { source: `/units/${u.unit}`, destination: `/units/${u.slug}`, permanent: true },
-      { source: `/lab/${u.unit}`, destination: `/lab/${u.slug}`, permanent: true },
+      ...(OLD_UNIT_PAGES.includes(u.unit) ? [{ source: `/units/${u.unit}`, destination: `/units/${u.slug}`, permanent: true }] : []),
+      ...(OLD_LAB_PAGES.includes(u.unit) ? [{ source: `/lab/${u.unit}`, destination: `/lab/${u.slug}`, permanent: true }] : []),
     ]);
   } catch {
     return [];
