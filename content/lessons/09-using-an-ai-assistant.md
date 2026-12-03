@@ -75,9 +75,9 @@ nextWord:
   prompt: "An AI reads your prompt in small pieces called tokens: often a word, sometimes part of a word or a punctuation mark. Tap Show tokens to see Prompt B from \"Which prompt wins?\" split into tokens. Each AI tool splits a little differently."
   tokens:
     - text: "I'm 15 and writing a 300-word essay on why bees matter. Give me 3 main points as a bullet list, one sentence each. Don't write the essay."
-      pieces: ["I", "'m", " 15", " and", " writing", " a", " 300", "-word", " essay", " on", " why", " bees", " matter", ".", " Give", " me", " 3", " main", " points", " as", " a", " bullet", " list", ",", " one", " sentence", " each", ".", " Don", "'t", " write", " the", " essay", "."]
+      pieces: ["I'm", " ", "15", " and", " writing", " a", " ", "300", "-word", " essay", " on", " why", " bees", " matter", ".", " Give", " me", " ", "3", " main", " points", " as", " a", " bullet", " list", ",", " one", " sentence", " each", ".", " Don't", " write", " the", " essay", "."]
     - text: "Tengo 15 años y escribo un ensayo sobre las abejas."
-      pieces: ["Tengo", " 15", " a", "ños", " y", " escrib", "o", " un", " ens", "ayo", " sobre", " las", " abe", "jas", "."]
+      pieces: ["Tengo", " ", "15", " años", " y", " escrib", "o", " un", " ensayo", " sobre", " las", " ab", "ej", "as", "."]
 
 quiz:
   - question: "Which prompt will probably get the most useful answer?"
