@@ -488,7 +488,7 @@ export function checkPhotos(need) {
   for (const key of Object.keys(PHOTOS.cards)) need(PHOTOS_USED.has(key), "content/card-photos.json", `photo for "${key}" isn't used by any card (check the lesson number, set and art key)`);
   const credited = new Set(PHOTOS.credits.map((c) => c.file));
   for (const f of new Set(Object.values(PHOTOS.cards))) need(credited.has(f), "content/card-photos.json", `"${f}" has no credit`);
-  for (const c of PHOTOS.credits) need(c.photographer && c.license && /^https:\/\//.test(c.source), "content/card-photos.json", `"${c.file}" needs a photographer, licence and https source`);
+  for (const c of PHOTOS.credits) need(c.photographer && c.license && /^https:\/\//.test(c.source), "content/card-photos.json", `"${c.file}" needs a photographer, license and https source`);
 }
 /** Credits for the About page: one entry per photo, with the lessons and card names that show it. */
 export function photoCredits() {

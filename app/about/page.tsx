@@ -36,7 +36,7 @@ export default function AboutPage() {
   );
 }
 
-/** Image credits for the Train & Test card photos (Brief #25). The licences don't require credit; we give it anyway. */
+/** Image credits for the Train & Test card photos (Brief #25). The licenses don't require credit; we give it anyway. */
 function ImageCredits() {
   if (!credits.length) return null;
   const label = new Map(getAllLessons().map((l) => [l.slug.slice(0, 2), l.label]));
@@ -45,8 +45,8 @@ function ImageCredits() {
     <section aria-labelledby="image-credits" className="mt-10 border-t pt-6">
       <h2 id="image-credits" className="text-xl font-bold">Image credits</h2>
       <p className="mt-2 text-muted-foreground">
-        The photos on the Train &amp; Test cards come from Unsplash and Pexels. Their licences let anyone use them for free, and we
-        thank the photographers.
+        The photos in the lessons come from Unsplash and Pexels. Their licenses let us use them for free without giving credit. We
+        credit the photographers anyway, with thanks.
       </p>
       <details className="mt-3">
         <summary className="inline-flex min-h-11 cursor-pointer items-center rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
