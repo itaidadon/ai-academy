@@ -22,7 +22,7 @@ with sync_playwright() as p:
         check(f"@{W} 'Cloudflare (18+)' in hosting line + 'A Cloudflare account is 18+.'", "Vercel, Cloudflare (18+), Netlify" in t and "(A Cloudflare account is 18+.)" in t)
         check(f"@{W} no raw [needs ...] tag", "[needs" not in t)
         check(f"@{W} new sign-up line shown", "The free lessons need no sign-ups. Later premium build lessons use a GitHub account" in t and "None of these accounts are needed" not in t)
-        check(f"@{W} quiz + Next -> Unit 2 summary", page.locator("#quiz-title").count()==1 and page.get_by_role("link",name=re.compile("^Next: Unit 2 summary")).count()==1)
+        check(f"@{W} quiz + Next -> Unit 2 summary", page.locator("#quiz-title").count()==1 and page.get_by_role("navigation", name="Next").get_by_role("link",name=re.compile("^Next: Unit 2 summary")).count()==1)  # Go deeper has its own Next link too
         w=page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"); check(f"@{W} no sideways scroll {w}", w[0]<=w[1])
         check(f"@{W} no console errors {errs[:2]}", not errs)
         page.screenshot(path=f"{SHOTS_DIR}/l12/l12-{W}.png", full_page=True); ctx.close()

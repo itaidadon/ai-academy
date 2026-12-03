@@ -94,7 +94,7 @@ terms:
     short: "The most text, counted in tokens, that an AI can hold at once. That includes your messages and its answers."
   - term: "Prompt"
     lesson: 9
-    short: "Whatever you send an AI assistant. Your prompt is all the AI gets. A clear prompt has four parts: task, context, format, example."
+    short: "Whatever you send an AI assistant. It's the main thing the AI goes on, so make it clear. A clear prompt has four parts: task, context, format, example."
     example: "\"I'm 15 and writing a 300-word essay on why bees matter. Give me 3 main points as a bullet list, one sentence each.\""
   - term: "System prompt"
     lesson: 9

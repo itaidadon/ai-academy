@@ -74,6 +74,11 @@ with sync_playwright() as p:
             sec.get_by_role("button", name=re.compile("^Creativity: off")).click(); sec.get_by_role("button", name="Let the chatbot pick").click()
             for _ in range(19): sec.get_by_role("button", name="Pick again").click()
             check(f"{t} same seed, same picks ({first_tally})", sec.locator("p[aria-label^='Picks so far']").inner_text() == first_tally)
+            # 2.1 token view: a space-only token is read as "space" (shown as "·")
+            pg.goto(B + f"/lessons/{by[9]['slug']}"); pg.wait_for_timeout(400)
+            pg.get_by_role("button", name="Show tokens").click(); pg.wait_for_timeout(100)
+            sr = pg.locator("p.sr-only", has_text="splits into").first.inner_text()
+            check(f"{t} 2.1 tokens: spaces read as 'space', never '\" \"'", ", space," in sr and '" "' not in sr)
             # (3) Chat widgets: whole answer at once, no toggles
             for l, w in CHATS:
                 pg.goto(B + f"/lessons/{l['slug']}"); pg.wait_for_timeout(400)

@@ -362,7 +362,7 @@ function Tokens({ data }: { data: NextWordData }) {
           {on ? (
             <>
               <p className="sr-only">
-                {t.text} splits into {t.pieces.length} tokens: {t.pieces.map((p) => `"${p}"`).join(", ")}
+                {t.text} splits into {t.pieces.length} tokens: {t.pieces.map((p) => (p.trim() ? `"${p}"` : p === " " ? "space" : `${p.length} spaces`)).join(", ")}
               </p>
               <p aria-hidden="true" className="flex flex-wrap gap-y-1 font-mono text-base">
                 {t.pieces.map((p, i) => (

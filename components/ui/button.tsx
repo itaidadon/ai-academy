@@ -30,6 +30,8 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
+  /** React 19 passes ref as a normal prop (used to move focus to a button). */
+  ref?: React.Ref<HTMLButtonElement>;
 }
 
 function Button({ className, variant, size, asChild = false, ...props }: ButtonProps) {

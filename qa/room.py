@@ -71,16 +71,24 @@ with sync_playwright() as p:
             # Keyboard: Skip ahead
             sk = sec.get_by_role("button", name="Skip ahead")
             sk.focus(); pg.keyboard.press("Enter"); pg.wait_for_timeout(700)
+            check(f"{t} after Skip ahead (keyboard), focus is on Pause/Play, not the page", pg.evaluate("document.activeElement.tagName") == "BUTTON" and re.match(r"^(Pause|Play)", pg.evaluate("document.activeElement.innerText.trim()")) is not None)
             check(f"{t} Skip ahead (keyboard): card gone, time moves on", sec.locator("[data-room='card']").count() == 0 and sec.locator("[data-room='time']").inner_text() != "1pm")
             # Without skipping, the hold ends by itself after ~3s
             pg.wait_for_timeout(2500)
             check(f"{t} next event (2pm, the dog) holds with its card", sec.locator("[data-room='card']").count() == 1 and "dog naps" in sec.locator("[data-room='card']").inner_text())
+            pg.wait_for_timeout(200)
             t0 = time.time(); pg.wait_for_function("!document.querySelector(\"[data-room='card']\")", timeout=6000); held = time.time() - t0
             check(f"{t} the hold ends by itself (~3s; {held:.1f}s after the check)", held <= 3.5)
             # Replay restarts at 6am
             sec.get_by_role("button", name="Replay").click(); pg.wait_for_timeout(150)
             check(f"{t} Replay: back near 6am and playing", re.match(r"^6(:\d\d)?am$", sec.locator("[data-room='time']").inner_text()) and sec.get_by_role("button", name="Pause").count() == 1)
             check(f"{t} playback: no console errors {errs[:1]}", not errs)
+            ctx.close()
+            # Tap path: Skip ahead with a pointer also leaves focus on Pause/Play
+            ctx, pg, errs = page(b, scheme, W, H, T=12.6, speed=1)
+            sec = room(pg); sec.get_by_role("button", name=re.compile("^Play")).click(); pg.wait_for_timeout(1500)
+            sec.get_by_role("button", name="Skip ahead").click(); pg.wait_for_timeout(300)
+            check(f"{t} Skip ahead (tap): focus on Pause/Play", pg.evaluate("document.activeElement.tagName") == "BUTTON" and re.match(r"^(Pause|Play)", pg.evaluate("document.activeElement.innerText.trim()")) is not None)
             ctx.close()
     # Reduced motion: steps, with the 3s hold on event steps
     for motion_way in ["media", "switch"]:

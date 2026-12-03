@@ -260,10 +260,13 @@ export function NightRoom({ data, line, onTime }: { data: ThresholdData; line: n
     if (finished) return replay();
     setPlaying((p) => !p);
   };
+  const playRef = React.useRef<HTMLButtonElement>(null);
   const skip = () => {
     state.current.holdLeft = 0;
     state.current.acc = STEP_MS;
     setHold(null);
+    // The Skip button goes away: keep focus on the controls (Pause/Play), not the page body.
+    requestAnimationFrame(() => playRef.current?.focus());
   };
 
   return (
@@ -293,7 +296,7 @@ export function NightRoom({ data, line, onTime }: { data: ThresholdData; line: n
           </div>
         </dl>
         <div className="mt-2 flex flex-wrap gap-2">
-          <Button type="button" onClick={toggle} className="min-h-11">
+          <Button ref={playRef} type="button" onClick={toggle} className="min-h-11">
             {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
             {playing ? "Pause" : finished ? "Play again" : h === 6 ? "Play the day" : "Play"}
           </Button>
