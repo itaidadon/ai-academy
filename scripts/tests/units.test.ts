@@ -200,6 +200,7 @@ const withUnit4 = (draft: boolean) => {
   eq("seq is 1..32 in course order", ls.map((l) => l.seq), ls.map((_, i) => i + 1));
   eq("new units are free and released", us.filter((u) => u.unit >= 5).map((u) => [u.premium, u.releaseOn]), [[false, null], [false, null]]);
   eq("ChatGPT still suggests Scam first (by key)", us.find((u) => u.unit === 4)?.suggestedFirst, [3]);
+  eq("unit 4 (key 6) is lessons 30-33: 33 is 4.4", [us.find((u) => u.unit === 6)?.lessons, ls.find((l) => l.order === 33)?.label], [[30, 31, 32, 33], "4.4"]);
   eq("keys 7 and 8 stay free for the robot units", us.some((u) => u.unit === 7 || u.unit === 8), false);
 }
 

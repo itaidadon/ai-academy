@@ -63,7 +63,7 @@ terms:
     short: "A setting for how often a chatbot picks less likely words. Higher can make writing more varied, but can also add more mistakes."
   - term: "Token"
     lesson: 6
-    short: "A small chunk of text, often a word or part of a word. Chatbots read and write text one token at a time."
+    short: "A small chunk of text, often a word, part of a word or a punctuation mark. Chatbots read and write text one token at a time."
 
   - term: "Hallucination"
     lesson: 7
@@ -95,7 +95,7 @@ terms:
   - term: "Prompt"
     lesson: 9
     short: "Whatever you send an AI assistant. Your prompt is all the AI gets. A clear prompt has four parts: task, context, format, example."
-    example: "\"Suggest 5 names for my cat. She's gray, shy and loves boxes. Just the names.\""
+    example: "\"I'm 15 and writing a 300-word essay on why bees matter. Give me 3 main points as a bullet list, one sentence each.\""
   - term: "System prompt"
     lesson: 9
     short: "Hidden instructions many tools add before your message, such as \"be helpful and polite\". You don't see them, but they shape the answers."
@@ -304,4 +304,23 @@ terms:
   - term: "Narrow AI"
     lesson: 32
     short: "AI built or trained for one kind of job, like spotting spam or writing text. Every AI in this course is narrow."
+
+  - term: "Ground truth"
+    lesson: 33
+    short: "The checked, right answer a model learns from or is tested against."
+    example: "A person checked the clip and confirmed: \"That box is a cyclist.\""
+  - term: "Simulation"
+    lesson: 33
+    short: "A virtual world where a car or robot can practise many times, safely."
+  - term: "Digital twin"
+    lesson: 33
+    short: "A virtual copy of one real place or machine, kept up to date with real data."
+    example: "A virtual copy of a factory, used to test where the robots go before the real one opens."
+  - term: "Synthetic data"
+    lesson: 33
+    short: "Made-up but realistic examples, made by a computer instead of recorded. Useful for rare or dangerous cases."
+    example: "Thousands of computer-made videos of a ball rolling into the road."
+  - term: "Sim-to-real gap"
+    lesson: 33
+    short: "When a skill that works in a simulation works worse in the real world, because the virtual world is never exactly like the real one."
 ---

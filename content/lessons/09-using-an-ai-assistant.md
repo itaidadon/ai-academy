@@ -42,7 +42,7 @@ nextWordCompare:
 
 # Sort: 4 bins, 4 cards (one per bin), cut per the spec's timing note.
 tryIt:
-  prompt: "A clear prompt can have four parts. Task: what you want done (\"Give me 3 main points\"). Context: who you are and what's going on (\"I'm in 9th grade, writing an essay on bees\"). Format: how the answer should look (\"as a bullet list\"). Example: a sample of what good looks like (\"Like this: Bees help crops grow\"). Now sort these pieces, cut from a different prompt. Is each one the task, the context, the format or an example?"
+  prompt: "A clear prompt can have four parts: task, context, format and example. Sort these pieces from one prompt into those four."
   bins:
     task: "Task"
     context: "Context"
@@ -67,15 +67,17 @@ tryIt:
       why: "This shows one sample, so the AI can copy the style. That's an example."
 
 # Token view (existing nextWord "tokens" part). The split is bundled, not live.
+# Example 1 is Prompt B from "Which prompt wins?" above. Both splits are hand-written to look like a
+# typical tokenizer (not the output of a real one); "pieces" must join back to "text" exactly.
 nextWord:
   place: try
   title: "How the AI reads your words"
-  prompt: "Tap Show tokens. This is one way of splitting text into tokens. Each AI tool splits a little differently."
+  prompt: "An AI reads your prompt in small pieces called tokens: often a word, sometimes part of a word or a punctuation mark. Tap Show tokens to see Prompt B from \"Which prompt wins?\" split into tokens. Each AI tool splits a little differently."
   tokens:
-    - text: "Unbelievably, the robot finished its homework early."
-      pieces: ["Un", "believ", "ably", ",", " the", " robot", " finished", " its", " homework", " early", "."]
-    - text: "¡Increíble! El robot terminó su tarea temprano."
-      pieces: ["¡", "In", "cre", "íble", "!", " El", " robot", " termin", "ó", " su", " tarea", " tem", "prano", "."]
+    - text: "I'm 15 and writing a 300-word essay on why bees matter. Give me 3 main points as a bullet list, one sentence each. Don't write the essay."
+      pieces: ["I", "'m", " 15", " and", " writing", " a", " 300", "-word", " essay", " on", " why", " bees", " matter", ".", " Give", " me", " 3", " main", " points", " as", " a", " bullet", " list", ",", " one", " sentence", " each", ".", " Don", "'t", " write", " the", " essay", "."]
+    - text: "Tengo 15 años y escribo un ensayo sobre las abejas."
+      pieces: ["Tengo", " 15", " a", "ños", " y", " escrib", "o", " un", " ens", "ayo", " sobre", " las", " abe", "jas", "."]
 
 quiz:
   - question: "Which prompt will probably get the most useful answer?"
@@ -112,11 +114,20 @@ Here's the key thing. The AI can't see you, your screen or your homework sheet. 
 
 Think of ordering at a sandwich counter. Say "a sandwich", and you get whatever's most common. Say "toasted turkey on whole wheat, no onions, cut in half", and you get what you wanted.
 
-A clear prompt has up to four parts, the ones you sorted above: **task**, **context**, **format** and **example**. You won't always need all four. But each one you add means less guessing for the AI.
+As you saw in the sort, a clear prompt can have up to four parts:
+
+- **Task:** what you want done. *"Give me 3 main points."*
+- **Context:** who you are and what's going on. *"I'm in 9th grade, writing an essay on bees."*
+- **Format:** how the answer should look. *"As a bullet list."*
+- **Example:** a sample of what good looks like. *"Like this: Bees help crops grow."*
+
+You won't always need all four. But each one you add means less guessing for the AI.
 
 Then **read the answer, check it, and ask a follow-up** if it's not right. AI can be wrong, so check anything that matters.
 
-**Tokens.** The AI doesn't read whole words. It reads **tokens**: small chunks of text, often a word or part of a word. In English, a token is often about three-quarters of a word. Other languages, and emoji, can split differently. Every assistant can only hold a limited number of tokens at once. So in a very long chat, it can lose track of early details. Short, clear prompts work better, and so does a fresh chat for each new task.
+**Tokens.** Why does it help to know how the AI reads? Because it only gets the text you send, and it reads that text in small pieces. As you saw, those pieces are called **tokens**. A token is often a whole word. Sometimes it's part of a word, or a punctuation mark. Each part of a clear prompt gives the AI more useful tokens to go on. A vague prompt gives it very few, so it has to guess.
+
+In English, a token is often about three-quarters of a word. Other languages, and emoji, can split differently. Every assistant can only hold a limited number of tokens at once. So in a very long chat, it can lose track of early details. Keep prompts to what's needed, and start a fresh chat for each new task.
 
 Ideas to try: teens might ask for study quiz questions or a plan for a game night. Adults might ask for a draft email or a weekly meal plan. Leave out personal details either way.
 

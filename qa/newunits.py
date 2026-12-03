@@ -81,8 +81,11 @@ with sync_playwright() as p:
             check(f"{t} unit 2 summary: Next is lesson 3.1", pg.get_by_text(re.compile(r"Next: Lesson 3\.1 · Inside a neural network")).count() >= 1)
             pg.goto(B + "/units/ai-in-the-world"); pg.wait_for_timeout(300)
             check(f"{t} unit 4 summary page says 'Unit 4 summary' and Next is 5.1", pg.get_by_text("Unit 4 summary", exact=True).count() >= 1 and pg.get_by_text(re.compile(r"Next: Lesson 5\.1")).count() >= 1)
-            pg.goto(B + f"/lessons/{by[32]['slug']}"); pg.wait_for_timeout(300)
-            check(f"{t} last lesson of unit 4 (4.3): Next is the Unit 4 summary", pg.get_by_text(re.compile(r"Next: Unit 4 summary · AI in the world")).count() >= 1)
+            last4 = max(U[3]["lessons"])  # unit 4's last lesson (4.4, lesson 33, since Dec 3)
+            pg.evaluate("localStorage.setItem('ai-academy:lessons-done:v1', JSON.stringify([...Array(40).keys()].map(i => i + 1)))")  # 4.4 needs 3.1
+            pg.goto(B + f"/lessons/{by[last4]['slug']}"); pg.wait_for_timeout(300)
+            check(f"{t} last lesson of unit 4 ({by[last4]['label']}): Next is the Unit 4 summary", pg.get_by_text(re.compile(r"Next: Unit 4 summary · AI in the world")).count() >= 1)
+            pg.evaluate("localStorage.setItem('ai-academy:lessons-done:v1', JSON.stringify([1,2,3,4,5,6,7,8,9,10,11,12]))")
             # Vault grouped in position order
             pg.goto(B + "/vault"); pg.wait_for_timeout(400)
             heads = pg.evaluate("[...document.querySelectorAll('main section h2')].map(h => h.innerText.trim())")

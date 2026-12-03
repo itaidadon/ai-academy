@@ -8,7 +8,7 @@ summary: "A chatbot answers. An agent takes steps: it plans, uses tools, checks 
 # Unit 4 "AI in the world" (free). Label 4.2. Sets up the premium agents unit (outline only).
 # Icons: none of the existing icons fit; Designer's next batch.
 tryIt:
-  prompt: "An agent is planning your study week for a science test. Sort each step: is it planning, using a tool, checking, or something it should ask you about first?"
+  prompt: "An AI agent doesn't just answer: it plans, uses tools and checks its work to reach a goal. This one is planning your study week for a science test. Sort each step: is it planning, using a tool, checking, or something it should ask you about first?"
   bins:
     plan: "Plan"
     tool: "Use a tool"

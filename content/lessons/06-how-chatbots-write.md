@@ -9,7 +9,7 @@ summary: "A chatbot writes one likely word at a time. Play the guessing game, th
 # All numbers are stored here. There is no live AI.
 # Block 1 = hook (guess rounds + build a sentence). Block 2 = How it breaks.
 nextWord:
-  - prompt: "Guess the next word. Tap your pick, then see what the model would pick. (These numbers are stored in the lesson. No live AI here.)"
+  - prompt: "Chatbots write one word at a time, always picking a likely next word. Your turn: guess the next word. Tap your pick, then see what the model would pick. (These numbers are stored in the lesson. No live AI here.)"
     rounds:
       - start: "Peanut butter and"
         options: { jelly: 70, jam: 20, bread: 5, honey: 5 }

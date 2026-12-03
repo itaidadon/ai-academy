@@ -141,7 +141,7 @@ with sync_playwright() as p:
             s.screenshot(path=f"{SHOTS_DIR}/qa-cards-{slug[:2]}-375.png")
             s.get_by_role("button", name="Start over").click(); pg.wait_for_timeout(100)
         check(f"{slug} {k}: {len(blk['items'])} cards ({want_icons} with icons), {len(blk['bins'])} buckets, fits 375", ok and pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
-    check(f"sort cards in lessons 1-32 have icons, except 3.3 ({total} cards in all)", total >= 140)
+    check(f"sort cards in lessons 1-33 have icons, except 3.3 ({total} cards in all)", total >= 140)
     # 1.4: mistake counters gold with a warning icon; score dots never overlap at 375
     pg.goto(B + "/lessons/04-testing-how-right-is-right"); pg.wait_for_timeout(500)
     strips = pg.locator("[data-score-strip]")

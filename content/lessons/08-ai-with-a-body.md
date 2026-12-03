@@ -7,7 +7,7 @@ summary: "Physical AI senses the world, decides, then acts. Take apart a robot v
 
 # Sort that opens the lesson: 3 bins, as in the spec.
 tryIt:
-  prompt: "These are parts of a robot vacuum. Does each one sense the world, decide what to do, or act?"
+  prompt: "Every robot does three jobs: it senses the world, decides what to do, and acts. Here are parts of a robot vacuum. Which job does each one do: sense, decide or act?"
   bins:
     sense: "Sense"
     decide: "Decide"

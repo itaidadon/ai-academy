@@ -7,7 +7,7 @@ summary: "An AI can write code, but an online app needs three more things: a rep
 
 # Sort that opens the lesson: 3 bins.
 tryIt:
-  prompt: "An online app needs three helpers. Sort each job: is it done by the repository, the hosting or the database?"
+  prompt: "An online app needs three helpers. The repository is where your code lives, the hosting puts your app on the web, and the database stores the app's information. Sort each job: is it done by the repository, the hosting or the database?"
   bins:
     repo: "Repository"
     hosting: "Hosting"

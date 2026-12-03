@@ -47,9 +47,9 @@ const projects: { slug: string; requires: number[] }[] = JSON.parse(fs.readFileS
 const map: RequiresMap = Object.fromEntries(lessons.map((l) => [l.order, l.requires]));
 const published = lessons.filter((l) => !l.draft);
 eq(
-  "approved map (lessons 1-26, plus the new units' 27-32 from the Writer's drafts)",
+  "approved map (lessons 1-26, plus the new units' 27-33 from the Writer's drafts)",
   Object.fromEntries(published.map((l) => [l.order, l.requires])),
-  { 1: [], 2: [], 3: [2], 4: [], 5: [], 6: [], 7: [6], 8: [], 9: [6], 10: [6], 11: [4], 12: [], 13: [1, 4], 14: [9, 13], 15: [14], 16: [15], 17: [16], 18: [17], 19: [18], 20: [19], 21: [9, 12], 22: [21], 23: [12, 22], 24: [4, 7, 23], 25: [12, 24], 26: [12, 25], 27: [4,  8], 28: [10], 29: [9,  10], 30: [6,  7], 31: [8,  9,  12], 32: [11] }
+  { 1: [], 2: [], 3: [2], 4: [], 5: [], 6: [], 7: [6], 8: [], 9: [6], 10: [6], 11: [4], 12: [], 13: [1, 4], 14: [9, 13], 15: [14], 16: [15], 17: [16], 18: [17], 19: [18], 20: [19], 21: [9, 12], 22: [21], 23: [12, 22], 24: [4, 7, 23], 25: [12, 24], 26: [12, 25], 27: [4,  8], 28: [10], 29: [9,  10], 30: [6,  7], 31: [8,  9,  12], 32: [11], 33: [8, 27] }
 );
 const p1 = projects.find((p) => p.slug.startsWith("p1-"))!;
 eq("approved map: project 1 -> [1, 4, 9]", p1.requires, [1, 4, 9]);
