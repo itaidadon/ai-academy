@@ -172,3 +172,11 @@ html[data-motion="reduce"], html[data-motion="reduce"] *, html[data-motion="redu
   transition: none !important;
   scroll-behavior: auto !important;
 }
+
+/* Sort-card icons (Brief #22): the icon files use a few design names; map them to our theme tokens
+   so every icon follows the app's Dark/Light switch. */
+.sort-icon { --brand: var(--primary); --gold-soft: var(--progress-soft); --surface: var(--card); color: var(--foreground); }
+.sort-icon svg { width: 100%; height: 100%; }
+/* A picked card lifts and tilts, except with reduced motion (device setting or the Me page switch). */
+html[data-motion="reduce"] .sort-lift { transform: none !important; translate: none !important; rotate: none !important; }
+@media (prefers-reduced-motion: reduce) { .sort-lift { transform: none !important; translate: none !important; rotate: none !important; } }

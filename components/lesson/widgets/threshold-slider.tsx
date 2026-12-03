@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Lock, Minus, Plus, Lightbulb, LightbulbOff } from "lucide-react";
+import { Lock, Minus, Plus, Lightbulb, LightbulbOff, TriangleAlert } from "lucide-react";
 import type { ThresholdData, TSItem } from "@/lib/widgets";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -15,16 +15,23 @@ function classify(item: TSItem, line: number, flag: ThresholdData["flag"]) {
   return { flagged, outcome };
 }
 
-function Counter({ label, value, tone }: { label: string; value: string | number; tone: "good" | "bad" | "plain" }) {
+/**
+ * A count under the slider. Mistake counts use a neutral gold warning style with an icon (Itai, Dec 2), so
+ * green and purple only ever mean "real" and "scam" in this widget.
+ */
+function Counter({ label, value, tone }: { label: string; value: string | number; tone: "good" | "warn" | "plain" }) {
   return (
     <div
       className={cn(
         "rounded-md border-2 bg-card p-2 text-center sm:p-3",
         tone === "good" && "border-success",
-        tone === "bad" && "border-retry"
+        tone === "warn" && "border-gold bg-progress-soft"
       )}
     >
-      <div className={cn("text-2xl font-extrabold tabular-nums", tone === "good" && "text-success", tone === "bad" && "text-retry")}>{value}</div>
+      <div className={cn("flex items-center justify-center gap-1 text-2xl font-extrabold tabular-nums", tone === "good" && "text-success", tone === "warn" && "text-gold")}>
+        {tone === "warn" && <TriangleAlert aria-hidden="true" className="size-5 shrink-0" />}
+        {value}
+      </div>
       <div className="text-xs leading-tight sm:text-sm">{label}</div>
     </div>
   );
@@ -107,8 +114,8 @@ export function ThresholdSlider({ data }: { data: ThresholdData }) {
       {/* Live counters */}
       <div aria-live="polite" aria-atomic="true" className={cn("mt-4 grid grid-cols-2 gap-2 sm:gap-3", data.showAccuracy ? "sm:grid-cols-4" : "sm:grid-cols-3")}>
         <Counter label="Correct" value={correct} tone="good" />
-        <Counter label={faWord} value={falseAlarms} tone={falseAlarms ? "bad" : "plain"} />
-        <Counter label={missWord} value={misses} tone={misses ? "bad" : "plain"} />
+        <Counter label={faWord} value={falseAlarms} tone={falseAlarms ? "warn" : "plain"} />
+        <Counter label={missWord} value={misses} tone={misses ? "warn" : "plain"} />
         {data.showAccuracy && <Counter label={`Accuracy (${correct} of ${total})`} value={`${accuracy}%`} tone="plain" />}
       </div>
 
@@ -131,7 +138,40 @@ const KIND = {
   scam: { dot: "bg-retry", tag: "bg-retry-soft text-retry" },
 } as const;
 
+const DOT = 12; // px
+const LANE = 14; // px between stacked rows of dots
+
+/**
+ * The messages on a line by score. Dots that would touch are stacked in rows (lowest free row first),
+ * so every dot stays distinct even at 375px.
+ */
 function ScoreStrip({ data, line, pct }: { data: ThresholdData; line: number; pct: (v: number) => number }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [width, setWidth] = React.useState(0);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth));
+    ro.observe(el);
+    setWidth(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+  // Lanes: in score order, each dot goes in the first row whose last dot is at least a dot and a gap away.
+  const lanes: number[] = [];
+  const laneOf = new Map<string, number>();
+  if (width) {
+    for (const it of [...data.items].sort((a, b) => a.score - b.score)) {
+      const x = (pct(it.score) / 100) * width;
+      let l = lanes.findIndex((lastX) => x - lastX >= DOT + 2);
+      if (l < 0) {
+        l = lanes.length;
+        lanes.push(x);
+      } else lanes[l] = x;
+      laneOf.set(it.id, l);
+    }
+  }
+  const rowsUsed = Math.max(1, lanes.length);
+  const height = Math.max(32, rowsUsed * LANE + 10);
   return (
     <>
     {/* Legend for the dots (the lists below say each message's kind in words too). */}
@@ -143,15 +183,21 @@ function ScoreStrip({ data, line, pct }: { data: ThresholdData; line: number; pc
         <span aria-hidden="true" className={cn("inline-block size-3 rounded-full", KIND.scam.dot)} /> {data.words.positive}
       </span>
     </p>
-    <div aria-hidden="true" className="relative mx-12 mt-2 h-8 rounded-pill bg-muted">
-      {data.items.map((it) => (
-        <span
-          key={it.id}
-          className={cn("absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card", it.positive ? KIND.scam.dot : KIND.real.dot)}
-          style={{ left: `${pct(it.score)}%` }}
-        />
-      ))}
-      <span className="absolute -top-1 h-10 w-1 -translate-x-1/2 rounded-pill bg-foreground" style={{ left: `${Math.min(100, Math.max(0, pct(line)))}%` }} />
+    <div ref={ref} aria-hidden="true" data-score-strip className="relative mx-12 mt-2 rounded-[16px] bg-muted" style={{ height }}>
+      {data.items.map((it) => {
+        const l = laneOf.get(it.id) ?? 0;
+        // Rows are centred as a block in the strip.
+        const top = height / 2 + (l - (rowsUsed - 1) / 2) * LANE;
+        return (
+          <span
+            key={it.id}
+            data-dot
+            className={cn("absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card", it.positive ? KIND.scam.dot : KIND.real.dot)}
+            style={{ left: `${pct(it.score)}%`, top }}
+          />
+        );
+      })}
+      <span className="absolute -top-1 w-1 -translate-x-1/2 rounded-pill bg-foreground" style={{ left: `${Math.min(100, Math.max(0, pct(line)))}%`, height: height + 8 }} />
     </div>
     </>
   );
