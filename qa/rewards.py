@@ -69,6 +69,10 @@ with sync_playwright() as p:
         expect(toast(pg)).to_contain_text("+2 XP · Badge: Curious")
         gd.locator("summary").click(); gd.locator("summary").click(); pg.wait_for_timeout(300)
         check(f"{t} Go deeper twice: +2 once (12)", total(pg) == 12)
+        # Via the lesson-end sheet's "Go deeper first" button: the same +2, once (Itai, Dec 3)
+        _gd_before = total(pg)
+        pg.evaluate("window.dispatchEvent(new CustomEvent('ai-academy:go-deeper-open', { detail: { lesson: 1 } }))"); pg.wait_for_timeout(200)
+        check(f"{t} sheet's Go deeper opener after a tap already counted: no extra XP ({_gd_before})", total(pg) == _gd_before)
         # Visiting a unit summary earns nothing
         go(pg, "/units/how-ai-learns"); go(pg, "/units/using-ai-tools")
         check(f"{t} visiting /units/1 and /units/2: still 12", total(pg) == 12)

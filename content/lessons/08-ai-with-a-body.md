@@ -1,6 +1,6 @@
 ---
 title: "AI with a body: sense, decide, act"
-minutes: 7
+minutes: 8
 order: 8
 requires: []
 summary: "Physical AI senses the world, decides, then acts. Take apart a robot vacuum, then try to stop a night-light from being fooled."
@@ -50,6 +50,7 @@ tryIt:
 # the reading is BELOW the line. positive: true = it really is dark (light should be on).
 # Designed so no single line gets every hour right: the 1pm shadow (12) is darker
 # than real dusk at 8pm (18), and the 2am flashlight (70) is brighter than morning (50).
+# The 2pm dog (22) is another wrong "dark": the room is bright, the sensor is blocked.
 thresholdSlider:
   place: breaks
   view: timeline
@@ -65,7 +66,7 @@ thresholdSlider:
     - { time: "10am", score: 78, positive: false }
     - { time: "12pm", score: 90, positive: false }
     - { time: "1pm", score: 12, positive: false, note: "Someone leans over the sensor and their shadow covers it" }
-    - { time: "2pm", score: 32, positive: false, note: "A big cloud passes" }
+    - { time: "2pm", score: 22, positive: false, note: "The dog naps right in front of the sensor" }
     - { time: "4pm", score: 70, positive: false }
     - { time: "6pm", score: 40, positive: false }
     - { time: "8pm", score: 18, positive: true }
@@ -82,12 +83,12 @@ quiz:
         why: "The wheels did what they were told: keep going. The problem started earlier, when nothing warned the vacuum about the edge."
       - text: "The beep (an act part)"
         why: "The beep only tells you it's stuck. It has nothing to do with spotting stairs."
-  - question: "The night-light flicks on whenever a shadow passes over it. What's the best fix?"
+  - question: "The night-light flicks on in the daytime whenever someone walks past and blocks the sensor. What's the best fix?"
     type: choice
     options:
       - text: "Only switch on after several dark readings in a row"
         correct: true
-        why: "A shadow lasts a moment. Real night lasts for hours. Waiting for a few readings in a row ignores quick blips."
+        why: "Someone walking past blocks the sensor for a moment. Real night lasts for hours. Waiting for a few readings in a row ignores quick blips."
       - text: "Use a brighter bulb"
         why: "The bulb is the act part. The mistake happens in the sense and decide steps, so a brighter bulb would just flicker more brightly."
       - text: "Move the line down to 0"
@@ -118,6 +119,8 @@ Here's the weak spot. The decide step only knows what the sensors tell it. And *
 
 Time to break something.
 
+The chart shows one day and night. The solid line is the room's light level, as measured by the night-light's light sensor: low means dark, high means bright. The dashed line is your setting. When the reading drops below it, the light turns on. The strip under the chart shows what the light did, and wrong hours are outlined in red.
+
 <!-- widget: thresholdSlider -->
 
 If you tried every line, you saw that none gets every hour right.
@@ -125,15 +128,17 @@ If you tried every line, you saw that none gets every hour right.
 - Set the line high enough to catch the real dusk at 8pm, and the 1pm shadow turns the light on in the middle of the day.
 - Set it low enough to ignore the shadow, and the light stays off at 6am and 8pm when it's dark.
 - Then there's 2am. The flashlight makes the sensor read "bright" in the middle of the night, so the light switches off. To keep it on, the line would have to sit above 70, and then the light stays on for most of the day.
-- And 2pm? A big cloud drops the reading to 32, darker than 6pm. The sensor can't tell a cloud from evening. So any line above 32 turns the light on in the middle of the afternoon.
+- And 2pm? The dog naps right in front of the sensor. The room is bright, but the sensor reads 22, darker than 6pm. So any line above 22 turns the light on in the middle of the afternoon. Waiting for a few dark readings won't help here: a nap lasts a while.
 
 One sensor plus one line can't tell a shadow from nightfall. Good physical AI uses more than that. It might wait for several readings in a row, use more than one sensor, or learn from lots of examples of what "really dark" looks like.
 
 That last idea is coming up. In Unit 7, Light eye, you'll write your own rule for a light sensor. Then in Unit 8, Camera eye, you'll teach an on-screen robot to learn from examples, using your camera.
 
+**Same idea as the spam filter.** In lesson 1.4, one number (a spam score) met one line, and a rule decided. The night-light works the same way, and so will the "block at" number in the Scam message detector unit. What's different: the number comes from a sensor reading the real world, the light acts right away, and no person checks each decision. So when it's wrong, you see it and feel it: a light on at lunchtime, or a dark room at night.
+
 ## Go deeper
 
-**Sensor fusion** means combining several sensors so one can cover for another's mistakes. Self-driving cars do this. Waymo, for example, says its cars use three kinds of sensor ([Waymo](https://support.google.com/waymo/answer/9190838?hl=en)):
+**Sensor fusion** means combining several sensors so one can cover for another's mistakes. Self-driving cars do this. Waymo, for example, says its cars use three kinds of sensors ([Waymo](https://support.google.com/waymo/answer/9190838?hl=en)):
 
 - **Lidar** bounces laser light off things to build a 3D picture of what's around the car, and how far away it is.
 - **Cameras** see details like people and road signs.

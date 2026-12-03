@@ -2,11 +2,12 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, X } from "lucide-react";
+import { ArrowRight, BookOpen, X, Telescope } from "lucide-react";
 import { Flame2 } from "@/components/rewards/flame";
 import { Medallion } from "@/components/rewards/medallion";
 import { ProgressRing } from "@/components/rewards/progress-ring";
 import { Confetti } from "@/components/lesson/confetti";
+import { GO_DEEPER_OPEN } from "@/components/rewards/go-deeper";
 import { EARNED_EVENT, LESSON_END_EVENT, LESSON_END_SHOWN, LESSON_END_START, useNow, useRewards } from "@/lib/rewards-client";
 import { useDoneLessons } from "@/lib/progress-client";
 import { localIsoDate, pointsFor, totalPoints, type Badge } from "@/lib/rewards";
@@ -21,6 +22,8 @@ export type LessonEndProps = {
   badges: Badge[];
   next: { href: string; label: string } | null;
   maxXp: number;
+  /** The lesson has a Go deeper: offer "Go deeper first" (Itai, Dec 3). */
+  deeper?: boolean;
 };
 
 /**
@@ -28,7 +31,7 @@ export type LessonEndProps = {
  * progress) and the next step. Opens when the lesson's quiz is all right; a native <dialog>, so focus
  * stays inside, Escape closes it, and the page behind can't be used until it's closed.
  */
-export function LessonEndSheet({ lesson, words, wordLessons, unit, badges, next, maxXp }: LessonEndProps) {
+export function LessonEndSheet({ lesson, words, wordLessons, unit, badges, next, maxXp, deeper = false }: LessonEndProps) {
   const ref = React.useRef<HTMLDialogElement>(null);
   // What this lesson end earned: only events between the quiz's "start" and "end" signals count.
   const collecting = React.useRef<string[] | null>(null);
@@ -82,6 +85,12 @@ export function LessonEndSheet({ lesson, words, wordLessons, unit, badges, next,
   const wordsKnown = done ? wordLessons.filter((n) => done.includes(n)).length : 0;
   const total = r ? totalPoints(r) : 0;
   const close = () => ref.current?.close();
+  const deeperOpened = !!(r && `deeper:${lesson.n}` in r.earned);
+  // Close the sheet, then open the lesson's Go deeper and go there. The box's own open event gives the XP.
+  const goDeeper = () => {
+    close();
+    window.setTimeout(() => window.dispatchEvent(new CustomEvent(GO_DEEPER_OPEN, { detail: { lesson: lesson.n } })), 0);
+  };
 
   return (
     <dialog
@@ -180,6 +189,17 @@ export function LessonEndSheet({ lesson, words, wordLessons, unit, badges, next,
       </div>
         {/* The next step stays in view; the content above scrolls if the screen is short. */}
         <div className="grid gap-2 border-t border-border p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+          {deeper && (
+            // Placeholder wording (the Writer may adjust).
+            <button
+              type="button"
+              onClick={goDeeper}
+              className="flex min-h-12 items-center justify-center gap-2 rounded-md border-[1.5px] border-primary px-5 font-bold text-brand-ink hover:bg-brand-soft"
+            >
+              <Telescope aria-hidden="true" className="size-4 shrink-0" />
+              {deeperOpened ? "Read Go deeper again" : "Go deeper first (+2 XP)"}
+            </button>
+          )}
           {next && (
             <Link
               href={next.href}
