@@ -186,6 +186,20 @@ function wordsFor(view, own) {
   return out;
 }
 
+const SCENE_DIR = path.join(root, "content", "scenes");
+// The event layers in the room scene, by the event's time (an item's "time" with a "note").
+export const ROOM_EVENT_LAYERS = { "1pm": "person-lean", "2pm": "dog-nap", "2am": "person-phone" };
+function sceneFor(w, view, items, where, need) {
+  const scene = str(w.scene).toLowerCase();
+  if (!scene) return { scene: "", sceneSvg: "" };
+  need(scene === "room", where, `scene "${scene}" isn't known (only "room")`);
+  need(view === "timeline", where, 'scene: room needs "view: timeline"');
+  for (const it of items.filter((x) => x.note)) need(ROOM_EVENT_LAYERS[it.time], where, `scene: room has no picture for the event at "${it.time}" (it has: ${Object.keys(ROOM_EVENT_LAYERS).join(", ")})`);
+  for (const it of items) need(/^(1[0-2]|[1-9])(am|pm)$/.test(it.time), where, `scene: room needs every item's time like "2am" or "12pm" (got "${it.time}")`);
+  const svg = loadSvg(SCENE_DIR, "nightlight-room", where, need, "scene");
+  return { scene, sceneSvg: svg };
+}
+
 export function normalizeThreshold(w, file, n, need) {
   const where = `${file} (thresholdSlider${n})`;
   const view = str(w.view ?? w.mode ?? "messages").toLowerCase() === "timeline" ? "timeline" : "messages";
@@ -227,6 +241,9 @@ export function normalizeThreshold(w, file, n, need) {
     lockedNote: str(w.lockedNote),
     showAccuracy: w.showAccuracy !== false && w.showAccuracy !== "false",
     banner: str(w.banner),
+    // scene: room (Brief #27, lesson 1.8): an animated night-light room above the timeline. Its SVG is
+    // content/scenes/nightlight-room.svg; every item with a note is an event with its own layer.
+    ...sceneFor(w, view, items, where, need),
     words: wordsFor(view, w.words ?? w.labels ?? {}),
     items,
   };
@@ -395,7 +412,7 @@ const ALLOWED = {
   card: L("id name text title emoji picture art scene background size clues features answer label group note why expect expectAfterFix"),
   fix: L("button label note explain why cards add"),
   newTest: L("button cards test afterTest note"),
-  thresholdSlider: L("place title prompt view mode flag flagWhen min max step start locked lockedNote showAccuracy banner words labels items messages readings"),
+  thresholdSlider: L("place title prompt view mode scene flag flagWhen min max step start locked lockedNote showAccuracy banner words labels items messages readings"),
   words: L("score line flagged notFlagged positive negative falseAlarm falseAlarmOne miss missOne"),
   item: L("text message name emoji score reading positive spam scam dark shouldFlag count time note event"),
   nextWord: L("place title prompt creativity autoPick rounds sentences chain chat tokens"),

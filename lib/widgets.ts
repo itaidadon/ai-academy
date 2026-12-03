@@ -66,6 +66,10 @@ export type ThresholdData = {
   title: string;
   prompt: string;
   view: "messages" | "timeline";
+  /** "room": the animated night-light room above the timeline (lesson 1.8); "" for none. */
+  scene: "" | "room";
+  /** The room's inlined SVG (checked at build), or "". */
+  sceneSvg: string;
   flag: "above" | "below";
   min: number;
   max: number;

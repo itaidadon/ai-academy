@@ -6,6 +6,7 @@ import type { ThresholdData, TSItem } from "@/lib/widgets";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { WidgetFrame } from "./widget-frame";
+import { NightRoom, hourOf } from "./night-room";
 
 type Outcome = "correct" | "falseAlarm" | "miss";
 
@@ -48,6 +49,8 @@ function MistakeTag({ children }: { children: React.ReactNode }) {
 
 export function ThresholdSlider({ data }: { data: ThresholdData }) {
   const [line, setLine] = React.useState(data.start);
+  // scene: room (lesson 1.8): the room's clock, shown as a "now" marker on the chart (null = no marker).
+  const [nowH, setNowH] = React.useState<number | null>(null);
   const sliderId = `${data.id}-slider`;
   const w = data.words;
   const clamp = (v: number) => Math.min(data.max, Math.max(data.min, Math.round(v / data.step) * data.step));
@@ -72,6 +75,8 @@ export function ThresholdSlider({ data }: { data: ThresholdData }) {
           {data.banner.replace("{accuracy}", `${accuracy}%`)}
         </p>
       )}
+
+      {data.scene === "room" && <NightRoom data={data} line={line} onTime={setNowH} />}
 
       {/* The slider (or, when locked, a fixed line the learner can't move) */}
       <div className="rounded-md bg-card p-3 sm:p-4">
@@ -131,7 +136,7 @@ export function ThresholdSlider({ data }: { data: ThresholdData }) {
       {data.view === "messages" ? (
         <MessageColumns data={data} rows={rows} flaggedCount={flaggedCount} total={total} />
       ) : (
-        <Timeline data={data} rows={rows} line={line} pct={pct} />
+        <Timeline data={data} rows={rows} line={line} pct={pct} nowH={nowH} />
       )}
     </WidgetFrame>
   );
@@ -279,7 +284,7 @@ function MessageColumns({ data, rows, flaggedCount, total }: { data: ThresholdDa
 }
 
 /** Sensor timeline: readings over time as a line chart, the decision line across it, and what the device did. */
-function Timeline({ data, rows, line, pct }: { data: ThresholdData; rows: Row[]; line: number; pct: (v: number) => number }) {
+function Timeline({ data, rows, line, pct, nowH = null }: { data: ThresholdData; rows: Row[]; line: number; pct: (v: number) => number; nowH?: number | null }) {
   // Draw the chart at its real on-screen width, so text is real-size (13px) on a phone too.
   const boxRef = React.useRef<HTMLDivElement>(null);
   const [W, setW] = React.useState(600);
@@ -336,6 +341,13 @@ function Timeline({ data, rows, line, pct }: { data: ThresholdData; rows: Row[];
         )}
         {/* threshold line */}
         <line x1={pad.l} x2={W - pad.r} y1={y(Math.min(data.max, Math.max(data.min, line)))} y2={y(Math.min(data.max, Math.max(data.min, line)))} stroke="currentColor" strokeWidth={2} strokeDasharray="6 4" />
+        {/* the room's clock (scene: room): a gold "now" marker between points; hidden from 10pm to 12am (it wraps) */}
+        {nowH !== null && (() => {
+          const hs = rows.map((r) => hourOf(r.it.time));
+          let f: number | null = null;
+          for (let i = 0; i < hs.length - 1; i++) if (nowH >= hs[i] && nowH <= hs[i + 1]) f = i + (nowH - hs[i]) / (hs[i + 1] - hs[i] || 1);
+          return f === null ? null : <line data-now-marker x1={x(f)} x2={x(f)} y1={pad.t - 4} y2={H - pad.b} stroke="var(--gold)" strokeWidth={3} />;
+        })()}
         {/* readings */}
         <polyline points={points} fill="none" stroke="var(--primary)" strokeWidth={2.5} />
         {rows.map((r, i) => (

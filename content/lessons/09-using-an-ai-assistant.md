@@ -42,7 +42,7 @@ nextWordCompare:
 
 # Sort: 4 bins, 4 cards (one per bin), cut per the spec's timing note.
 tryIt:
-  prompt: "These pieces were cut from one clear prompt. Sort each piece: is it the task, the context, the format, or an example?"
+  prompt: "A clear prompt can have four parts. Task: what you want done (\"Give me 3 main points\"). Context: who you are and what's going on (\"I'm in 9th grade, writing an essay on bees\"). Format: how the answer should look (\"as a bullet list\"). Example: a sample of what good looks like (\"Like this: Bees help crops grow\"). Now sort these pieces, cut from a different prompt. Is each one the task, the context, the format or an example?"
   bins:
     task: "Task"
     context: "Context"
@@ -112,12 +112,7 @@ Here's the key thing. The AI can't see you, your screen or your homework sheet. 
 
 Think of ordering at a sandwich counter. Say "a sandwich", and you get whatever's most common. Say "toasted turkey on whole wheat, no onions, cut in half", and you get what you wanted.
 
-A clear prompt has up to four parts:
-
-- **Task:** what to do. *"Suggest 5 names for my cat."*
-- **Context:** who it's for, what you already know. *"She's gray, shy and loves boxes."*
-- **Format:** list, length, table. *"Just the names."*
-- **Example:** show one. *"Names I like: Pebble, Mochi."*
+A clear prompt has up to four parts, the ones you sorted above: **task**, **context**, **format** and **example**. You won't always need all four. But each one you add means less guessing for the AI.
 
 Then **read the answer, check it, and ask a follow-up** if it's not right. AI can be wrong, so check anything that matters.
 

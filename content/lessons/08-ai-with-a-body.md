@@ -54,6 +54,7 @@ tryIt:
 thresholdSlider:
   place: breaks
   view: timeline
+  scene: room
   title: "The night-light"
   prompt: "This night-light has a light sensor. It turns on when the reading drops below your line. Drag the line. Can you find one that gets every hour right?"
   start: 50
