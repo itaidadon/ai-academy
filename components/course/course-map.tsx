@@ -16,12 +16,16 @@ import { cn } from "@/lib/utils";
 
 export type MapLesson = { n: number; label: string; title: string; slug: string; minutes: number; summary: string; chain: Needed[] };
 export type MapUnit = {
+  /** Fixed key (anchors, data-unit). */
   unit: number;
+  /** The number learners see; units arrive sorted by it. */
+  position: number;
+  slug: string;
   title: string;
   blurb: string;
   premium: boolean;
   releaseOn: string | null;
-  suggestedFirst: { unit: number; title: string }[];
+  suggestedFirst: { unit: number; position: number; title: string }[];
   lessons: MapLesson[];
 };
 
@@ -104,7 +108,7 @@ export function CourseMap({ units, children }: { units: MapUnit[]; children?: Re
                 )}
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Unit {u.unit}</p>
+                  <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Unit {u.position}</p>
                   <NewTag releaseOn={u.releaseOn} />
                   {u.premium && (
                     <Badge variant="premium">
@@ -120,10 +124,10 @@ export function CourseMap({ units, children }: { units: MapUnit[]; children?: Re
                     <UnitProgress lessons={u.lessons.map((l) => l.n)} pill />
                   </div>
                   <Link
-                    href={`/units/${u.unit}`}
+                    href={`/units/${u.slug}`}
                     className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-sm text-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline"
                   >
-                    Unit {u.unit} summary <ArrowRight aria-hidden="true" className="size-4" />
+                    Unit {u.position} summary <ArrowRight aria-hidden="true" className="size-4" />
                   </Link>
                 </div>
               </div>
@@ -135,7 +139,7 @@ export function CourseMap({ units, children }: { units: MapUnit[]; children?: Re
                     <span key={s.unit}>
                       {i > 0 && ", "}
                       <a href={`#unit-${s.unit}-title`} className="inline-flex min-h-11 items-center font-bold text-brand-ink underline underline-offset-2">
-                        Unit {s.unit} · {s.title}
+                        Unit {s.position} · {s.title}
                       </a>
                     </span>
                   ))}

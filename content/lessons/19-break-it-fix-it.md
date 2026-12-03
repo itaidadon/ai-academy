@@ -91,7 +91,7 @@ The bad line is "scam: Free cookies in the break room today". It's a normal mess
 
 **You should see:** both detectors now catch `Y0u w0n a fr33 ph0ne`. Your rules give it **9 points**: `fr33` (4) + `w0n` (3) + `y0u` (2). That's well over the block at line of 3.
 
-But did the fix help the whole detector, or just this one message? Fixes can have side effects. You'll check in lesson 3.8.
+But did the fix help the whole detector, or just this one message? Fixes can have side effects. You'll check in lesson 5.8.
 
 ### OPTIONAL: use your own AI (+10 min)
 

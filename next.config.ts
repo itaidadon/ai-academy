@@ -21,11 +21,27 @@ function p1Redirects() {
   }
 }
 
+/**
+ * Units moved from /units/<number> to /units/<slug> (the new units, Dec 2). Old addresses used the
+ * fixed key, so /units/3 and /lab/4 still reach the same unit (Scam, ChatGPT) at its new address.
+ */
+function unitRedirects() {
+  try {
+    const units: { unit: number; slug: string }[] = JSON.parse(fs.readFileSync(path.join(process.cwd(), "lib", "units.generated.json"), "utf8"));
+    return units.flatMap((u) => [
+      { source: `/units/${u.unit}`, destination: `/units/${u.slug}`, permanent: true },
+      { source: `/lab/${u.unit}`, destination: `/lab/${u.slug}`, permanent: true },
+    ]);
+  } catch {
+    return [];
+  }
+}
+
 const nextConfig: NextConfig = {
   // Cloudflare's free plan has no image-resizing service, so serve images as-is.
   images: { unoptimized: true },
   async redirects() {
-    return p1Redirects();
+    return [...p1Redirects(), ...unitRedirects()];
   },
 };
 

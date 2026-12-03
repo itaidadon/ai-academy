@@ -1,0 +1,30 @@
+[
+ {
+  "lesson": 27,
+  "file": "3-1-one-neuron",
+  "section": "coreIdea",
+  "after": "A neural network is lots of neurons joined in layers",
+  "caption": "One neuron adds up its clues and compares the total with the line. Zoom out, and it’s one dot in a network."
+ },
+ {
+  "lesson": 28,
+  "file": "3-2-burger-race",
+  "section": "coreIdea",
+  "after": "Quick sum.",
+  "caption": "Drawn to scale: 4 chefs need 250 minutes, 1,000 line cooks need 3. But a cake’s steps wait for each other."
+ },
+ {
+  "lesson": 29,
+  "file": "3-3-attention-lines",
+  "section": "coreIdea",
+  "after": "Its key trick is attention",
+  "caption": "Each word looks back at the words before it. Thicker lines show which words matter more (a made-up example)."
+ },
+ {
+  "lesson": 31,
+  "file": "4-2-agent-loop",
+  "section": "coreIdea",
+  "before": "Agents are usually built on an LLM",
+  "caption": "Goal, plan, act, check, repeat. Before anything risky, the agent stops and asks you."
+ }
+]

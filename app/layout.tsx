@@ -6,7 +6,7 @@ import { TabBar } from "@/components/nav/tab-bar";
 import { AgeGate } from "@/components/age/age-gate";
 import { FooterAge } from "@/components/age/footer-age";
 import { RewardsHost } from "@/components/rewards/rewards-host";
-import { getUnits } from "@/lib/units";
+import { rewardUnits } from "@/lib/units";
 import { allBadges } from "@/lib/rewards";
 import { AGE_KEY, OPEN_PATHS } from "@/lib/age-gate";
 import { APPLE_TOUCH_ICON, LOGO_MARK, PRODUCT_NAME } from "@/lib/brand";
@@ -35,7 +35,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // Points and badges use the units on the site (hidden or unreleased units don't count yet).
-  const rewardUnits = getUnits().map((u) => ({ unit: u.unit, lessons: u.lessons }));
+  const units = rewardUnits();
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -53,7 +53,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <SiteHeader />
         <AgeGate />
-        <RewardsHost units={rewardUnits} badges={allBadges(rewardUnits)} />
+        <RewardsHost units={units} badges={allBadges(units)} />
         <div id="site-content">
           <main id="main" className="mx-auto max-w-5xl px-[var(--space-page)] pb-16 pt-6 sm:px-8 sm:pt-10">
             {children}

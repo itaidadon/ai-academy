@@ -74,7 +74,7 @@ In this unit you'll build a scam detector without writing code. It has one job: 
 The tester has 60 made-up messages:
 
 - **40 training messages** (14 scams, 26 normal). You can see these and test on them as often as you like.
-- **20 test messages.** These stay hidden until the final test in lesson 3.5, like a real exam.
+- **20 test messages.** These stay hidden until the final test in lesson 5.5, like a real exam.
 
 <!-- widget: scamTester -->
 

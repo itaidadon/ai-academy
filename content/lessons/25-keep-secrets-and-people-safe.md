@@ -42,11 +42,11 @@ labSteps:
   needs: "Needs a ChatGPT account, with a parent's permission if under 18."
   steps:
     - title: "Save a working copy"
-      text: "Save a working copy of your poll first (lesson 4.2)."
+      text: "Save a working copy of your poll first (lesson 6.2)."
     - title: "Remove any free-text box"
       text: "If your poll has any free-text box, ask ChatGPT to remove it. Test that voting still works."
     - title: "Check your keys (Supabase stretch only)"
-      text: "If you did the Supabase stretch in lesson 4.3: look through your code for keys. Only the public key should be there. If you find a secret key, remove it and ask an adult to help you replace it in Supabase."
+      text: "If you did the Supabase stretch in lesson 6.3: look through your code for keys. Only the public key should be there. If you find a secret key, remove it and ask an adult to help you replace it in Supabase."
     - title: "Add an \"already voted\" check"
       text: "Ask ChatGPT to add an \"already voted on this browser\" check. Test it: vote, then try to vote again. It stops accidents, not cheaters."
   beforeYouStart:
@@ -103,9 +103,9 @@ Before anyone else sees your poll, check two things: what's hidden in the page, 
 
 **Needs a ChatGPT account,** with a parent's permission if under 18. **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
 
-1. Save a working copy of your poll first (lesson 4.2).
+1. Save a working copy of your poll first (lesson 6.2).
 2. If your poll has any free-text box, ask ChatGPT to remove it. Test that voting still works.
-3. If you did the Supabase stretch in lesson 4.3: look through your code for keys. Only the public key should be there. If you find a secret key, remove it and ask an adult to help you replace it in Supabase.
+3. If you did the Supabase stretch in lesson 6.3: look through your code for keys. Only the public key should be there. If you find a secret key, remove it and ask an adult to help you replace it in Supabase.
 4. Ask ChatGPT to add an "already voted on this browser" check. Test it: vote, then try to vote again.
 
 ## Go deeper

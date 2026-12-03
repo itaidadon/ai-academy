@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, BookOpen, Crown, Hammer, Lightbulb, MoveRight } from "lucide-react";
-import { getUnit, getUnits } from "@/lib/units";
+import { getUnitBySlug, getUnits } from "@/lib/units";
 import { getAllLessons } from "@/lib/lessons";
 import { neededFor, nextAfterUnit } from "@/lib/locks";
 import { Quiz } from "@/components/lesson/quiz";
@@ -13,18 +13,19 @@ import { UnitLessons } from "@/components/unit/unit-lessons";
 import { getVaultWords } from "@/lib/glossary";
 import { Badge } from "@/components/ui/badge";
 
-// One summary page per unit, built ahead of time: /units/1, /units/2, ...
+// One summary page per unit, built ahead of time: /units/<slug>, like /units/how-ai-learns.
+// Old number addresses (/units/3) redirect here (next.config.ts).
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getUnits().map((u) => ({ unit: String(u.unit) }));
+  return getUnits().map((u) => ({ unit: u.slug }));
 }
 
 type Props = { params: Promise<{ unit: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const u = getUnit(Number((await params).unit));
-  return u ? { title: `Unit ${u.unit} summary: ${u.title}`, robots: { index: false, follow: false } } : {};
+  const u = getUnitBySlug((await params).unit);
+  return u ? { title: `Unit ${u.position} summary: ${u.title}`, robots: { index: false, follow: false } } : {};
 }
 
 /** Summary HTML comes from our own markdown files in the repo (trusted content). */
@@ -33,7 +34,7 @@ function Markdown({ html }: { html: string }) {
 }
 
 export default async function UnitSummaryPage({ params }: Props) {
-  const u = getUnit(Number((await params).unit));
+  const u = getUnitBySlug((await params).unit);
   if (!u) notFound();
   const next = nextAfterUnit(u.unit);
   const lessons = getAllLessons();
@@ -49,7 +50,7 @@ export default async function UnitSummaryPage({ params }: Props) {
         </Link>
         <div className="mt-3 flex flex-col gap-2 rounded-lg bg-brand-soft p-4 sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Unit {u.unit} summary</p>
+          <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Unit {u.position} summary</p>
           {u.premium && (
             <Badge variant="premium">
               <Crown aria-hidden="true" className="size-3.5" /> Premium · free in beta
@@ -57,7 +58,7 @@ export default async function UnitSummaryPage({ params }: Props) {
           )}
         </div>
         <h1 className="text-[26px] font-extrabold leading-8 sm:text-3xl">{u.title}</h1>
-        <p>You&apos;ve reached the end of unit {u.unit}.</p>
+        <p>You&apos;ve reached the end of unit {u.position}.</p>
         <UnitProgress lessons={u.lessons} />
         </div>
       </header>

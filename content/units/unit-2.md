@@ -1,5 +1,7 @@
 ---
 unit: 2
+position: 2
+slug: using-ai-tools
 title: "Using AI tools"
 lessons: [9, 12]
 blurb: "Write clear prompts, see what's inside an AI assistant, read its scores, and learn the tools for building."

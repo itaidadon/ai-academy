@@ -10,7 +10,7 @@ import { LessonWidget } from "@/components/lesson/widgets/lesson-widget";
 import { Badge } from "@/components/ui/badge";
 import { DoneMark, LockGate, NextNav, OnlyWhenOpen } from "@/components/progress/lock";
 import { chainFor, nextAfter } from "@/lib/locks";
-import { getUnit, getUnits } from "@/lib/units";
+import { getUnit, getUnits, rewardUnits } from "@/lib/units";
 import { LessonTester } from "@/components/lesson/lesson-tester";
 import { GoDeeper } from "@/components/rewards/go-deeper";
 import { LessonEndSheet } from "@/components/lesson/lesson-end-sheet";
@@ -85,7 +85,7 @@ export default async function LessonPage({ params }: Props) {
   // Lesson-end sheet: this lesson's vault words, its unit's badge progress, and the next step.
   const vault = getVaultWords();
   const unitInfo = getUnit(lesson.unit ?? undefined);
-  const unitList = getUnits().map((u) => ({ unit: u.unit, lessons: u.lessons }));
+  const unitList = rewardUnits();
   const badges = allBadges(unitList);
   const shownLessons = new Set(unitList.flatMap((u) => u.lessons));
   const maxXp = maxPoints(unitList, { tester: getUnits().some((u) => u.tester), deeperLessons: getAllLessons().filter((l) => shownLessons.has(l.order) && l.goDeeper).length });
@@ -169,7 +169,7 @@ export default async function LessonPage({ params }: Props) {
           {/* Gold eyebrow pill "UNIT 1 · 1.1"; screen readers hear "Lesson 1.1". */}
           <span className="rounded-pill bg-highlight px-2.5 py-0.5 font-extrabold tracking-[0.06em] text-on-gold">
             <span className="sr-only">Lesson {lesson.label}</span>
-            <span aria-hidden="true">{lesson.unit ? `UNIT ${lesson.unit} · ` : ""}{lesson.label}</span>
+            <span aria-hidden="true">{lesson.unit ? `UNIT ${unitInfo?.position ?? lesson.unit} · ` : ""}{lesson.label}</span>
           </span>
           <Clock aria-hidden="true" className="size-4" />
           <span>{lesson.minutes} min</span>

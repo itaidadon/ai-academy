@@ -10,7 +10,7 @@ import { readWidgets, keyPos, checkUnknownKeys, checkPhotos, photoCredits } from
 import { readRequires } from "./requires.mjs";
 import { readQuiz } from "./quiz.mjs";
 import { readLabSteps } from "./lab.mjs";
-import { loadSvg } from "./svg.mjs";
+import { loadDiagram, loadSvg } from "./svg.mjs";
 import { buildUnits, draftUnitNumbers, hiddenLessons, unreleased } from "./units.mjs";
 import { buildGlossary } from "./glossary.mjs";
 import { buildAbout } from "./about.mjs";
@@ -58,6 +58,29 @@ function imageHtml(name, alt, file) {
   if (!need(size, file, `image "${name}" isn't a PNG file`)) return "";
   // Pictures are saved at 2x (sharp on phones and retina screens); they show at half that size, or narrower on small screens.
   return `<figure class="lesson-image"><img src="/lessons/images/${name}" alt="${escAttr(alt)}" width="${Math.round(size.w / 2)}" height="${Math.round(size.h / 2)}" loading="lazy" decoding="async"></figure>`;
+}
+
+// Lesson diagrams (units 3-4): content/diagrams/diagrams.json says which lesson, which section and
+// which paragraph each goes after (or before), so the Writer's lesson files stay as written.
+const DIAGRAM_DIR = path.join(root, "content", "diagrams");
+const DIAGRAMS = fs.existsSync(path.join(DIAGRAM_DIR, "diagrams.json")) ? JSON.parse(fs.readFileSync(path.join(DIAGRAM_DIR, "diagrams.json"), "utf8")) : [];
+const DIAGRAMS_PLACED = new Set();
+const plain = (html) => html.replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&").trim();
+
+function placeDiagrams(order, sections, file) {
+  for (const d of DIAGRAMS.filter((x) => x.lesson === order)) {
+    const anchor = d.after ?? d.before;
+    const html = sections[d.section] ?? "";
+    const paras = [...html.matchAll(/<p>[\s\S]*?<\/p>/g)];
+    const hit = paras.find((m) => plain(m[0]).startsWith(anchor));
+    if (!need(hit, file, `diagram "${d.file}": no paragraph in "${d.section}" starts with "${anchor}" (content/diagrams/diagrams.json)`)) continue;
+    const svg = loadDiagram(DIAGRAM_DIR, d.file, file, need);
+    if (!svg) continue;
+    const fig = `<figure class="lesson-diagram">${svg}<figcaption>${escAttr(d.caption)}</figcaption></figure>`;
+    const at = d.after ? hit.index + hit[0].length : hit.index;
+    sections[d.section] = html.slice(0, at) + fig + html.slice(at);
+    DIAGRAMS_PLACED.add(d.file);
+  }
 }
 
 const markerName = (id) => ({ "sort-try": "tryIt", "sort-breaks": "breaksSort" })[id] ?? id.replace(/-1$/, "").replace(/-(\d+)$/, " $1");
@@ -181,6 +204,7 @@ for (const { file, full } of contentFiles("lessons")) {
   need(data.afterQuiz === undefined || typeof data.afterQuiz === "string", file, '"afterQuiz" must be text (markdown)');
   const ids = new Set([...widgets.map((w) => w.id), ...(tryIt ? ["sort-try"] : []), ...(breaksSort ? ["sort-breaks"] : [])]);
   const { sections, placed } = splitSections(content, file, ids);
+  placeDiagrams(data.order, sections, file);
   const afterQuizParts = [data.afterQuiz ? marked.parse(String(data.afterQuiz).trim()) : "", sections.afterQuiz].filter(Boolean);
   sections.afterQuiz = afterQuizParts.join("\n");
 
@@ -203,7 +227,9 @@ for (const l of lessons) {
     if (!need(r, l.file, `"requires" lists lesson ${n}, but there is no lesson ${n}`)) continue;
     // A published lesson can't need a hidden one. Drafts (e.g. a draft unit's lessons) may need each other.
     need(!r.draft || l.draft, l.file, `"requires" lists lesson ${n}, which is a draft (not on the home page)`);
-    need(n < l.order, l.file, `"requires" lists lesson ${n}, which isn't earlier than this lesson (${l.order})`);
+    // Earlier in the course: by unit position, then lesson order (a draft without a place: by number).
+    if (r.seq && l.seq) need(r.seq < l.seq, l.file, `"requires" lists lesson ${n} (${r.label}), which comes after this lesson (${l.label}) in the course`);
+    else need(n < l.order, l.file, `"requires" lists lesson ${n}, which isn't earlier than this lesson (${l.order})`);
   }
 }
 
@@ -250,6 +276,9 @@ const glossary = buildGlossary(lessons, draftUnitNumbers, need, hiddenLessons);
 
 for (const l of lessons) delete l.file;
 
+// Every diagram in content/diagrams/diagrams.json found its lesson (only when the real lessons are built).
+if (!useFixtures) for (const d of DIAGRAMS) need(DIAGRAMS_PLACED.has(d.file) || hiddenLessons.has(d.lesson), "content/diagrams/diagrams.json", `diagram "${d.file}" wasn't placed: is lesson ${d.lesson} on the site?`);
+
 // Card photos: every mapped photo is used and credited (only when the real lessons are built).
 if (!useFixtures) checkPhotos(need);
 const credits = photoCredits().filter((c) => c.cards.length);
@@ -259,7 +288,8 @@ if (problems.length) {
   process.exit(1);
 }
 
-lessons.sort((a, b) => a.order - b.order);
+// Course order: by unit position, then lesson order (seq); drafts last, by number.
+lessons.sort((a, b) => (a.seq ?? Infinity) - (b.seq ?? Infinity) || a.order - b.order);
 fs.writeFileSync(outFile, JSON.stringify(lessons, null, 2));
 fs.writeFileSync(unitsFile, JSON.stringify(units, null, 2));
 fs.writeFileSync(glossaryFile, JSON.stringify(glossary, null, 2));

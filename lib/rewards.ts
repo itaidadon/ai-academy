@@ -27,8 +27,11 @@ export type RewardEvent =
   | { kind: "learn" } // pressed "Learn from examples"
   | { kind: "deeper"; lesson: number }; // opened Go deeper
 
-/** A unit: its number and its lessons' running ids. */
-export type UnitLessons = { unit: number; lessons: number[] };
+/**
+ * A unit: its fixed key, its lessons' running ids and, optionally, its badge name (from the unit file)
+ * and the number learners see. Pass units in course order (by position).
+ */
+export type UnitLessons = { unit: number; lessons: number[]; badge?: string | null; position?: number };
 
 export type Badge = { id: string; name: string; how: string };
 
@@ -39,26 +42,36 @@ const UNIT_BADGES: Record<number, { id: string; name: string }> = {
   3: { id: "unit-3", name: "Scam detector" },
   4: { id: "unit-4", name: "App builder" },
 };
-const FIXED_AND_TESTED_LESSON = 20; // lesson 3.8
+const FIXED_AND_TESTED_LESSON = 20; // the scam unit's 8th lesson (shown as 5.8 since the new units)
+const SCAM_UNIT = 3;
+
+/** A unit's badge (id by key, so saved badges never move), or null: the unit file's name, else the spec's. */
+function unitBadge(u: UnitLessons): { id: string; name: string } | null {
+  if (u.badge) return { id: `unit-${u.unit}`, name: u.badge };
+  return UNIT_BADGES[u.unit] ?? null;
+}
 const DEEP_DIVER_COUNT = 5;
 
 export function allBadges(units: UnitLessons[]): Badge[] {
-  const has = (n: number) => units.some((u) => u.unit === n);
-  const unit = (n: number): Badge[] => (has(n) ? [{ ...UNIT_BADGES[n], how: `Finish unit ${n}` }] : []);
+  // Unit badges in course order; the scam unit's project badges sit just before its unit badge.
+  const out: Badge[] = [];
+  for (const u of units) {
+    const no = u.position ?? u.unit;
+    if (u.unit === SCAM_UNIT) {
+      const i = u.lessons.indexOf(FIXED_AND_TESTED_LESSON);
+      out.push(
+        { id: "first-catch", name: "First catch", how: "Your rules catch a scam in a training run" },
+        { id: "sharp-filter", name: "Sharp filter", how: "Get 36 of 40 or better in a training run" },
+        { id: "exam-day", name: "Exam day", how: "Take the final test" },
+        { id: "fixed-and-tested", name: "Fixed and tested", how: `Finish lesson ${no}.${i >= 0 ? i + 1 : 8}` }
+      );
+    }
+    const b = unitBadge(u);
+    if (b) out.push({ ...b, how: `Finish unit ${no}` });
+  }
   return [
     { id: "first-step", name: "First step", how: "Finish a lesson" },
-    ...unit(1),
-    ...unit(2),
-    ...(has(3)
-      ? [
-          { id: "first-catch", name: "First catch", how: "Your rules catch a scam in a training run" },
-          { id: "sharp-filter", name: "Sharp filter", how: "Get 36 of 40 or better in a training run" },
-          { id: "exam-day", name: "Exam day", how: "Take the final test" },
-          { id: "fixed-and-tested", name: "Fixed and tested", how: "Finish lesson 3.8" },
-        ]
-      : []),
-    ...unit(3),
-    ...unit(4),
+    ...out,
     { id: "curious", name: "Curious", how: "Open a Go deeper" },
     { id: "deep-diver", name: "Deep diver", how: `Open Go deeper in ${DEEP_DIVER_COUNT} lessons` },
     { id: "steady-week", name: "Steady week", how: `Reach a ${STEADY_WEEK}-day streak` },
@@ -89,7 +102,8 @@ export function idsFor(e: RewardEvent, units: UnitLessons[], r: Rewards): string
       const u = units.find((x) => x.lessons.includes(e.lesson));
       if (u && unitDone(u, e.done)) {
         ids.push(`unit:${u.unit}`);
-        if (UNIT_BADGES[u.unit]) ids.push(`badge:${UNIT_BADGES[u.unit].id}`);
+        const b = unitBadge(u);
+        if (b) ids.push(`badge:${b.id}`);
       }
       return ids;
     }
@@ -135,7 +149,8 @@ export function backfill(done: readonly number[], units: UnitLessons[], today: s
   if (done.includes(FIXED_AND_TESTED_LESSON)) ids.push("badge:fixed-and-tested");
   for (const u of units) {
     if (!unitDone(u, done)) continue;
-    if (UNIT_BADGES[u.unit]) ids.push(`badge:${UNIT_BADGES[u.unit].id}`);
+    const b = unitBadge(u);
+    if (b) ids.push(`badge:${b.id}`);
     if (withPoints) ids.push(`unit:${u.unit}`);
   }
   if (withPoints) for (const n of done) if (units.some((u) => u.lessons.includes(n))) ids.push(`lesson:${n}`);

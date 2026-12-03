@@ -24,8 +24,10 @@ export type Lesson = {
   order: number;
   /** Unit number (null only for draft test pages). */
   unit: number | null;
-  /** What learners see: "Unit.Lesson", like "3.2" (drafts: their running number). */
+  /** What learners see: "Unit.Lesson", like "3.2" (unit position, then place in the unit; drafts: their running number). */
   label: string;
+  /** Place in the whole course (1, 2, ...): units by position, then lessons by order. Drafts have none. */
+  seq?: number;
   premium: boolean;
   summary: string;
   /** Drafts are hidden from the home page but their address still works (for QA). */
@@ -70,6 +72,11 @@ export function getLesson(slug: string): Lesson | undefined {
 /** Which lessons each lesson needs, by lesson number. */
 export function getRequiresMap(): Record<number, number[]> {
   return Object.fromEntries(lessons.map((l) => [l.order, l.requires]));
+}
+
+/** Course rank of a lesson number (its seq), for putting lessons in course order. */
+export function getRankMap(): Record<number, number> {
+  return Object.fromEntries(lessons.map((l) => [l.order, l.seq ?? 1000 + l.order]));
 }
 
 /** Label for a running lesson number, like 9 -> "2.1". */

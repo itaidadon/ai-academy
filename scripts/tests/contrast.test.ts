@@ -52,6 +52,9 @@ const text: [string, string[]][] = [
   ["retry", ["retry-soft", "card"]],
   ["ink-faint", ["surface-sunken"]],
   ["on-gold", ["highlight", "gold-fill"]],
+  // Safety stop (4.2 agent diagram): its words on its fill, and ink on the fill.
+  ["dg-stop", ["dg-stop-soft", "card", "background"]],
+  ["foreground", ["dg-stop-soft"]],
 ];
 const marks: [string, string[]][] = [
   ["line-strong", surfaces],
@@ -60,6 +63,7 @@ const marks: [string, string[]][] = [
   ["retry", ["background", "card"]],
   ["gold", ["background", "card"]],
   ["line-strong", ["brand-soft"]],
+  ["dg-stop", ["dg-stop-soft"]],
 ];
 
 let checks = 0;

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getUnits } from "@/lib/units";
+import { getUnits, rewardUnits, labHref } from "@/lib/units";
 import { getAllLessons } from "@/lib/lessons";
 import { getVaultWords } from "@/lib/glossary";
 import { allBadges } from "@/lib/rewards";
@@ -18,7 +18,7 @@ export default function MyBuildsPage() {
   const asBuild = (n: number): BuildUnit | null => {
     const u = units.find((x) => x.unit === n);
     return u
-      ? { unit: u.unit, title: u.title, lessons: lessons.filter((l) => l.unit === n).map((l) => ({ n: l.order, label: l.label, title: l.title, slug: l.slug })) }
+      ? { unit: u.unit, position: u.position, title: u.title, lessons: lessons.filter((l) => l.unit === n).map((l) => ({ n: l.order, label: l.label, title: l.title, slug: l.slug })) }
       : null;
   };
   // Unit 3's scam tester: its final test lives in the lesson whose tester opens on the rules for the exam.
@@ -26,7 +26,7 @@ export default function MyBuildsPage() {
   const b3 = asBuild(3);
   const finalLesson = lessons.find((l) => l.unit === 3 && /final/i.test(l.slug)) ?? lessons.find((l) => l.unit === 3);
   const b4 = asBuild(4);
-  const badges = allBadges(units.map((u) => ({ unit: u.unit, lessons: u.lessons })));
+  const badges = allBadges(rewardUnits());
 
   return (
     <article className="mx-auto flex max-w-2xl flex-col gap-5">
@@ -35,7 +35,7 @@ export default function MyBuildsPage() {
       {u3 && u3.tester && b3 && finalLesson && (
         <ScamBuild unit={b3} tester={u3.tester} doneCount={u3.done.length} testerHref={`/lessons/${finalLesson.slug}`} />
       )}
-      {b4 && <PollBuild unit={b4} labHref={labUnits().includes(4) ? "/lab/4" : null} />}
+      {b4 && <PollBuild unit={b4} labHref={labUnits().includes(4) ? labHref(4) : null} />}
       <BuildTrophies badges={badges} />
     </article>
   );

@@ -1,5 +1,7 @@
 ---
 unit: 3
+position: 5
+slug: scam
 title: "Scam message detector"
 lessons: [13, 20]
 premium: true

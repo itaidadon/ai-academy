@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { MePage } from "@/components/me/me-page";
-import { getUnits } from "@/lib/units";
+import { getUnits, rewardUnits } from "@/lib/units";
 import { allBadges, maxPoints } from "@/lib/rewards";
 import { getAllLessons } from "@/lib/lessons";
 import { getVaultWords } from "@/lib/glossary";
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default function Me() {
-  const units = getUnits().map((u) => ({ unit: u.unit, lessons: u.lessons }));
+  const units = rewardUnits();
   const shown = new Set(units.flatMap((u) => u.lessons));
   const maxXp = maxPoints(units, { tester: getUnits().some((u) => u.tester), deeperLessons: getAllLessons().filter((l) => shown.has(l.order) && l.goDeeper).length });
   // The vault count matches the Word vault page: words from the units on the site.

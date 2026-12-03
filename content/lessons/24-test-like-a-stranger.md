@@ -43,7 +43,7 @@ labSteps:
   needs: "Needs a ChatGPT account, with a parent's permission if under 18."
   steps:
     - title: "Save a working copy"
-      text: "Save a working copy of your poll first (lesson 4.2)."
+      text: "Save a working copy of your poll first (lesson 6.2)."
     - title: "Write a 5-step test list"
       text: "Include one \"stranger\" step, like voting with no answer picked."
     - title: "Run every step"
@@ -76,7 +76,7 @@ quiz:
       - text: "\"The vote button is broken. Please fix it.\""
         why: "Broken how? The AI has to guess, and it may change the wrong thing."
       - text: "\"Make the poll better.\""
-        why: "That's a vague prompt (lesson 4.1). It doesn't say what's wrong."
+        why: "That's a vague prompt (lesson 6.1). It doesn't say what's wrong."
   - question: "A mistake that makes an app work wrong is called a ____."
     type: text
     answers: ["bug", "bugs", "a bug", "glitch", "error", "glitches", "errors", "defect", "software bug"]
@@ -106,7 +106,7 @@ When you find a bug, describe it in three parts: **what you did, what you expect
 
 **Needs a ChatGPT account,** with a parent's permission if under 18. **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
 
-1. Save a working copy of your poll first (lesson 4.2).
+1. Save a working copy of your poll first (lesson 6.2).
 2. Write a 5-step test list for your poll. Include one "stranger" step, like voting with no answer picked.
 3. Run every step. Write down what happened.
 4. For each bug, send ChatGPT one bug report: what you did, what you expected, what happened.
@@ -114,4 +114,4 @@ When you find a bug, describe it in three parts: **what you did, what you expect
 
 ## Go deeper
 
-- Testers run the whole list again after every fix, not just the step that failed. A fix can break something else, like the side effect you saw in lesson 3.8.
+- Testers run the whole list again after every fix, not just the step that failed. A fix can break something else, like the side effect you saw in lesson 5.8.

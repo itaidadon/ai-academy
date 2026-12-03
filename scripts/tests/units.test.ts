@@ -46,29 +46,29 @@ eq("normal build works", build(false), "");
   const lessons: L[] = read("lessons.generated.json");
   const units: U[] = read("units.generated.json");
   const by = (n: number) => lessons.find((l) => l.order === n)!;
-  // Unit 4 shows only once its file drops "draft: true" (the Dec 5 checkpoint). No unit 5 yet.
-  const u4Draft = /^draft: true$/m.test(fs.readFileSync(`${root}content/units/unit-4.md`, "utf8"));
+  // Six units since Dec 2, in course order by position (keys 1, 2, 5, 6, 3, 4).
   eq(
-    `normal: units 1-${u4Draft ? 3 : 4} (unit 4 ${u4Draft ? "is a draft" : "published"}; no unit 5)`,
+    "normal: 6 units in course order",
     units.map((u) => [u.unit, u.title]),
-    [[1, "How AI learns"], [2, "Using AI tools"], [3, "Scam message detector"], ...(u4Draft ? [] : [[4, "Build with ChatGPT"]])]
+    [[1, "How AI learns"], [2, "Using AI tools"], [5, "Inside modern AI"], [6, "AI in the world"], [3, "Scam message detector"], [4, "Build with ChatGPT"]]
   );
   eq(
-    "normal: labels 1.1-1.8, 2.1-2.4, 3.1-3.8",
+    "normal: labels 1.1-1.8, 2.1-2.4, then the scam unit 5.1-5.8",
     lessons.filter((l) => !l.draft && l.order <= 20).map((l) => l.label),
-    ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "2.1", "2.2", "2.3", "2.4", "3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "3.7", "3.8"]
+    ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "2.1", "2.2", "2.3", "2.4", "5.1", "5.2", "5.3", "5.4", "5.5", "5.6", "5.7", "5.8"]
   );
-  eq("normal: running numbers 1-20 (then 21-26 if unit 4 is published)", lessons.filter((l) => !l.draft && l.order <= 20).map((l) => l.order), Array.from({ length: 20 }, (_, i) => i + 1));
-  eq("normal: units 1-2 free, 3 (and 4) premium", units.map((u) => u.premium), [false, false, true, ...(u4Draft ? [] : [true])]);
+  eq("normal: running numbers 1-20 kept", lessons.filter((l) => !l.draft && l.order <= 20).map((l) => l.order).sort((a, b) => a - b), Array.from({ length: 20 }, (_, i) => i + 1));
+  eq("normal: units 1-2 and the new 3-4 free; scam and ChatGPT premium", units.map((u) => u.premium), [false, false, false, false, true, true]);
   eq("normal: lessons 1-12 free, 13-20 premium", lessons.filter((l) => !l.draft && l.order <= 20).map((l) => l.premium), [...Array(12).fill(false), ...Array(8).fill(true)]);
   eq("normal: no placeholder anywhere", JSON.stringify(lessons).includes("PLACEHOLDER") || JSON.stringify(units).includes("PLACEHOLDER"), false);
-  eq("unit 3 has the tester settings (60 messages) and 5 checklist items", [units[2].tester?.messages.length, units[2].done.length], [60, 5]);
-  eq("unit 3 is ids 13-20", units[2].lessons, [13, 14, 15, 16, 17, 18, 19, 20]);
+  const scam = units.find((u) => u.unit === 3)!;
+  eq("unit 3 (scam) has the tester settings (60 messages) and 5 checklist items", [scam.tester?.messages.length, scam.done.length], [60, 5]);
+  eq("unit 3 (scam) is ids 13-20", scam.lessons, [13, 14, 15, 16, 17, 18, 19, 20]);
   eq("every unit 3 lesson has the tester", [13, 14, 15, 16, 17, 18, 19, 20].every((n) => by(n).widgets.some((w) => w.kind === "scamTester")), true);
   eq("panels", [13, 14, 15, 16, 17, 18, 19, 20].map((n) => by(n).widgets.find((w) => w.kind === "scamTester")!.panel), ["messages", "rules", "rules", "rules", "rules", "learn", "try", "rules"]);
 
   // "Catch me up" starting points reproduce the numbers the Writer noted for each lesson.
-  const T = units[2].tester!;
+  const T = scam.tester!;
   const cu = (n: number) => by(n).widgets.find((w) => w.kind === "scamTester")!.catchUp as unknown as { rulesText: string; examplesText: string; blockAt: number; runTraining: boolean; finalRuns: number; learned: boolean };
   const settings = { ...T.rules, blockAtMin: T.slider.min, blockAtMax: T.slider.max };
   const train = T.messages.filter((m) => m.set === "train") as Message[];
@@ -119,16 +119,17 @@ const withUnit4 = (draft: boolean) => {
   eq("unit 4 hidden: build works", withUnit4(true), "");
   const lessons: L[] = read("lessons.generated.json");
   const units: U[] = read("units.generated.json");
-  eq("unit 4 hidden: units 1-3 only", units.map((u) => u.unit), [1, 2, 3]);
-  eq("unit 4 hidden: its lessons are drafts but keep 4.x labels", lessons.filter((l) => l.order >= 21 && l.order <= 26).map((l) => [l.draft, l.label]), [21, 22, 23, 24, 25, 26].map((_, i) => [true, `4.${i + 1}`]));
+  eq("unit 4 (ChatGPT) hidden: the other 5 units, in position order", units.map((u) => u.unit), [1, 2, 5, 6, 3]);
+  eq("unit 4 hidden: its lessons are drafts but keep their 6.x labels", lessons.filter((l) => l.order >= 21 && l.order <= 26).map((l) => [l.draft, l.label]), [21, 22, 23, 24, 25, 26].map((_, i) => [true, `6.${i + 1}`]));
 }
 {
   eq("unit 4 visible: build works", withUnit4(false), "");
   const lessons: L[] = read("lessons.generated.json");
   const units: U[] = read("units.generated.json");
-  eq("unit 4 visible: units 1-4", units.map((u) => u.unit), [1, 2, 3, 4]);
-  eq("unit 4 visible: 4.1-4.6 published, premium", lessons.filter((l) => l.order >= 21 && l.order <= 26).map((l) => [l.draft, l.label, l.premium]), [21, 22, 23, 24, 25, 26].map((_, i) => [false, `4.${i + 1}`, true]));
-  eq("unit 4 visible: suggests unit 3 first, ids 21-26", [units[3].suggestedFirst, units[3].lessons], [[3], [21, 22, 23, 24, 25, 26]]);
+  eq("unit 4 visible: all 6 units in position order", units.map((u) => u.unit), [1, 2, 5, 6, 3, 4]);
+  eq("unit 4 visible: 6.1-6.6 published, premium", lessons.filter((l) => l.order >= 21 && l.order <= 26).map((l) => [l.draft, l.label, l.premium]), [21, 22, 23, 24, 25, 26].map((_, i) => [false, `6.${i + 1}`, true]));
+  const u4 = units.find((u) => u.unit === 4)!;
+  eq("unit 4 visible: suggests unit 3 (scam) first, ids 21-26", [u4.suggestedFirst, u4.lessons], [[3], [21, 22, 23, 24, 25, 26]]);
 }
 
 // --- Bad unit settings stop the build (temporary file, removed after)
@@ -183,6 +184,23 @@ const withUnit4 = (draft: boolean) => {
   fs.rmSync(`${root}content-fixtures`, { recursive: true, force: true });
   eq("pictures: a missing file stops the build", err.includes('image "missing.png" isn\'t in public/lessons/images/'), true);
   eq("pictures: a badly written line stops the build", err.includes("looks like a picture line but isn't written right"), true);
+}
+
+// The new units (Dec 2): fixed keys, positions, slugs, badges; course order by position, never by key.
+{
+  eq("normal build for the position checks", build(false), "");
+  const us = read("units.generated.json") as (U & { position: number; slug: string; badge: string | null })[];
+  const ls = (read("lessons.generated.json") as (L & { seq?: number })[]).filter((l) => !l.draft);
+  eq("units in course order (key/position/slug)", us.map((u) => [u.unit, u.position, u.slug]), [
+    [1, 1, "how-ai-learns"], [2, 2, "using-ai-tools"], [5, 3, "inside-modern-ai"], [6, 4, "ai-in-the-world"], [3, 5, "scam"], [4, 6, "build-with-chatgpt"],
+  ]);
+  eq("new units' badges from their files", us.filter((u) => u.badge).map((u) => [u.unit, u.badge]), [[5, "AI insider"], [6, "Big picture"]]);
+  eq("Inside modern AI (3.x) comes before Scam (5.x)", ls.findIndex((l) => l.order === 27) < ls.findIndex((l) => l.order === 13), true);
+  eq("labels follow position: 27 -> 3.1, 30 -> 4.1, 13 -> 5.1, 21 -> 6.1", [27, 30, 13, 21].map((n) => ls.find((l) => l.order === n)?.label), ["3.1", "4.1", "5.1", "6.1"]);
+  eq("seq is 1..32 in course order", ls.map((l) => l.seq), ls.map((_, i) => i + 1));
+  eq("new units are free and released", us.filter((u) => u.unit >= 5).map((u) => [u.premium, u.releaseOn]), [[false, null], [false, null]]);
+  eq("ChatGPT still suggests Scam first (by key)", us.find((u) => u.unit === 4)?.suggestedFirst, [3]);
+  eq("keys 7 and 8 stay free for the robot units", us.some((u) => u.unit === 7 || u.unit === 8), false);
 }
 
 // Leave the normal build in place.

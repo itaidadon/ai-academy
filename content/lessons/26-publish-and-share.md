@@ -38,9 +38,9 @@ labSteps:
   needs: "Needs a GitHub account (13+), with a parent's permission if under 18."
   steps:
     - title: "Save and test first"
-      text: "Save a working copy of your poll (lesson 4.2), and run your test list from lesson 4.4."
+      text: "Save a working copy of your poll (lesson 6.2), and run your test list from lesson 6.4."
     - title: "Check it once more"
-      text: "No comment box, no names, no secret keys (lesson 4.5)."
+      text: "No comment box, no names, no secret keys (lesson 6.5)."
     - title: "Put your code on GitHub"
       text: "Copy your poll's code from Canvas. On github.com, make a new repository. Click **Add file**, then **Create new file**. In the **Name your file...** box, type `index.html`. Paste your code. Click **Commit changes...**, then follow the confirm step."
     - title: "Turn on Pages"
@@ -125,8 +125,8 @@ GitHub changes its screens often. If yours look different, check GitHub's curren
 
 **Needs a GitHub account (13+),** with a parent's permission if under 18. **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
 
-1. Save a working copy of your poll (lesson 4.2), and run your test list from lesson 4.4.
-2. Check it once more: no comment box, no names, no secret keys (lesson 4.5).
+1. Save a working copy of your poll (lesson 6.2), and run your test list from lesson 6.4.
+2. Check it once more: no comment box, no names, no secret keys (lesson 6.5).
 3. Follow the publishing steps above.
 4. Open the web address yourself. Run your test list again on the live page.
 5. Share the link with **one** trusted person. Ask them to try to break it.

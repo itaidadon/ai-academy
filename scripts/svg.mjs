@@ -18,3 +18,17 @@ export function loadSvg(dir, name, where, need, what = "art") {
   svg = svg.replace(/^<svg/i, '<svg aria-hidden="true" focusable="false"');
   return svg;
 }
+
+/**
+ * A lesson diagram (content/diagrams/<name>.svg), inlined so it follows the app's Dark/Light switch.
+ * Unlike card art it keeps its own role="img", <title> and <desc> (it carries meaning). Same safety
+ * checks, plus: its <style> may only point inside itself (url(#id)), never @import or outside files.
+ */
+export function loadDiagram(dir, name, where, need) {
+  const svg = loadSvg(dir, name, where, need, "diagram");
+  if (!svg) return "";
+  const bad = /@import|url\(\s*["']?(?!#)/i.test(svg);
+  if (!need(!bad, where, `diagram "${name}": the SVG loads something from outside (@import or url(...)); keep everything inside the file`)) return "";
+  need(/<title[\s>]/.test(svg) && /role="img"/.test(svg), where, `diagram "${name}" needs role="img" and a <title> (its alt text)`);
+  return svg.replace('<svg aria-hidden="true" focusable="false"', '<svg focusable="false"');
+}

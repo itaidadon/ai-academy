@@ -10,6 +10,7 @@ function usePacificToday(): string | null {
   return React.useSyncExternalStore(noSubscribe, () => pacificDate(), () => null);
 }
 
+/** unit: the number learners see (its position). */
 type NewUnit = { unit: number; title: string; releaseOn: string | null; href: string };
 
 /** Home page: "New this week" for 7 days after a unit's release date. */

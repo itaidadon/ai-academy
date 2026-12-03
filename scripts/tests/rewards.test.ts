@@ -99,6 +99,25 @@ eq("5th lesson's Go deeper: 'Deep diver'", out.newly.includes("badge:deep-diver"
 eq("badges: 12 with units 1-4 (incl. Steady week)", allBadges(units).length, 12);
 eq("badges: unit 4 hidden -> no 'App builder'", allBadges(units.slice(0, 3)).some((b) => b.name === "App builder"), false);
 
+// --- The new units (Dec 2): badges by key, named from the unit file, listed in course order (position)
+{
+  const six = [
+    { unit: 1, lessons: range(1, 8), badge: null, position: 1 },
+    { unit: 2, lessons: range(9, 12), badge: null, position: 2 },
+    { unit: 5, lessons: [27, 28, 29], badge: "AI insider", position: 3 },
+    { unit: 6, lessons: [30, 31, 32], badge: "Big picture", position: 4 },
+    { unit: 3, lessons: range(13, 20), badge: null, position: 5 },
+    { unit: 4, lessons: range(21, 26), badge: null, position: 6 },
+  ];
+  const all = allBadges(six);
+  eq("six units: 14 badges", all.length, 14);
+  eq("six units: unit badges in course order", all.filter((x) => x.id.startsWith("unit-")).map((x) => [x.id, x.name]), [["unit-1", "How AI learns"], ["unit-2", "Tool user"], ["unit-5", "AI insider"], ["unit-6", "Big picture"], ["unit-3", "Scam detector"], ["unit-4", "App builder"]]);
+  eq("six units: 'how' uses the number learners see", [all.find((x) => x.id === "unit-5")?.how, all.find((x) => x.id === "unit-3")?.how, all.find((x) => x.id === "fixed-and-tested")?.how], ["Finish unit 3", "Finish unit 5", "Finish lesson 5.8"]);
+  const ids = idsFor({ kind: "lesson", lesson: 29, done: [27, 28, 29] }, six, { earned: {} });
+  eq("finishing 3.3 (lesson 29) completes unit key 5: +25 and 'AI insider'", [ids.includes("unit:5"), ids.includes("badge:unit-5")], [true, true]);
+  eq("backfill gives the new unit badges too", earnedBadges(backfill([30, 31, 32], six, D)).sort(), ["first-step", "unit-6"]);
+}
+
 // --- Toast text
 const badges = allBadges(units);
 eq("toast: lesson", toastText(["lesson:3", "badge:first-step"], badges), "Lesson done · +10 XP · Badge: First step");

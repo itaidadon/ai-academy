@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { getUnits } from "@/lib/units";
+import { getUnits, rewardUnits } from "@/lib/units";
 import { allBadges, maxPoints } from "@/lib/rewards";
 import { getAllLessons } from "@/lib/lessons";
 import { BadgesList } from "@/components/rewards/badges-list";
@@ -9,7 +9,7 @@ import { BadgesList } from "@/components/rewards/badges-list";
 export const metadata: Metadata = { title: "XP and badges", description: "Your XP, badges and day streak. Saved in this browser only.", robots: { index: false, follow: false } };
 
 export default function BadgesPage() {
-  const units = getUnits().map((u) => ({ unit: u.unit, lessons: u.lessons }));
+  const units = rewardUnits();
   const badges = allBadges(units);
   const shown = new Set(units.flatMap((u) => u.lessons));
   const maxXp = maxPoints(units, { tester: getUnits().some((u) => u.tester), deeperLessons: getAllLessons().filter((l) => shown.has(l.order) && l.goDeeper).length });

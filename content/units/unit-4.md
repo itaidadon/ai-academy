@@ -1,6 +1,8 @@
 ---
-# Source: curriculum/chatgpt-track-outline.md §11. Lessons 21-26 (4.1-4.6).
+# Source: curriculum/chatgpt-track-outline.md §11. Lessons 21-26 (6.1-6.6).
 unit: 4
+position: 6
+slug: build-with-chatgpt
 title: "Build with ChatGPT"
 lessons: [21, 26]
 premium: true
@@ -42,7 +44,7 @@ recap:
 
 ## What you built
 
-{lessonsDone} of {lessonsTotal} lessons done. A "Would you rather" poll with your own questions, saved in this browser (or in Supabase, if you did the stretch), and published if you did lesson 4.6. (The app stores no poll or link. Only your lesson progress comes from this device.)
+{lessonsDone} of {lessonsTotal} lessons done. A "Would you rather" poll with your own questions, saved in this browser (or in Supabase, if you did the stretch), and published if you did lesson 6.6. (The app stores no poll or link. Only your lesson progress comes from this device.)
 
 ## What's next
 

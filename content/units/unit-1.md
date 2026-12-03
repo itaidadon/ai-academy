@@ -1,5 +1,7 @@
 ---
 unit: 1
+position: 1
+slug: how-ai-learns
 title: "How AI learns"
 lessons: [1, 8]
 blurb: "How AI learns from examples, how to test it, and the ways it goes wrong."

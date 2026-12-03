@@ -6,6 +6,7 @@ import { useDoneLessons } from "@/lib/progress-client";
 import { nextUp, type CourseLesson } from "@/lib/progress";
 import { Progress } from "@/components/ui/progress";
 
+/** unit: the number learners see (its position), not the key. */
 export type UpNextLesson = CourseLesson & { unit: number; minutes: number; summary: string };
 
 const primary =

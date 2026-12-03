@@ -46,7 +46,7 @@ export function BuildStats({ wordLessons }: { wordLessons: number[] }) {
   );
 }
 
-export type BuildUnit = { unit: number; title: string; lessons: { n: number; label: string; title: string; slug: string }[] };
+export type BuildUnit = { unit: number; position: number; title: string; lessons: { n: number; label: string; title: string; slug: string }[] };
 
 /** Unit 3: the learner's own final-test numbers from the scam tester (same numbers as the unit summary). */
 export function ScamBuild({ unit, tester, doneCount, testerHref }: { unit: BuildUnit; tester: TesterConfig; doneCount: number; testerHref: string }) {
@@ -57,7 +57,7 @@ export function ScamBuild({ unit, tester, doneCount, testerHref }: { unit: Build
   return (
     <section aria-labelledby="build-3-title" className={card}>
       <div className="flex items-center justify-between gap-2">
-        <p className={eyebrow}>Unit {unit.unit}</p>
+        <p className={eyebrow}>Unit {unit.position}</p>
         {built && (
           <p className="flex items-center gap-1 text-sm font-bold text-success">
             <Check aria-hidden="true" className="size-4" /> Built
@@ -104,14 +104,14 @@ export function PollBuild({ unit, labHref }: { unit: BuildUnit; labHref: string 
   return (
     <section aria-labelledby="build-4-title" className={card}>
       <div className="flex items-center justify-between gap-2">
-        <p className={eyebrow}>Unit {unit.unit}</p>
+        <p className={eyebrow}>Unit {unit.position}</p>
         <p className="text-sm font-bold text-muted-foreground">{done ? `${count} of ${total} lessons done` : `${total} lessons`}</p>
       </div>
       <h2 id="build-4-title" className="mt-1 text-[21px] font-bold leading-7">
         {unit.title}
       </h2>
       {unit.unit === 4 && <PollPreview caption="Example: what a finished poll can look like" />}
-      <Progress value={total ? (count / total) * 100 : 0} label={`Unit ${unit.unit} lessons done: ${count} of ${total}`} className="mt-3" />
+      <Progress value={total ? (count / total) * 100 : 0} label={`Unit ${unit.position} lessons done: ${count} of ${total}`} className="mt-3" />
       <p className="mt-4">
         {next ? (
           <Link href={labHref ?? `/lessons/${next.slug}`} className={primaryBtn}>

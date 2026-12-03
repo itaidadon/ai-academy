@@ -9,7 +9,7 @@ summary: "A high score can hide a bad model. Tune a spam filter and see which mi
 # score is at or above the line. The first block is the hook; the second is the
 # "Lazy filter" shown under How it breaks.
 thresholdSlider:
-  - prompt: "This filter gives every message a spam score from 0 to 100. Drag the line to choose how sure it must be before it blocks a message. Can you get 'Real messages blocked' and 'Scams that got through' both to zero?"
+  - prompt: "This filter gives every message a spam score from 0 to 100. Drag the line to choose how sure it must be before it blocks a message. Can you get both counters, \"Real messages blocked\" and \"Scams that got through\", to zero?"
     start: 50
     items:
       - { text: "You WON a free phone! Click now to claim it.", score: 96, positive: true }
@@ -85,7 +85,7 @@ A spam filter can be wrong in two ways:
 - **False alarm:** it blocks a real message. You miss practice being moved.
 - **Miss:** it lets a scam through. Someone might hand over their password.
 
-Could you get 'Real messages blocked' and 'Scams that got through' both to zero? No. The gift-card scam has no scammy words, so it scores lower than four real messages. Any line that catches it also blocks real ones.
+Could you get **Real messages blocked** and **Scams that got through** both to zero? No. The gift-card scam has no scammy words, so it scores lower than four real messages. Any line that catches it also blocks real ones.
 
 Think of a smoke alarm. Too sensitive, and it beeps at toast. Not sensitive enough, and it misses a real fire. The blocking line works the same way: move it, and you swap one mistake for the other.
 

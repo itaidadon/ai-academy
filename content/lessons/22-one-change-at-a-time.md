@@ -42,7 +42,7 @@ labSteps:
   needs: "Needs a ChatGPT account, with a parent's permission if under 18."
   steps:
     - title: "Save a working copy"
-      text: "Open your poll from lesson 4.1. Copy its code into a notes file. Write \"v1: one question works\"."
+      text: "Open your poll from lesson 6.1. Copy its code into a notes file. Write \"v1: one question works\"."
     - title: "Add 3 more questions, one prompt each"
       text: "Ask for one question per prompt. After each one, tap every button."
       prompt: "Add a second question: beach or mountains?"
@@ -112,11 +112,11 @@ The fix: go back to your saved working copy, start again from there, and ask for
 
 **Needs a ChatGPT account,** with a parent's permission if under 18. **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
 
-1. Open your poll from lesson 4.1. Copy its code into a notes file. Write "v1: one question works".
+1. Open your poll from lesson 6.1. Copy its code into a notes file. Write "v1: one question works".
 2. Add 3 more questions, **one prompt each**. After each one, tap every button.
 3. Each time it still works, save a new copy: "v2", "v3", "v4".
 4. If something breaks, go back to the last working copy and try a smaller change. Ask ChatGPT to continue from that code.
 
 ## Go deeper
 
-- The notes file is a simple version of what a repository does for you. In lesson 4.6 you'll put your code in a real one on GitHub.
+- The notes file is a simple version of what a repository does for you. In lesson 6.6 you'll put your code in a real one on GitHub.

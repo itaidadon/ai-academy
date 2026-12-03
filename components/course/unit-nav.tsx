@@ -25,7 +25,7 @@ export function navUnits(units: MapUnit[], done: readonly number[] | null, curre
       const first = u.lessons[0];
       status = `${needsLabel(first.chain.filter((c) => !d.includes(c.n)).map((c) => c.label))} first`;
     }
-    if (state !== "done" && state !== "here" && u.suggestedFirst.length) status += ` · Suggested first: ${u.suggestedFirst.map((s) => `Unit ${s.unit}`).join(", ")}`;
+    if (state !== "done" && state !== "here" && u.suggestedFirst.length) status += ` · Suggested first: ${u.suggestedFirst.map((s) => `Unit ${s.position}`).join(", ")}`;
     return { u, state, doneCount, status };
   });
 }
@@ -44,7 +44,7 @@ function Disc({ n, size = 32 }: { n: NavUnit; size?: number }) {
         n.state === "locked" && "border-2 border-dashed border-line-strong bg-surface-sunken text-ink-faint"
       )}
     >
-      {n.state === "done" ? <Check className="size-4" strokeWidth={3} /> : n.state === "locked" ? <Lock className="size-3.5" /> : n.u.unit}
+      {n.state === "done" ? <Check className="size-4" strokeWidth={3} /> : n.state === "locked" ? <Lock className="size-3.5" /> : n.u.position}
     </span>
   );
 }
@@ -70,7 +70,7 @@ function UnitRow({ n, inView, onPick }: { n: NavUnit; inView: boolean; onPick: (
       <Disc n={n} />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex flex-wrap items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
-          Unit {n.u.unit}
+          Unit {n.u.position}
           {n.u.premium && (
             <span className="inline-flex items-center gap-1 rounded-pill border border-gold bg-progress-soft px-1.5 text-[13px] normal-case tracking-normal text-gold">
               <Crown aria-hidden="true" className="size-3" /> Premium
@@ -153,7 +153,7 @@ export function UnitBar({ list, inView }: { list: NavUnit[]; inView: number | nu
         className="relative z-10 flex min-h-14 w-full items-center gap-2.5 border-b border-border bg-background/95 px-[var(--space-page)] text-left backdrop-blur sm:px-8"
       >
         <Disc n={cur} size={28} />
-        <span className="min-w-0 flex-1 truncate font-bold">{navLabel(cur.u.unit, cur.u.title)}</span>
+        <span className="min-w-0 flex-1 truncate font-bold">{navLabel(cur.u.position, cur.u.title)}</span>
         <ChevronDown aria-hidden="true" className={cn("size-5 shrink-0 transition-transform", open && "rotate-180")} />
         <span className="shrink-0 text-[13px] font-semibold text-muted-foreground">
           {cur.doneCount} of {total} done
@@ -275,7 +275,7 @@ export function UnitSidebar({ list, inView }: { list: NavUnit[]; inView: number 
             <a
               href={`#unit-${n.u.unit}-title`}
               aria-current={n.u.unit === inView ? "location" : undefined}
-              aria-label={`${navLabel(n.u.unit, n.u.title)} · ${n.state === "here" ? "You are here · " : ""}${n.status}`}
+              aria-label={`${navLabel(n.u.position, n.u.title)} · ${n.state === "here" ? "You are here · " : ""}${n.status}`}
               onClick={(e) => {
                 e.preventDefault();
                 jumpToUnit(n.u.unit);
@@ -284,7 +284,7 @@ export function UnitSidebar({ list, inView }: { list: NavUnit[]; inView: number 
             >
               <Disc n={n} size={40} />
               <span aria-hidden="true" className="pointer-events-none absolute left-full top-1/2 z-30 ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-md border bg-surface-raised px-3 py-1.5 text-sm font-semibold shadow-raised group-hover:block group-focus-visible:block">
-                {navLabel(n.u.unit, n.u.title)} · {n.status}
+                {navLabel(n.u.position, n.u.title)} · {n.status}
               </span>
             </a>
           </li>

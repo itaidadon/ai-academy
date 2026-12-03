@@ -41,6 +41,14 @@ def theme(m):
         "grid-line": c("grid-line"), "highlight": c("highlight"), "gold-fill": c("gold-fill"),
         "glow-xp": s("glow-xp"), "glow-streak": s("glow-streak"), "glow-path": s("glow-path"),
         "glow-bucket-learn": s("glow-bucket-learn"), "glow-bucket-rule": s("glow-bucket-rule"),
+        # Safety stop (Itai, Dec 2 2:05pm): only for "stop and ask a human first", e.g. the 4.2 agent diagram.
+        "dg-stop": c("dg-stop"), "dg-stop-soft": c("dg-stop-soft"),
+        # Lesson diagrams (units 3-4) read the design system's own names; give them our values so an inlined
+        # diagram follows the app's Dark/Light switch, not just the device. dg-sh*/dg-gl*: shadow and glow.
+        "ink": c("ink"), "ink-muted": c("ink-muted"), "surface": c("surface"), "line": c("line"),
+        "brand": c("brand"), "gold-soft": c("gold-soft"), "on-brand": c("on-brand"),
+        "dg-shc": "#000000" if m == "dark" else "#172033", "dg-sho": ".75" if m == "dark" else ".22",
+        "dg-glc": c("brand"), "dg-glo": ".55" if m == "dark" else ".30",
         # SVG glows (rings, the map path) as a blur size: none in light, per the design system.
         "svg-glow": "6px" if m == "dark" else "0px",
         # Behind the header logo: light tile in dark so the mark's navy parts stay clear.

@@ -40,10 +40,10 @@ export type RequiresMap = Record<number, number[]>;
 
 /**
  * Every lesson needed before something with these direct needs can open, including the
- * lessons those lessons need, in the order to do them (smallest number first).
- * Example: needs [1, 4, 9] and lesson 9 needs 6 -> [1, 4, 6, 9].
+ * lessons those lessons need, in the order to do them: course order when `rank` is given (units by
+ * position), else smallest number first. Example: needs [1, 4, 9] and lesson 9 needs 6 -> [1, 4, 6, 9].
  */
-export function fullChain(requires: number[], map: RequiresMap): number[] {
+export function fullChain(requires: number[], map: RequiresMap, rank?: Record<number, number>): number[] {
   const seen = new Set<number>();
   const visit = (n: number) => {
     if (seen.has(n)) return;
@@ -51,7 +51,8 @@ export function fullChain(requires: number[], map: RequiresMap): number[] {
     (map[n] ?? []).forEach(visit);
   };
   requires.forEach(visit);
-  return [...seen].sort((a, b) => a - b);
+  const r = (n: number) => rank?.[n] ?? n;
+  return [...seen].sort((a, b) => r(a) - r(b) || a - b);
 }
 
 /** The lessons still to finish, in order. Empty means it's open. */

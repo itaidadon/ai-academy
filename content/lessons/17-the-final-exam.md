@@ -84,7 +84,7 @@ Up to now you've tested on messages you could see. A real filter gets new messag
 
 ## How it breaks
 
-With the sample rules, you got **39 of 40** on the training messages. On the test they score **18 of 20**, miss 2 scams, and block 0 real messages. For comparison: the sample rules straight from lesson 3.2, with no fixes, score **14 of 20 (70%)**, miss 3 scams and block 3 real messages.
+With the sample rules, you got **39 of 40** on the training messages. On the test they score **18 of 20**, miss 2 scams, and block 0 real messages. For comparison: the sample rules straight from lesson 5.2, with no fixes, score **14 of 20 (70%)**, miss 3 scams and block 3 real messages.
 
 Did your score drop compared with training? That's common. Your rules were written to fit messages you could see.
 

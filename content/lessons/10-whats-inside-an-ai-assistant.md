@@ -128,4 +128,6 @@ The lesson: **know that every model has a cutoff.** For anything recent, like ne
 
 **Open source vs. open-weight.** By the Open Source Initiative's definition, open source AI shares the training code and information about the training data, not just the weights ([OSI](https://opensource.org/ai/faq)).
 
+**Inside an LLM.** Most LLMs are built on a design called a transformer, a kind of neural network. Its key trick, attention, lets each token look back at the tokens before it to work out what matters. Lesson 3.3 shows how it works. ([textbook](https://web.stanford.edu/~jurafsky/slp3/7.pdf))
+
 **Cost and energy.** Stanford's 2024 AI Index estimated that training GPT-4 cost about $78 million ([Stanford HAI](https://hai.stanford.edu/news/inside-new-ai-index-expensive-new-models-targeted-investments-and-more)). A 2021 study estimated that training GPT-3 used about 1,287 megawatt-hours of electricity ([paper](https://arxiv.org/abs/2104.10350)).

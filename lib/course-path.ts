@@ -45,7 +45,7 @@ export function unitState(lessons: { n: number; chain: number[] }[], done: reado
 }
 
 /** "Unit 3 · Scam message detector" */
-export const navLabel = (unit: number, title: string): string => `Unit ${unit} · ${title}`;
+export const navLabel = (position: number, title: string): string => `Unit ${position} · ${title}`;
 
 /** The unit whose section top has passed `line` (px from the top of the window); the first unit before any has. */
 export function unitInView(tops: { unit: number; top: number }[], line: number): number | null {

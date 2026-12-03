@@ -85,7 +85,7 @@ see you at practice = -3
 
 Look at the two skipped lines: "Sure! Here are some scam-spotting rules for your filter:" and "Let me know if you'd like more rules!" The prompt asked for no extra text. The AI added chat anyway.
 
-And 5 normal messages got blocked. The rules look sensible. In lesson 3.3 you'll test whether they *are*.
+And 5 normal messages got blocked. The rules look sensible. In lesson 5.3 you'll test whether they *are*.
 
 ### OPTIONAL: use your own AI (+10 min)
 

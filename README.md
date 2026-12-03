@@ -400,6 +400,15 @@ learned model's score do not add to the final-test run counter.
 
 ---
 
+## Diagrams in a lesson — `content/diagrams/` (units 3–4)
+
+Lesson diagrams are SVG files in `content/diagrams/`, placed by `content/diagrams/diagrams.json`
+(lesson number, section, and the paragraph they go `after` or `before`, plus the caption), so lesson
+files stay exactly as the Writer wrote them. The build inlines each SVG (so it follows the app's
+Dark/Light switch), keeps its `role="img"`, `<title>` and `<desc>` as the alt text, and stops if a
+paragraph isn't found or the SVG loads anything from outside. The 4.2 diagram's "Ask a human first"
+gate uses the `dg-stop` / `dg-stop-soft` tokens: safety stops only (Itai, Dec 2).
+
 ## Pictures in a lesson — a picture line
 
 Put the picture file in `public/lessons/images/` (PNG, lowercase name with dashes, 150 KB or under).
@@ -445,14 +454,36 @@ premium: true    # optional; a premium badge. Leave out to use the unit's settin
 `unit:` can be left out if the unit file lists the lesson in `lessons:` (lessons 1–12 work like this
 today, so their files don't need to change). If both are given, they must agree.
 
+### Unit key, position and slug (the new units, Dec 2)
+
+A unit has three numbers-or-names. Keep them apart:
+
+- **`unit:`** is the fixed **key**. Lessons (`unit: 3`), saved progress, XP (`unit:3`) and badges
+  (`unit-3`) use it, so it never changes. The scam unit is key 3, ChatGPT is key 4, the new free
+  units are keys 5 and 6, and keys 7 and 8 are kept for the robot units.
+- **`position:`** is the **unit number learners see** ("Unit 3", lesson labels like "3.2") and the
+  **course order**. Everything that lists units sorts by it: the home page, Up next, the course map
+  and unit bar, the Next buttons, the vault, My builds, badges and "Suggested first". Never sort by
+  the key or the lesson number. Left out, it's the key.
+- **`slug:`** is the address: `/units/<slug>` and `/lab/<slug>`. Old addresses by key
+  (`/units/3`, `/lab/4`) redirect to the slug (next.config.ts). Left out, it's `unit-<key>`.
+- **`badge:`** (optional) names the unit badge, like `"AI insider"`. Keys 1–4 keep their badge
+  names in lib/rewards.ts.
+
+`requires:` still lists running lesson numbers, but "earlier" means earlier in the **course**
+(by position): lesson 27 (3.1) comes before lesson 13 (5.1).
+
 ### A unit file: `content/units/unit-3.md`
 
 One file per unit. It sets the unit's title on the home page, and the **unit summary page** that
-comes after the unit's last lesson (address `/units/3`).
+comes after the unit's last lesson (address `/units/<slug>`).
 
 ```markdown
 ---
-unit: 3
+unit: 3                    # fixed key (see above)
+position: 5                # the number learners see, and the course order
+slug: scam                 # address: /units/scam
+badge: "Scam detector"     # optional: the unit badge's name
 title: "Scam message detector"
 lessons: [13, 20]          # optional: first and last running number in this unit
 premium: true              # premium badge on the unit and its lessons (open to everyone in the beta)

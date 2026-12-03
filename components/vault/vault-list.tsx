@@ -8,7 +8,7 @@ import { useDoneLessons } from "@/lib/progress-client";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
-export type VaultGroup = { unit: number; title: string; words: (VaultWord & { lessonSlug: string; lessonTitle: string })[] };
+export type VaultGroup = { unit: number; position: number; title: string; words: (VaultWord & { lessonSlug: string; lessonTitle: string })[] };
 
 /**
  * The Word vault. A word unlocks when its lesson is finished on this device. Locked words show
@@ -98,7 +98,7 @@ export function VaultList({ groups }: { groups: VaultGroup[] }) {
       {shown.map((g) => (
         <section key={g.unit} aria-labelledby={`vault-unit-${g.unit}`}>
           <h2 id={`vault-unit-${g.unit}`} className="font-sans text-[13px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
-            Unit {g.unit} · {g.title}
+            Unit {g.position} · {g.title}
           </h2>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {g.words.map((w) => {

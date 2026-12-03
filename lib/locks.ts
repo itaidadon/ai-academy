@@ -1,5 +1,5 @@
 // Server side of lesson locks and the "Next" button.
-import { getAllLessons, getEveryLesson, getRequiresMap } from "./lessons";
+import { getAllLessons, getEveryLesson, getRankMap, getRequiresMap } from "./lessons";
 import { getAllProjects } from "./projects";
 import { fullChain } from "./progress";
 import { getUnit, getUnits, p1Redirect, unitHref } from "./units";
@@ -12,7 +12,7 @@ export type NextLink = { href: string; label: string; chain: Needed[] };
 /** Every lesson needed first (direct and indirect), in order, with what the lock screen links to. */
 export function chainFor(requires: number[]): ChainLesson[] {
   const lessons = getEveryLesson();
-  return fullChain(requires, getRequiresMap()).flatMap((n) => {
+  return fullChain(requires, getRequiresMap(), getRankMap()).flatMap((n) => {
     const l = lessons.find((x) => x.order === n);
     return l ? [{ n, label: l.label, slug: l.slug, title: l.title }] : [];
   });
@@ -29,7 +29,9 @@ const lessonLink = (l: { slug: string; label: string; title: string; requires: n
 
 /** After a unit's summary: the next unit's first lesson; after the last unit, a project that's still its own page. */
 export function nextAfterUnit(unit: number): NextLink | null {
-  const nextUnit = getUnits().find((u) => u.unit > unit);
+  // The next unit in course order (by position, never by key).
+  const units = getUnits();
+  const nextUnit = units[units.findIndex((u) => u.unit === unit) + 1];
   const first = nextUnit && getAllLessons().find((l) => l.order === nextUnit.lessons[0]);
   if (first) return lessonLink(first);
   const p = p1Redirect() ? null : getAllProjects()[0];
@@ -45,5 +47,5 @@ export function nextAfter(order: number): NextLink | null {
   const nextN = unit.lessons[i + 1];
   const next = nextN !== undefined ? getAllLessons().find((l) => l.order === nextN) : undefined;
   if (next) return lessonLink(next);
-  return { href: unitHref(unit.unit), label: `Next: Unit ${unit.unit} summary · ${unit.title}`, chain: [] };
+  return { href: unitHref(unit.unit), label: `Next: Unit ${unit.position} summary · ${unit.title}`, chain: [] };
 }

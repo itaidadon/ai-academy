@@ -26,13 +26,15 @@ export default function CoursePage() {
   const projects = getAllProjects().filter((p) => !(p1Moved && p.slug.startsWith("p1-")));
   const map: MapUnit[] = units.map((u) => ({
     unit: u.unit,
+    position: u.position,
+    slug: u.slug,
     title: u.title,
     blurb: u.blurb ?? "",
     premium: u.premium,
     releaseOn: u.releaseOn,
     suggestedFirst: u.suggestedFirst.flatMap((n) => {
       const s = getUnit(n);
-      return s ? [{ unit: n, title: s.title }] : [];
+      return s ? [{ unit: n, position: s.position, title: s.title }] : [];
     }),
     lessons: lessons
       .filter((l) => l.unit === u.unit)

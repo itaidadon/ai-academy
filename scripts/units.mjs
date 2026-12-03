@@ -9,7 +9,7 @@ import { readQuiz } from "./quiz.mjs";
 import { readTester } from "./tester.mjs";
 import { isReleased, pacificToday, readReleaseOn } from "./release.mjs";
 
-const UNIT_KEYS = new Set("unit title lessons premium draft releaseOn blurb suggestedFirst words recap scamRuleTester done".split(" "));
+const UNIT_KEYS = new Set("unit position slug badge title lessons premium draft releaseOn blurb suggestedFirst words recap scamRuleTester done".split(" "));
 const UNIT_SECTIONS = { "what you learned": "learned", "what you built": "built", "what's next": "next", "what’s next": "next" };
 /** Words the summary page fills in from the learner's device. */
 export const BUILT_WORDS = "lessonsDone lessonsTotal rulesRight rulesTotal rulesMissed rulesBlocked learnedRight learnedMissed learnedBlocked finalRuns".split(" ");
@@ -17,7 +17,14 @@ export const BUILT_WORDS = "lessonsDone lessonsTotal rulesRight rulesTotal rules
 function readUnitFile(full, file, need) {
   const { data, content } = matter(fs.readFileSync(full, "utf8"));
   for (const k of Object.keys(data)) need(UNIT_KEYS.has(k), file, `unknown setting "${k}" at the top of the file`);
-  need(Number.isInteger(data.unit) && data.unit > 0, file, 'needs "unit" (a whole number, like 3)');
+  need(Number.isInteger(data.unit) && data.unit > 0, file, 'needs "unit" (a whole number, like 3): the fixed key lessons and saved progress use');
+  // position: the unit number learners see, and the course order. slug: its address (/units/<slug>).
+  // Both default to the key for old files. badge: the unit badge's name (optional).
+  const position = data.position ?? data.unit;
+  need(Number.isInteger(position) && position > 0, file, '"position" must be a whole number, like 3 (the unit number learners see)');
+  const slug = String(data.slug ?? `unit-${data.unit}`);
+  need(/^[a-z][a-z0-9-]*$/.test(slug), file, '"slug" must be lowercase letters, numbers and dashes, starting with a letter, like inside-modern-ai');
+  need(data.badge === undefined || (typeof data.badge === "string" && data.badge.trim()), file, '"badge" must be the badge\'s name in quotes, like "AI insider"');
   need(typeof data.title === "string" && data.title, file, 'needs a "title"');
   need(data.premium === undefined || typeof data.premium === "boolean", file, '"premium" must be true or false');
   need(data.draft === undefined || typeof data.draft === "boolean", file, '"draft" must be true or false');
@@ -52,6 +59,9 @@ function readUnitFile(full, file, need) {
   const html = (s) => (s.trim() ? marked.parse(s.trim()) : "");
   return {
     unit: data.unit,
+    position,
+    slug,
+    badge: data.badge ? String(data.badge).trim() : null,
     title: String(data.title ?? ""),
     premium: data.premium === true,
     // draft: true hides the unit and its lessons from the home page and Next; addresses still work (QA).
@@ -133,16 +143,27 @@ export function buildUnits(lessons, need) {
     delete l.premiumField;
   }
 
-  // Units must run in order: all of unit 1's lessons, then unit 2's, ...
-  let last = 0;
-  const count = {};
-  for (const l of published) {
-    if (l.unit === null) continue;
-    need(l.unit >= last, l.file, `is in unit ${l.unit} but comes after a unit ${last} lesson. Units must run in order`);
-    last = Math.max(last, l.unit);
-    count[l.unit] = (count[l.unit] ?? 0) + 1;
-    l.label = `${l.unit}.${count[l.unit]}`;
+  // Course order is by unit "position" (never by key or lesson number): each unit's lessons in "order".
+  const posOf = (key) => byNumber.get(key)?.position ?? Infinity;
+  const seen = new Map();
+  for (const u of byNumber.values()) {
+    if (u.draft) continue;
+    if (seen.has(u.position)) need(false, u.file, `"position: ${u.position}" is also used by unit ${seen.get(u.position).unit}`);
+    else seen.set(u.position, u);
   }
+  const slugs = new Map();
+  for (const u of byNumber.values()) {
+    if (slugs.has(u.slug)) need(false, u.file, `"slug: ${u.slug}" is also used by unit ${slugs.get(u.slug)}`);
+    slugs.set(u.slug, u.unit);
+  }
+  published.sort((a, b) => posOf(a.unit) - posOf(b.unit) || a.order - b.order);
+  const count = {};
+  published.forEach((l, i) => {
+    l.seq = i + 1;
+    if (l.unit === null) return;
+    count[l.unit] = (count[l.unit] ?? 0) + 1;
+    l.label = `${byNumber.get(l.unit).position}.${count[l.unit]}`;
+  });
   for (const l of lessons) l.label ??= String(l.order); // drafts
 
   // A draft unit: its lessons become drafts too (they keep their "4.1" labels for QA).
@@ -152,9 +173,9 @@ export function buildUnits(lessons, need) {
   for (const u of byNumber.values()) if (u.draft) draftUnitNumbers.add(u.unit);
   const units = [...byNumber.values()]
     .filter((u) => count[u.unit] && !u.draft)
-    .sort((a, b) => a.unit - b.unit)
+    .sort((a, b) => a.position - b.position)
     .map((u) => {
-      for (const n of u.suggestedFirst) need(byNumber.has(n) && n < u.unit, u.file, `"suggestedFirst" lists unit ${n}, which isn't an earlier unit`);
+      for (const n of u.suggestedFirst) need(byNumber.has(n) && posOf(n) < u.position, u.file, `"suggestedFirst" lists unit ${n}, which isn't an earlier unit`);
       const mine = published.filter((l) => l.unit === u.unit);
       // Scam Rule Tester settings: from this unit file, else project 1's file (while it exists).
       let tester = null;
@@ -172,6 +193,9 @@ export function buildUnits(lessons, need) {
       }
       return {
         unit: u.unit,
+        position: u.position,
+        slug: u.slug,
+        badge: u.badge,
         title: u.title,
         releaseOn: u.releaseOn,
         premium: u.premium,

@@ -18,6 +18,7 @@ export default function VaultPage() {
   const groups: VaultGroup[] = getUnits()
     .map((u) => ({
       unit: u.unit,
+      position: u.position,
       title: u.title,
       words: words
         .filter((w) => w.unit === u.unit)

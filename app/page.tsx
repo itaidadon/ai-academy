@@ -10,7 +10,7 @@ import { PollPreview } from "@/components/home/poll-preview";
 import { NewThisWeekBanner } from "@/components/progress/new-this-week";
 import { allBadges } from "@/lib/rewards";
 import { getVaultWords } from "@/lib/glossary";
-import { getUnits } from "@/lib/units";
+import { getUnits, rewardUnits, labHref, unitNo } from "@/lib/units";
 import { neededFor } from "@/lib/locks";
 import { getAllLessons } from "@/lib/lessons";
 import { labUnits } from "@/lib/lab";
@@ -23,10 +23,10 @@ export default function HomePage() {
     lessons.filter((l) => l.unit === u.unit).map((l) => ({ n: l.order, label: l.label, title: l.title, slug: l.slug, chain: neededFor(l.requires).map((c) => c.n) }))
   );
   const vaultLessons = getVaultWords().map((w) => w.lesson);
-  const badges = allBadges(units.map((u) => ({ unit: u.unit, lessons: u.lessons })));
+  const badges = allBadges(rewardUnits());
   const upNext: UpNextLesson[] = course.map((c) => {
     const l = lessons.find((x) => x.order === c.n)!;
-    return { ...c, unit: l.unit ?? 0, minutes: l.minutes, summary: l.summary ?? "" };
+    return { ...c, unit: unitNo(l.unit) ?? 0, minutes: l.minutes, summary: l.summary ?? "" };
   });
   const minutes = lessons.map((l) => l.minutes);
   const [minMinutes, maxMinutes] = [Math.min(...minutes), Math.max(...minutes)];
@@ -51,7 +51,7 @@ export default function HomePage() {
         </section>
         <UpNext course={upNext} mapHref="/course" />
         <StreakCard />
-        <NewThisWeekBanner units={units.map((u) => ({ unit: u.unit, title: u.title, releaseOn: u.releaseOn, href: `/course#unit-${u.unit}-title` }))} />
+        <NewThisWeekBanner units={units.map((u) => ({ unit: u.position, title: u.title, releaseOn: u.releaseOn, href: `/course#unit-${u.unit}-title` }))} />
         {lab && labFirst && (
           <section aria-labelledby="lab-title" className="rounded-lg border-2 border-gold bg-card p-4 shadow-card sm:p-6">
             <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Weekly Project Lab</p>
@@ -59,7 +59,7 @@ export default function HomePage() {
               <Crown aria-hidden="true" className="size-3.5" /> Premium · free in beta
             </Badge>
             <h2 id="lab-title" className="mt-2 text-[21px] font-bold leading-7">
-              Unit {lab.unit}: {lab.title}
+              Unit {lab.position}: {lab.title}
             </h2>
             {lab.unit === 4 && <PollPreview />}
             {lab.blurb && <p className="mt-2 text-muted-foreground">{lab.blurb}</p>}
@@ -67,7 +67,7 @@ export default function HomePage() {
               {lab.lessons.length} lessons · {labMin === labMax ? labMin : `${labMin} to ${labMax}`} min each
             </p>
             <LabCardAction
-              href={labUnits().includes(lab.unit) ? `/lab/${lab.unit}` : `/lessons/${labFirst.slug}`}
+              href={labUnits().includes(lab.unit) ? labHref(lab.unit) : `/lessons/${labFirst.slug}`}
               chain={neededFor(labFirst.requires)}
               direct={labFirst.requires.flatMap((n) => {
                 const r = lessons.find((x) => x.order === n);

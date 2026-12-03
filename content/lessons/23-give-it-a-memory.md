@@ -42,7 +42,7 @@ labSteps:
   needs: "Needs a ChatGPT account, with a parent's permission if under 18. The stretch step also needs a Supabase account."
   steps:
     - title: "Save a working copy"
-      text: "Save a working copy of your poll first (lesson 4.2)."
+      text: "Save a working copy of your poll first (lesson 6.2)."
     - title: "Ask ChatGPT to save the votes"
       text: "Ask ChatGPT to save the votes in this browser."
       prompt: "Save the votes in this browser, so they're still there after I reload the page. Show the total for each answer."
@@ -114,7 +114,7 @@ So whenever you add a memory, ask two questions: **Where is this saved? Who can 
 
 **Needs a ChatGPT account,** with a parent's permission if under 18. **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
 
-1. Save a working copy of your poll first (lesson 4.2).
+1. Save a working copy of your poll first (lesson 6.2).
 2. Ask ChatGPT: "Save the votes in this browser, so they're still there after I reload the page. Show the total for each answer."
 3. Vote a few times. Reload the page. Are the votes still there?
 4. If you can open the poll on another device, try it. What do you see?
@@ -124,7 +124,7 @@ So whenever you add a memory, ask two questions: **Where is this saved? Who can 
 **Needs a Supabase account,** with a parent's permission if under 18. Supabase says it isn't meant for children under 13. **No account?** Skip this. Everything in the quiz is covered above.
 
 - Ask ChatGPT to save the votes in Supabase instead, so everyone sees one total.
-- Supabase will give you keys. Never paste a **secret key** into ChatGPT or into your code (lesson 2.4). Lesson 4.5 covers which key can go in a page.
+- Supabase will give you keys. Never paste a **secret key** into ChatGPT or into your code (lesson 2.4). Lesson 6.5 covers which key can go in a page.
 - Supabase's steps and button names change, so follow its current guide and check each step.
 - Free Supabase projects may pause after about a week with no use. Check Supabase's current free-plan page.
 
