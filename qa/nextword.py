@@ -80,6 +80,12 @@ with sync_playwright() as p:
                     txt = box.inner_text()
                     ok = c["answer"] in txt.replace("\n", " ") and box.get_by_role("button").count() == 0 and (not c.get("better") or c["better"] in txt) and (not c.get("note") or c["note"][:40] in txt)
                     check(f"{t} {l['label']} chat '{c['ask'][:30]}': whole answer at once, no toggle", ok)
+                    if c["steps"]:
+                        line = c.get("stepsNote") or "Every step looked likely, so the whole answer sounds smooth and sure."
+                        other = "Every step looked likely" if c.get("stepsNote") else "Here the likely words are also true"
+                        n_steps = box.locator("ul[aria-label^='Next words after']").count()
+                        check(f"{t} {l['label']} chat '{c['ask'][:30]}': {len(c['steps'])} steps shown, its own closing line", n_steps == len(c["steps"]) and line in txt and other not in txt)
+                    if l["order"] == 7: check(f"{t} 1.7 '{c['ask'][:30]}' has 3 steps", len(c["steps"]) == 3)
             check(f"{t} no 'Show the whole answer' / 'Show a better answer' anywhere", pg.get_by_role("button", name=re.compile("Show (the whole|a better) answer")).count() == 0)
             check(f"{t} no console errors {errs[:2]}", not errs)
             ctx.close()

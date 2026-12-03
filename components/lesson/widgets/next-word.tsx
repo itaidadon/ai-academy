@@ -330,7 +330,7 @@ function Chat({ data }: { data: NextWordData }) {
                   );
                 })}
               </div>
-              <p className="mt-3 text-sm">Every step looked likely, so the whole answer sounds smooth and sure.</p>
+              <p className="mt-3 text-sm">{q.stepsNote || "Every step looked likely, so the whole answer sounds smooth and sure."}</p>
             </div>
           )}
           {q.note && <p className="text-sm">{q.note}</p>}

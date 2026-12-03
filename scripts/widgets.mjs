@@ -279,7 +279,7 @@ export function normalizeNextWord(w, file, n, need) {
     need(q.ask ?? q.question, where, `${tag} needs "ask"`);
     need(q.answer, where, `${tag} needs "answer"`);
     const steps = asList(q.steps).map((s, j) => ({ said: str(s.said ?? s.after ?? s.start), options: normOptions(s.options, where, `${tag}, step ${j + 1}`, need) }));
-    return { id: String(i), ask: str(q.ask ?? q.question), answer: str(q.answer), steps, better: str(q.better ?? q.betterAnswer), note: str(q.note) };
+    return { id: String(i), ask: str(q.ask ?? q.question), answer: str(q.answer), steps, better: str(q.better ?? q.betterAnswer), note: str(q.note), stepsNote: str(q.stepsNote) };
   });
   const tokens = asList(w.tokens).map((t, i) => {
     const text = str(typeof t === "string" ? t : t.text);
@@ -401,7 +401,7 @@ const ALLOWED = {
   nextWord: L("place title prompt creativity autoPick rounds sentences chain chat tokens"),
   round: L("start text options truth true note why"),
   chain: L("start steps note"),
-  chatQ: L("ask question answer steps better betterAnswer note"),
+  chatQ: L("ask question answer steps stepsNote better betterAnswer note"),
   chatStep: L("said after start options"),
   token: L("text pieces"),
   optionObj: L("word text p percent score"),

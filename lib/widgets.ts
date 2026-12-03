@@ -93,7 +93,7 @@ export type NextWordData = {
   autoPick: boolean;
   rounds: { id: string; start: string; options: NWOption[]; truth: string; note: string }[];
   chain: { start: string; steps: NWOption[][]; note: string } | null;
-  chat: { id: string; ask: string; answer: string; steps: { said: string; options: NWOption[] }[]; better: string; note: string }[];
+  chat: { id: string; ask: string; answer: string; steps: { said: string; options: NWOption[] }[]; better: string; note: string; /** Replaces "Every step looked likely…" under this question's steps, when set. */ stepsNote: string }[];
   tokens: { id: string; text: string; pieces: string[] }[];
 };
 

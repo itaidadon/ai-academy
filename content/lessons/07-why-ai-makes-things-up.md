@@ -62,8 +62,17 @@ nextWord:
         better: "Einstein never played in a World Cup. He was a physicist. The question has a false idea built in."
       - ask: "What's a word that means happy?"
         answer: "Glad, cheerful or joyful all mean happy."
+        steps:
+          - { said: "What's a word that means happy?", options: { Glad: 45, Cheerful: 30, Joyful: 25 } }
+          - { said: "Glad,", options: { cheerful: 50, joyful: 30, content: 20 } }
+          - { said: "Glad, cheerful or", options: { joyful: 55, pleased: 25, content: 20 } }
+        stepsNote: "Here the likely words are also true. But the answer would sound just as sure if they weren't."
       - ask: "What did I eat for breakfast today?"
         answer: "You had toast with strawberry jam and a glass of orange juice."
+        steps:
+          - { said: "What did I eat for breakfast today?", options: { You: 55, Sorry: 25, I: 20 } }
+          - { said: "You had", options: { toast: 45, cereal: 35, eggs: 20 } }
+          - { said: "You had toast with strawberry", options: { jam: 70, jelly: 20, butter: 10 } }
         better: "I can't see you or know what you ate. Only you know that."
 quiz:
   - question: "Why did the chatbot answer the Einstein question instead of saying it was wrong?"
