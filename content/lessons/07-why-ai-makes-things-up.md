@@ -50,7 +50,7 @@ tryIt:
 nextWord:
   place: breaks
   title: "Ask the chatbot"
-  prompt: "Pick a question. Watch the chatbot type its answer, then see how it chose its first words."
+  prompt: "Pick a question. Read the chatbot's answer, then see how it chose its first words."
   chat:
     questions:
       - ask: "When did Einstein win the World Cup?"

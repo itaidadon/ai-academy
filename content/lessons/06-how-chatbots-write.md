@@ -36,7 +36,7 @@ nextWord:
 
   - place: breaks
     title: "Likely is not the same as true"
-    prompt: "Guess the next word. Then reveal the model's pick. Try it with Creativity off, then on."
+    prompt: "Press Let the chatbot pick. With Creativity off, it picks Sydney. Then turn Creativity on, let it pick, and press Pick again a few times."
     creativity: true
     autoPick: true
     rounds:
@@ -88,11 +88,11 @@ So a chatbot is a very good guesser of **likely text**. It is not a list of fact
 
 ## How it breaks
 
-Try the sentence below: "The capital of Australia is..."
+Try the sentence below: "The capital of Australia is..." This time you don't guess. The chatbot picks.
 
-Lots of text mentions Sydney and Australia together. It's one of the biggest, best-known cities. So "Sydney" can score as the most likely next word. The widget below has a **Creativity** switch. When it's on, the model sometimes picks a less likely word instead of the top one, so its answer can change each time. With **Creativity off**, the model always takes the top word. It says Sydney. That's wrong. The capital is **Canberra**.
+Lots of text mentions Sydney and Australia together. It's one of the biggest, best-known cities. So "Sydney" can score as the most likely next word. Press **Let the chatbot pick**. With **Creativity off**, the model always takes the top word. It says Sydney. That's wrong. The capital is **Canberra**.
 
-Now turn **Creativity on**. The model sometimes picks a less likely word. Sometimes that's "Canberra". Sometimes it's "Melbourne". It's rolling weighted dice, not checking a fact.
+Now turn **Creativity on**. When it's on, the model sometimes picks a less likely word instead of the top one. Press **Pick again** a few times and watch the count of each word. Sometimes it's "Canberra". Sometimes it's "Melbourne". It's rolling weighted dice, not checking a fact.
 
 The lesson: **"most likely to be written" is not the same as "true".** A chatbot can sound smooth and sure, and still be wrong.
 
