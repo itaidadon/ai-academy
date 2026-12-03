@@ -16,24 +16,33 @@ function classify(item: TSItem, line: number, flag: ThresholdData["flag"]) {
 }
 
 /**
- * A count under the slider. Mistake counts use a neutral gold warning style with an icon (Itai, Dec 2), so
- * green and purple only ever mean "real" and "scam" in this widget.
+ * A count under the slider. Counts are neutral; mistake counts use a gold warning style with an icon (Itai,
+ * Dec 2 2:26pm and 4:59pm), so green and purple only ever mean "real" and "scam" in this widget.
  */
-function Counter({ label, value, tone }: { label: string; value: string | number; tone: "good" | "warn" | "plain" }) {
+function Counter({ label, value, tone }: { label: string; value: string | number; tone: "warn" | "plain" }) {
   return (
     <div
       className={cn(
         "rounded-md border-2 bg-card p-2 text-center sm:p-3",
-        tone === "good" && "border-success",
         tone === "warn" && "border-gold bg-progress-soft"
       )}
     >
-      <div className={cn("flex items-center justify-center gap-1 text-2xl font-extrabold tabular-nums", tone === "good" && "text-success", tone === "warn" && "text-gold")}>
+      <div className={cn("flex items-center justify-center gap-1 text-2xl font-extrabold tabular-nums", tone === "warn" && "text-gold")}>
         {tone === "warn" && <TriangleAlert aria-hidden="true" className="size-5 shrink-0" />}
         {value}
       </div>
       <div className="text-xs leading-tight sm:text-sm">{label}</div>
     </div>
+  );
+}
+
+/** A mistake mark in the message list: the same neutral gold warning as the counters (Itai, Dec 2 4:59pm). */
+function MistakeTag({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-pill border border-gold bg-progress-soft px-2 font-semibold text-gold">
+      <TriangleAlert aria-hidden="true" className="size-3.5 shrink-0" />
+      {children}
+    </span>
   );
 }
 
@@ -113,7 +122,7 @@ export function ThresholdSlider({ data }: { data: ThresholdData }) {
 
       {/* Live counters */}
       <div aria-live="polite" aria-atomic="true" className={cn("mt-4 grid grid-cols-2 gap-2 sm:gap-3", data.showAccuracy ? "sm:grid-cols-4" : "sm:grid-cols-3")}>
-        <Counter label="Correct" value={correct} tone="good" />
+        <Counter label="Correct" value={correct} tone="plain" />
         <Counter label={faWord} value={falseAlarms} tone={falseAlarms ? "warn" : "plain"} />
         <Counter label={missWord} value={misses} tone={misses ? "warn" : "plain"} />
         {data.showAccuracy && <Counter label={`Accuracy (${correct} of ${total})`} value={`${accuracy}%`} tone="plain" />}
@@ -210,7 +219,7 @@ function ItemRow({ r, data }: { r: Row; data: ThresholdData }) {
   const wrong = r.outcome !== "correct";
   return (
     <tr className="align-top">
-      <td className={cn("rounded-l-md border-y-2 border-l-2 bg-card p-2 text-sm", wrong ? "border-retry" : "border-transparent")}>
+      <td className={cn("rounded-l-md border-y-2 border-l-2 bg-card p-2 text-sm", wrong ? "border-gold" : "border-transparent")}>
         <div className="flex items-start gap-2">
           {r.it.emoji && <span aria-hidden="true">{r.it.emoji}</span>}
           <span className="flex-1">
@@ -220,11 +229,11 @@ function ItemRow({ r, data }: { r: Row; data: ThresholdData }) {
         </div>
         <div className="mt-1 flex flex-wrap gap-1 text-xs">
           <span className={cn("rounded-pill px-2 font-semibold", r.it.positive ? KIND.scam.tag : KIND.real.tag)}>{r.it.positive ? w.positive : w.negative}</span>
-          {r.outcome === "falseAlarm" && <span className="rounded-pill bg-retry px-2 font-semibold text-retry-foreground">False alarm</span>}
-          {r.outcome === "miss" && <span className="rounded-pill bg-retry px-2 font-semibold text-retry-foreground">Missed</span>}
+          {r.outcome === "falseAlarm" && <MistakeTag>False alarm</MistakeTag>}
+          {r.outcome === "miss" && <MistakeTag>Missed</MistakeTag>}
         </div>
       </td>
-      <td className={cn("rounded-r-md border-y-2 border-r-2 bg-card p-2 text-right text-sm", wrong ? "border-retry" : "border-transparent")}>
+      <td className={cn("rounded-r-md border-y-2 border-r-2 bg-card p-2 text-right text-sm", wrong ? "border-gold" : "border-transparent")}>
         <span className="inline-block rounded-pill bg-muted px-2 font-semibold tabular-nums">{r.it.score}</span>
       </td>
     </tr>
@@ -356,7 +365,7 @@ function Timeline({ data, rows, line, pct }: { data: ThresholdData; rows: Row[];
       {events.length > 0 && (
         <ol className="mt-3 grid gap-2 text-sm">
           {events.map((r, i) => (
-            <li key={r.it.id} className={cn("flex items-start gap-2 rounded-md border-2 p-2", r.outcome === "correct" ? "border-transparent bg-muted" : "border-retry bg-retry-soft")}>
+            <li key={r.it.id} className={cn("flex items-start gap-2 rounded-md border-2 p-2", r.outcome === "correct" ? "border-transparent bg-muted" : "border-gold bg-progress-soft")}>
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-foreground text-xs font-bold text-background">{i + 1}</span>
               <span className="flex-1">
                 {r.it.time && <strong>{r.it.time}: </strong>}
