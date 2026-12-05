@@ -44,8 +44,6 @@ nextWordCompare:
   after: "That's how human-vote leaderboards work: lots of votes like yours, on lots of prompts, turned into a ranking."
 
 # Train & Test (existing schema), reusing lesson 3's card art.
-# EXTENSION NOT YET BUILT: "newTest" = a second test button on the same trained
-# model. Until it's built, the widget shows only the first test (the same cards).
 trainTest:
   place: breaks
   title: "Top of the leaderboard?"
@@ -136,9 +134,13 @@ The best check is your own. Try a model on your actual task, and test it the way
 
 ## How it breaks
 
-First, you tested your model on the same 8 cards it trained on. A great score, and "Top of the leaderboard!"
+Remember the wolf-and-dog model from lesson 1.3, the one that learned "snow = wolf"? Every wolf in its training cards stood in snow and every dog stood on grass, so it learned the background instead of the animal. Below are the same cards. Train the model, then watch what each test says about it.
 
-Then you tested it on new cards. Look at the two scores side by side. On cards it had never seen, it did much worse. It never really learned wolves and dogs. It learned snow and grass. It used the background as a shortcut. The first test just couldn't show that.
+<!-- widget: trainTest -->
+
+On the first test, it saw the same 8 cards it trained on. A great score, and "Top of the leaderboard!" Every card followed the snow-and-grass pattern, so that test couldn't show the shortcut.
+
+On the new cards, it did much worse. It called the fluffy dog in snow a wolf, and the wolf on summer grass a dog. Same model, but these cards broke the pattern.
 
 Big AI models can fall into the same trap. Benchmarks are often posted online. If the test questions end up in a model's training text, it can score high just by remembering them.
 

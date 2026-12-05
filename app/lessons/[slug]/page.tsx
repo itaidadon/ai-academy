@@ -128,6 +128,18 @@ export default async function LessonPage({ params }: Props) {
       {/* breaksSort and widgets placed with "place: breaks" sit right after the How it breaks text */}
       {inPlace("breaks").map((b) => b.node)}
 
+      {/* (e) Optional extra reading — closed by default. It sits just above the quiz (Itai, Dec 4). */}
+      {lesson.goDeeper && (
+        <GoDeeper lesson={lesson.order} next={lesson.quiz.length > 0 ? { href: "#quiz-title", label: "Next: Quick check" } : next ? { href: next.href, label: next.label } : null} className="group scroll-mt-20 max-w-[calc(var(--measure)+3rem)] rounded-lg border-[1.5px] border-dashed border-line-strong bg-card p-4 sm:p-6">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-sm font-display text-lg font-bold [&::-webkit-details-marker]:hidden">
+            <Telescope aria-hidden="true" className="size-5 text-primary" />
+            Go deeper <span className="text-sm font-normal text-muted-foreground">(optional)</span>
+            <span aria-hidden="true" className="ml-auto text-muted-foreground transition-transform group-open:rotate-45">+</span>
+          </summary>
+          <div className="mt-3"><Markdown widgets={placedNodes} html={lesson.goDeeper} /></div>
+        </GoDeeper>
+      )}
+
       {/* (d) Quiz */}
       {lesson.quiz.length > 0 && <Quiz questions={lesson.quiz} lesson={lesson.order} />}
       {lesson.quiz.length > 0 && endSheet}
@@ -140,18 +152,6 @@ export default async function LessonPage({ params }: Props) {
           </h2>
           <div className="mt-3"><Markdown widgets={placedNodes} html={lesson.afterQuiz} /></div>
         </section>
-      )}
-
-      {/* (e) Optional extra reading — closed by default */}
-      {lesson.goDeeper && (
-        <GoDeeper lesson={lesson.order} next={next ? { href: next.href, label: next.label } : null} className="group scroll-mt-20 max-w-[calc(var(--measure)+3rem)] rounded-lg border-[1.5px] border-dashed border-line-strong bg-card p-4 sm:p-6">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-sm font-display text-lg font-bold [&::-webkit-details-marker]:hidden">
-            <Telescope aria-hidden="true" className="size-5 text-primary" />
-            Go deeper <span className="text-sm font-normal text-muted-foreground">(optional)</span>
-            <span aria-hidden="true" className="ml-auto text-muted-foreground transition-transform group-open:rotate-45">+</span>
-          </summary>
-          <div className="mt-3"><Markdown widgets={placedNodes} html={lesson.goDeeper} /></div>
-        </GoDeeper>
       )}
 
       {/* Next lesson in order (or project 1 after the last lesson) */}

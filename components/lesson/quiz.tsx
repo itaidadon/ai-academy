@@ -234,7 +234,7 @@ export function Quiz({ questions, lesson, title = "Quick check", completeText }:
     <section aria-labelledby="quiz-title">
       {/* With JavaScript off there's no shuffle, so show the options in their normal order. */}
       <noscript dangerouslySetInnerHTML={{ __html: "<style>.quiz-options{visibility:visible!important}</style>" }} />
-      <h2 id="quiz-title" className="text-[21px] font-bold leading-7">{title}</h2>
+      <h2 id="quiz-title" tabIndex={-1} className="scroll-mt-20 text-[21px] font-bold leading-7">{title}</h2>
       <p className="mt-1 text-muted-foreground">
         {total} questions. No timer, no lives. Retry as often as you like.
       </p>

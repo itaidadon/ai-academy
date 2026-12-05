@@ -58,6 +58,21 @@ with sync_playwright() as p:
             pg.goto(B + f"/lessons/{by[27]['slug']}"); pg.wait_for_timeout(500)
             check(f"{t} 3.1 eyebrow 'UNIT 3 · 3.1'", pg.get_by_text("UNIT 3 · 3.1").count() == 1)
             fig = pg.locator("figure.lesson-diagram")
+            # 3.1 block 2 ("One neuron, one clue") sits under How it breaks, between the recap and the explanation;
+            # block 1 stays above it (Dec 4).
+            pos = pg.evaluate("""(() => {
+              const hs = [...document.querySelectorAll('main h2')];
+              const hb = hs.find(h => /how it breaks/i.test(h.innerText));
+              const b2 = [...document.querySelectorAll('main section')].find(s => s.querySelector('h2,h3')?.innerText.trim() === 'One neuron, one clue');
+              const sliders = [...document.querySelectorAll('main input[type=range]')];
+              const after = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
+              const nextH = hs.slice(hs.indexOf(hb) + 1).find(h => !b2.contains(h) && after(b2, h));
+              const ps = [...document.querySelectorAll('main p')].filter(p => !b2.contains(p));
+              const textBefore = ps.some(p => after(hb, p) && after(p, b2));
+              const textAfter = ps.some(p => after(b2, p) && (!nextH || after(p, nextH)));
+              return { hb: !!hb, b2: !!b2, b2AfterHeading: after(hb, b2), firstSliderAbove: sliders.length === 2 && after(sliders[0], hb), textBefore, textAfter };
+            })()""")
+            check(f"{t} 3.1 block 2 under How it breaks, between recap and explanation; block 1 above {pos}", all(pos.values()))
             check(f"{t} 3.1 diagram: inline SVG with role=img, title, caption", fig.count() == 1 and fig.locator("svg[role=img] title").count() == 1 and "One neuron adds up" in fig.locator("figcaption").inner_text())
             w = fig.locator("svg").bounding_box()["width"]
             check(f"{t} 3.1 diagram fits ({w:.0f}px, max 480)", w <= 480.5 and pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))

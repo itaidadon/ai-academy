@@ -39,7 +39,7 @@ thresholdSlider:
   - place: breaks
     view: timeline
     title: "One neuron, one clue"
-    prompt: "The night-light from lesson 1.8 is one neuron with one clue: the light reading. It turns on when the reading drops below your line. Can any line get every hour right?"
+    prompt: "Drag the line. Can any line get every hour right?"
     start: 50
     items:
       - { time: "12am", score: 4, positive: true }
@@ -98,7 +98,11 @@ Two more words. **Deep learning** means using neural networks with many layers. 
 
 ## How it breaks
 
-Whatever line you picked, you couldn't get both the 1pm shadow and the 8pm dusk right. One neuron with one clue can only split things one way.
+Remember the night-light from lesson 1.8? It has a light sensor, and it turns on when the light reading drops below a line. Low readings mean dark, high readings mean bright. That makes it one neuron with one clue: the reading right now. Below is part of the same day.
+
+<!-- widget: thresholdSlider 2 -->
+
+At 1pm, the room is bright, but someone leans over the sensor. Their shadow makes it read 12. At 8pm, it's really getting dark, and the sensor reads 18. So the shadow looks darker than real dusk. A line above 18 catches dusk, but it also turns the light on for the shadow. A line at 12 or lower ignores the shadow, but misses dusk. Whatever line you picked, you couldn't get both right. One neuron with one clue can only split things one way.
 
 A network can do better. Give it the last few readings, not just one. One neuron can learn "dark now". Another can learn "dark for the last 10 minutes". A neuron in the next layer combines their answers. Now a quick shadow doesn't count.
 

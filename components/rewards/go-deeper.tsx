@@ -40,10 +40,20 @@ export function GoDeeper({ lesson, className, next, children }: { lesson: number
     >
       {children}
       {next && (
-        // The way on, for long Go deeper texts on phones: the same label as the sheet's Next button
-        // ("Next: Lesson 1.2 · …" or "Next: Unit 1 summary · …").
+        // The way on, for long Go deeper texts on phones: to the quiz just below (Itai, Dec 4), or, in a
+        // lesson without a quiz, the same label as the sheet's Next button ("Next: Lesson 1.2 · …").
         <p className="mt-4 border-t border-border pt-3">
-          <Link href={next.href} className="inline-flex min-h-11 items-center gap-1.5 rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
+          <Link
+            href={next.href}
+            onClick={(e) => {
+              if (!next.href.startsWith("#")) return;
+              // In-page: move focus to the quiz heading too, so keyboard users land there.
+              e.preventDefault();
+              const h = document.getElementById(next.href.slice(1));
+              h?.scrollIntoView({ behavior: prefersLessMotion() ? "auto" : "smooth", block: "start" });
+              h?.focus({ preventScroll: true });
+            }}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
             {next.label} <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
           </Link>
         </p>
