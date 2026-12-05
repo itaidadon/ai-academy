@@ -161,6 +161,8 @@ export default async function LessonPage({ params }: Props) {
 
   return (
     <article className="flex flex-col gap-8 sm:gap-[var(--space-section)]">
+      {/* Shuffled card lists stay hidden until the browser picks their order; without JavaScript, show them as written. */}
+      <noscript dangerouslySetInnerHTML={{ __html: "<style>.js-shuffle{visibility:visible!important}</style>" }} />
       {/* Compact header so the "Try it" activity is on the first screen */}
       <header>
         <Link href="/course" className="inline-flex min-h-11 items-center gap-1 rounded-sm text-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline">

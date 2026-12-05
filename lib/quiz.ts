@@ -36,3 +36,18 @@ export function shuffled<T>(items: readonly T[], rand: () => number = Math.rando
   }
   return out;
 }
+
+/**
+ * Random card order (Itai, Dec 4: "random shuffling"): sort cards, Train & Test cards and the 1.6 word buttons
+ * get a fresh order on every page load that is never the order they're written in (reshuffles if it comes up).
+ * One item can't move, so it comes back as is. rand is Math.random unless a test passes one.
+ */
+export function shuffledNotInOrder<T>(items: readonly T[], rand: () => number = Math.random): T[] {
+  if (items.length < 2) return [...items];
+  for (let tries = 0; tries < 50; tries++) {
+    const out = shuffled(items, rand);
+    if (out.some((x, i) => x !== items[i])) return out;
+  }
+  // Only reached with a broken rand: move the first item to the end.
+  return [...items.slice(1), items[0]];
+}

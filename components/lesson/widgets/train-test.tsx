@@ -8,6 +8,8 @@ import { clueShares, numberRanges, predict, type Example } from "@/lib/train-tes
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { shuffledNotInOrder } from "@/lib/quiz";
+import { useClientOnce } from "@/lib/use-client-once";
 import { WidgetFrame } from "./widget-frame";
 
 // Simple drawn backgrounds for cards without a photo (emoji on top). Photo cards skip them: the photo is the scene.
@@ -78,6 +80,18 @@ export function TrainTest({ data }: { data: TrainTestData }) {
   const newRef = React.useRef<HTMLHeadingElement>(null);
   const resultsRef = React.useRef<HTMLHeadingElement>(null);
 
+  // Training, test and "new" test cards each show in a fresh random order on every page load, never the file's
+  // order (Itai, Dec 4). Only the display order changes: the model trains and scores on the file order, so
+  // scores and counts are the same as before. Picked in the browser after hydration (hidden until then).
+  const order = useClientOnce(() => ({
+    train: shuffledNotInOrder(data.train),
+    test: shuffledNotInOrder(data.test),
+    newTest: shuffledNotInOrder(data.newTest?.cards ?? []),
+  }));
+  const trainShown = order?.train ?? data.train;
+  const byOrder = <T extends { card: TTCard }>(list: T[], cards: TTCard[] | undefined) =>
+    cards ? cards.map((c) => list.find((x) => x.card.id === c.id)!).filter(Boolean) : list;
+
   const labelName = (key: string) => data.labels.find((l) => l.key === key)?.label ?? key;
   const ranges = React.useMemo(
     () => numberRanges(data.features, [...data.train, ...data.test, ...(data.fix?.cards ?? []), ...(data.newTest?.cards ?? [])]),
@@ -145,7 +159,8 @@ export function TrainTest({ data }: { data: TrainTestData }) {
   const showAfterText = (!data.onlyIfLabelsMatch || trainedAsExpected) && !wrongTraining;
   const cardRefs = React.useRef<Record<string, HTMLLIElement | null>>({});
   function fixLabels() {
-    const first = data.train.find((c) => trained?.wrong.includes(c.id) && labels[c.id] !== c.answer) ?? data.train.find((c) => trained?.wrong.includes(c.id));
+    // The first marked card on screen (shown order).
+    const first = trainShown.find((c) => trained?.wrong.includes(c.id) && labels[c.id] !== c.answer) ?? trainShown.find((c) => trained?.wrong.includes(c.id));
     const el = first ? cardRefs.current[first.id] : null;
     if (!el) return;
     el.scrollIntoView({ block: "center", behavior: prefersLessMotion() ? "auto" : "smooth" });
@@ -168,9 +183,9 @@ export function TrainTest({ data }: { data: TrainTestData }) {
     requestAnimationFrame(() => newRef.current?.focus());
   }
 
-  const renderGrid = (list: { card: TTCard; guess: ReturnType<typeof guess> }[]) => {
+  const renderGrid = (list: { card: TTCard; guess: ReturnType<typeof guess> }[], which: string) => {
     return (
-      <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <ul data-cards={which} className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {list.map(({ card, guess: g }, i) => {
           const ok = g.label === card.answer;
           const showOk = ok && !wrongTraining;
@@ -221,8 +236,9 @@ export function TrainTest({ data }: { data: TrainTestData }) {
           {labelled}/{data.train.length} labelled
         </span>
       </div>
-      <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {[...data.train, ...fixCards].map((card, i) => {
+      <ul data-cards="train" aria-busy={!order} className={cn("js-shuffle mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4", !order && "invisible")}>
+        {/* Fix cards ("new") join at the end, after the shuffled training cards. */}
+        {[...trainShown, ...fixCards].map((card, i) => {
           const isFix = fixCards.includes(card);
           const chosen = isFix ? card.answer : labels[card.id];
           const marked = !isFix && wrongTraining && !!labels[card.id] && labels[card.id] !== card.answer;
@@ -318,7 +334,7 @@ export function TrainTest({ data }: { data: TrainTestData }) {
               </Button>
             </div>
           )}
-          {renderGrid(guesses)}
+          {renderGrid(byOrder(guesses, order?.test), "test")}
 
           <div aria-live="polite" className="mt-4 rounded-md bg-card p-3 sm:p-4">
             <p className="font-bold">
@@ -354,7 +370,7 @@ export function TrainTest({ data }: { data: TrainTestData }) {
                     3. Same model, new cards
                   </h3>
                   <p className="mt-1 text-sm text-muted-foreground">It has never seen these cards. It only has your training cards to go on.</p>
-                  {renderGrid(newGuesses)}
+                  {renderGrid(byOrder(newGuesses, order?.newTest), "newTest")}
                   <div aria-live="polite" className="mt-4 rounded-md bg-card p-3 sm:p-4">
                     <p className="font-bold">
                       Score on new cards: {newRight} of {data.newTest.cards.length} right{stale && " (before your latest changes)"}.

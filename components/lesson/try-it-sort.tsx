@@ -6,6 +6,8 @@ import type { TryIt, TryItItem } from "@/lib/lessons";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { prefersLessMotion } from "@/lib/motion";
+import { shuffledNotInOrder } from "@/lib/quiz";
+import { useClientOnce } from "@/lib/use-client-once";
 import { cn } from "@/lib/utils";
 
 /**
@@ -16,6 +18,8 @@ import { cn } from "@/lib/utils";
  *  - keyboard: Tab to a card, Space or Enter to pick it up, Tab to a bucket, Enter to drop, Esc to put it back.
  * A sorted card shows in its bucket as a chip; pick the chip up to move it. Feedback ("why") shows for the
  * last card placed. Nothing is saved.
+ * Cards show in a fresh random order on every page load, never the file's order (Itai, Dec 4). The order is
+ * picked in the browser after hydration; until then the cards keep their space but stay hidden.
  */
 
 // Bucket colours in order: green, blue, orange, gold. Each pairs a strong token with its soft fill.
@@ -74,12 +78,15 @@ export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try
   const rootRef = React.useRef<HTMLElement>(null);
   const suppressClick = React.useRef(false);
 
+  // items: file order (scores and lookups); shown: this page load's random order (what's on screen and focus order).
   const items = tryIt.items;
+  const order = useClientOnce(() => shuffledNotInOrder(items));
+  const shown = order ?? items;
   const total = items.length;
   const sorted = Object.keys(choices).length;
   const right = items.filter((it) => choices[it.id] === it.answer).length;
   const done = sorted === total;
-  const pool = items.filter((it) => !choices[it.id]);
+  const pool = shown.filter((it) => !choices[it.id]);
   const byId = (id: string | null) => items.find((it) => it.id === id);
   const binLabel = (key: string) => tryIt.bins.find((b) => b.key === key)?.label ?? key;
   const lastItem = byId(last);
@@ -105,7 +112,7 @@ export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try
     setStatus(`Put “${shortText(it.text)}” in ${binLabel(bin)}. ${ok ? "Right." : `Not quite. It's more "${binLabel(it.answer)}".`}${HEAR_ONLY}${it.why}${all ? ` You sorted all ${items.length}: ${matched} matched.` : ""}`);
     if (how === "tap") {
       // Focus the next card still to sort, or stay on the bucket when all are sorted.
-      const nextCard = items.find((x) => !next[x.id] && x.id !== id);
+      const nextCard = shown.find((x) => !next[x.id] && x.id !== id);
       requestAnimationFrame(() => (nextCard ? cardRefs.current[nextCard.id] : binRefs.current[bin])?.focus());
     }
   };
@@ -243,7 +250,7 @@ export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try
       </div>
 
       {pool.length > 0 && (
-        <ul aria-label={`Cards to sort, ${pool.length} left`} className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <ul aria-label={`Cards to sort, ${pool.length} left`} aria-busy={!order} className={cn("js-shuffle mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4", !order && "invisible")}>
           {pool.map((item) => {
             const on = picked === item.id;
             const ghost = drag?.id === item.id;
@@ -305,7 +312,7 @@ export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try
       <div className={cn("mt-3 grid gap-3", binCols)}>
         {tryIt.bins.map((bin, i) => {
           const tone = TONES[i % TONES.length];
-          const inBin = items.filter((it) => choices[it.id] === bin.key);
+          const inBin = shown.filter((it) => choices[it.id] === bin.key);
           const over = drag?.over === bin.key;
           const target = !!picked && choices[picked] !== bin.key;
           return (
@@ -401,7 +408,7 @@ export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try
               pick(null);
               setStatus("Started over. All cards are back.");
               // The button disappears, so focus goes to the first card (not the top of the page).
-              requestAnimationFrame(() => cardRefs.current[items[0].id]?.focus());
+              requestAnimationFrame(() => cardRefs.current[shown[0].id]?.focus());
             }}
           >
             <RotateCcw aria-hidden="true" /> Start over

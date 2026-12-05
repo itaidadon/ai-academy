@@ -40,7 +40,8 @@ with sync_playwright() as p:
                 check(f"{t} icon accent uses the theme's brand ({got})", got.replace(" ", "") != "" and pg.evaluate(f"(() => {{const d=document.createElement('div');d.style.color='{brand}';document.body.append(d);const c=getComputedStyle(d).color;d.remove();return c}})()") == got)
             # tap a card then a bucket
             first = pool(s).nth(0); text = first.inner_text().strip()
-            item = lesson["tryIt"]["items"][0]
+            # Cards show in a random order (Itai, Dec 4): find the card on screen by its text, not by its place.
+            item = next(x for x in lesson["tryIt"]["items"] if " ".join(x["text"].split()) in " ".join(text.split()) or " ".join(text.split()) in " ".join(x["text"].split()))
             if W == 375: first.tap()
             else: first.click()
             check(f"{t} tap a card: picked, status says so", first.get_attribute("aria-pressed") == "true" and "Picked:" in s.locator("[role=status]").inner_text())

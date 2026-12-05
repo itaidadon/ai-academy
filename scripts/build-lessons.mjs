@@ -11,7 +11,6 @@ import { readRequires } from "./requires.mjs";
 import { readQuiz } from "./quiz.mjs";
 import { readLabSteps } from "./lab.mjs";
 import { loadDiagram, loadSvg } from "./svg.mjs";
-import { mixedOrder } from "./sort-order.mjs";
 import { buildUnits, draftUnitNumbers, hiddenLessons, unreleased } from "./units.mjs";
 import { buildGlossary } from "./glossary.mjs";
 import { buildAbout } from "./about.mjs";
@@ -151,15 +150,15 @@ for (const { file, full } of contentFiles("lessons")) {
       prompt: t.prompt ?? "",
       bins: binKeys.map((k) => ({ key: k, label: t.bins[k] })),
       // icon: an SVG from content/icons/ (Brief #22), checked here and inlined so it follows the theme.
-      // Shown in a mixed, stable order (scripts/sort-order.mjs); ids stay the file's positions.
-      items: mixedOrder((t.items ?? []).map((it, i) => ({
+      // File order here; the page shows them in a fresh random order on each load (components/lesson/try-it-sort.tsx).
+      items: (t.items ?? []).map((it, i) => ({
         id: String(i),
         text: it.text,
         answer: it.answer,
         why: it.why ?? "",
         icon: it.icon ? String(it.icon) : "",
         iconSvg: it.icon ? loadSvg(ICON_DIR, String(it.icon), file, need, `${key} item ${i + 1}: icon`) : "",
-      })), `${data.order}:${key}`),
+      })),
     };
   };
   const tryIt = readSort("tryIt", data.tryIt);

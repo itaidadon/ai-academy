@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowRight, Check, Dices, MessageCircle, Plus, Undo2 } from 
 import type { NextWordData, NWOption } from "@/lib/widgets";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { shuffledNotInOrder } from "@/lib/quiz";
+import { useClientOnce } from "@/lib/use-client-once";
 import { WidgetFrame } from "./widget-frame";
 
 /** Model's pick: the top word, or (creativity on) a weighted random pick that sometimes takes a less likely word. */
@@ -239,6 +241,10 @@ function Chain({ data, creative }: { data: NextWordData; creative: boolean }) {
   const [words, setWords] = React.useState<string[]>([]);
   const step = chain.steps[words.length];
   const done = words.length >= chain.steps.length;
+  // "Pick a word yourself" buttons: a fresh random order for each step on every page load, never the file's
+  // order, so the most likely word isn't always first (Itai, Dec 4). Picked in the browser after hydration.
+  const orders = useClientOnce(() => chain.steps.map((st) => shuffledNotInOrder(st)));
+  const own = orders?.[words.length] ?? step;
   const add = (w: string) => setWords((ws) => [...ws, w]);
 
   return (
@@ -259,8 +265,8 @@ function Chain({ data, creative }: { data: NextWordData; creative: boolean }) {
             <Button type="button" onClick={() => add(pickWord(step, creative))}>
               <Plus aria-hidden="true" /> {creative ? "Let the model pick" : "Add the top word"}
             </Button>
-            <div role="group" aria-label="Or pick a word yourself" className="flex flex-wrap gap-2">
-              {step.map((o) => (
+            <div role="group" aria-label="Or pick a word yourself" aria-busy={!orders} className={cn("js-shuffle flex flex-wrap gap-2", !orders && "invisible")}>
+              {own.map((o) => (
                 <Button key={o.word} type="button" variant="outline" size="sm" className="min-h-11" onClick={() => add(o.word)}>
                   {o.word}
                 </Button>

@@ -18,14 +18,14 @@ nextWordCompare:
     pairs:
       - a:
           label: "Prompt A"
-          text: "Help me with my essay."
-          answer: "Of course! I'd be happy to help with your essay. Essays can be about many topics, and there are lots of ways to approach them. Could you tell me what your essay is about? How long does it need to be? Is it for school? What kind of essay is it: persuasive, descriptive or something else? Once I know more, I can suggest a structure, help with an introduction, or give feedback on a draft."
-        b:
-          label: "Prompt B"
           text: "I'm 15 and writing a 300-word essay on why bees matter. Give me 3 main points as a bullet list, one sentence each. Don't write the essay."
           answer: "- About three in four kinds of food crops depend on pollinators like bees, at least in part.\n- Pollinators help produce about a third of the world's crops, by amount.\n- Many pollinator species are declining, because of habitat loss, disease, parasites and pollution."
-        better: b
-        reveal: "Prompt B gave the task (3 main points), the context (age 15, a 300-word essay on bees) and the format (a bullet list, one sentence each). Prompt A gave almost nothing, so the AI could only guess, and ask questions back."
+        b:
+          label: "Prompt B"
+          text: "Help me with my essay."
+          answer: "Of course! I'd be happy to help with your essay. Essays can be about many topics, and there are lots of ways to approach them. Could you tell me what your essay is about? How long does it need to be? Is it for school? What kind of essay is it: persuasive, descriptive or something else? Once I know more, I can suggest a structure, help with an introduction, or give feedback on a draft."
+        better: a
+        reveal: "Prompt A gave the task (3 main points), the context (age 15, a 300-word essay on bees) and the format (a bullet list, one sentence each). Prompt B gave almost nothing, so the AI could only guess, and ask questions back."
 
   - place: breaks
     mode: single
@@ -67,12 +67,12 @@ tryIt:
       why: "This shows one sample, so the AI can copy the style. That's an example."
 
 # Token view (existing nextWord "tokens" part). The split is bundled, not live.
-# Example 1 is Prompt B from "Which prompt wins?" above. Both splits are hand-written to look like a
+# Example 1 is Prompt A from "Which prompt wins?" above. Both splits are hand-written to look like a
 # typical tokenizer (not the output of a real one); "pieces" must join back to "text" exactly.
 nextWord:
   place: try
   title: "How the AI reads your words"
-  prompt: "An AI reads your prompt in small pieces called tokens: often a word, sometimes part of a word or a punctuation mark. Tap Show tokens to see Prompt B from \"Which prompt wins?\" split into tokens. Each AI tool splits a little differently."
+  prompt: "An AI reads your prompt in small pieces called tokens: often a word, sometimes part of a word or a punctuation mark. Tap Show tokens to see Prompt A from \"Which prompt wins?\" split into tokens. Each AI tool splits a little differently."
   tokens:
     - text: "I'm 15 and writing a 300-word essay on why bees matter. Give me 3 main points as a bullet list, one sentence each. Don't write the essay."
       pieces: ["I'm", " ", "15", " and", " writing", " a", " ", "300", "-word", " essay", " on", " why", " bees", " matter", ".", " Give", " me", " ", "3", " main", " points", " as", " a", " bullet", " list", ",", " one", " sentence", " each", ".", " Don't", " write", " the", " essay", "."]

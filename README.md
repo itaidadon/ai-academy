@@ -295,10 +295,10 @@ nextWordCompare:
   - mode: pick            # tap the prompt you think works better; both answers type out; then the reveal
     pairs:
       - prompt: ""        # optional line above the pair
-        a: { label: "Prompt A", text: "Help me with my essay.", answer: "Of course! ..." }
-        b: { label: "Prompt B", text: "I'm 15 and writing ...", answer: "- point one\n- point two" }
-        better: b         # required in pick mode
-        reveal: "Prompt B gave the task, the context and the format."
+        a: { label: "Prompt A", text: "I'm 15 and writing ...", answer: "- point one\n- point two" }
+        b: { label: "Prompt B", text: "Help me with my essay.", answer: "Of course! ..." }
+        better: a         # required in pick mode
+        reveal: "Prompt A gave the task, the context and the format."
     after: ""             # optional: shown once every pair has been answered
 
   - mode: vote            # read two answers to one prompt, tap the better one, see votes
