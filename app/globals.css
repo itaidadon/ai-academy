@@ -195,3 +195,12 @@ html[data-motion="reduce"] .sort-lift { transform: none !important; translate: n
 .lesson-diagram { margin: 1.25rem 0 1.5rem; max-width: 480px; }
 .lesson-diagram svg { display: block; width: 100%; height: auto; }
 .lesson-diagram figcaption { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.4; color: var(--muted-foreground); }
+
+/* First-visit intro (Brief #27): a 200ms fade between screens and the current dot widening. Both are
+   instant with reduced motion (device setting or Me page switch, via the rules above). */
+@keyframes intro-fade { from { opacity: 0; } to { opacity: 1; } }
+.intro-fade { animation: intro-fade 200ms var(--ease-out); }
+.intro-dot { transition: width 200ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .intro-fade { animation: none; } .intro-dot { transition: none; } }
+/* Intro titles get focus on each step (so screen readers start there); they aren't controls, so no ring. */
+.intro-title:focus-visible { box-shadow: none !important; }

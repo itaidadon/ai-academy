@@ -1,9 +1,9 @@
 "use client";
 
-import { AGE_LABEL } from "@/lib/age-gate";
+import { ageLabel } from "@/lib/age-gate";
 import { changeAge, useAgeStatus } from "@/lib/age-client";
 
-/** Footer line: "Age: 16 to 17 · Change". Change forgets the answer and asks again. */
+/** Footer line: "Age: 13 to 17 · Change" ("Not set" for an old "18+" save). Change forgets the answer and asks again. */
 export function FooterAge() {
   const status = useAgeStatus();
   if (status === "unknown" || status === "ask") return null;
@@ -14,8 +14,8 @@ export function FooterAge() {
       <span aria-hidden="true" className="hidden sm:inline">
         {" · "}
       </span>
-      {/* Keep "Age: 13 to 15" together. */}
-      <span className="whitespace-nowrap">Age: {AGE_LABEL[status]}</span>{" "}
+      {/* Keep "Age: 13 to 17" together. */}
+      <span className="whitespace-nowrap">Age: {ageLabel(status) ?? "Not set"}</span>{" "}
       <button
         type="button"
         onClick={() => {

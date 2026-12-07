@@ -3,41 +3,46 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart } from "lucide-react";
-import { AGE_CHOICES, isOpenPath, type AgeChoice } from "@/lib/age-gate";
-import { answerAge, useAgeStatus } from "@/lib/age-client";
+import { AGE_CHOICES, type AgeChoice } from "@/lib/age-gate";
+import { answerAge, useEntryView } from "@/lib/age-client";
+import { Onboarding, StopScreen, type FirstLesson } from "@/components/onboarding/onboarding";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PRODUCT_NAME } from "@/lib/brand";
 
 
 /**
- * First-visit age check. Until it's answered, the page content is hidden (see the inline script
- * and the `html[data-age="ask"]` rule in layout/globals.css) and this question shows instead.
+ * What shows before the page (lib/onboarding.ts): the first-visit intro (Brief #27), the age question
+ * alone (after "Change", or when this device has saved progress but no age answer), or nothing. Until
+ * the age is answered, the page content is hidden (see the inline script and the `html[data-age="ask"]`
+ * rule in layout/globals.css).
  */
-export function AgeGate() {
-  const status = useAgeStatus();
+export function AgeGate({ firstLesson }: { firstLesson: FirstLesson }) {
   const pathname = usePathname();
-  const open = isOpenPath(pathname);
-  const asking = status === "ask" && !open;
+  const view = useEntryView(pathname);
+  // Under 13 on this page: the stop screen. Leaving the page and coming back asks again (nothing kept).
+  const [stoppedAt, setStoppedAt] = React.useState<string | null>(null);
+  const showing = view === "intro" || view === "age";
 
   // Keep the "hide the page" switch in step with the answer.
   React.useEffect(() => {
-    if (status === "unknown") return;
-    document.documentElement.dataset.age = asking ? "ask" : "ok";
-  }, [asking, status]);
+    if (view === "unknown") return;
+    document.documentElement.dataset.age = showing ? "ask" : "ok";
+  }, [showing, view]);
 
-  if (!asking) return null;
-  // Keyed by page: leaving the refusal screen and coming back shows the question again (nothing kept).
-  return <GateBody key={pathname} />;
+  if (!showing) return null;
+  if (stoppedAt === pathname) return <StopScreen />;
+  const stop = () => setStoppedAt(pathname);
+  // Keyed by page, so each page starts on its own title.
+  if (view === "intro") return <Onboarding key={pathname} firstLesson={firstLesson} onUnder13={stop} />;
+  return <GateBody key={pathname} onUnder13={stop} />;
 }
 
-function GateBody() {
-  const [refused, setRefused] = React.useState(false);
+function GateBody({ onUnder13 }: { onUnder13: () => void }) {
   return (
     <div className="mx-auto max-w-[30rem] px-[var(--space-page)] pb-20 pt-6 sm:px-8 sm:pt-12">
-      {refused ? <Refusal /> : <Question onUnder13={() => setRefused(true)} />}
-      {!refused && <p className="mt-6 text-center text-sm text-muted-foreground">No account, no email, no ads.</p>}
+      <Question onUnder13={onUnder13} />
+      <p className="mt-6 text-center text-sm text-muted-foreground">No account, no email, no ads.</p>
     </div>
   );
 }
@@ -75,7 +80,7 @@ function Question({ onUnder13 }: { onUnder13: () => void }) {
         onSubmit={(e) => {
           e.preventDefault();
           if (!choice) return setHint(true);
-          // Under 13: everything the app saved on this device is deleted, then the refusal shows.
+          // Under 13: everything the app saved on this device is deleted, then the stop screen shows.
           const d = answerAge(choice);
           if (!d.ok) onUnder13();
         }}
@@ -112,25 +117,6 @@ function Question({ onUnder13 }: { onUnder13: () => void }) {
           Continue
         </Button>
       </form>
-    </section>
-  );
-}
-
-function Refusal() {
-  const heading = useFocusOnMount();
-  return (
-    <section aria-labelledby="refusal-title" className="rounded-lg border bg-retry-soft p-5 shadow-card sm:p-6">
-      <h1 id="refusal-title" ref={heading} tabIndex={-1} className="flex items-center gap-2 text-2xl font-extrabold">
-        <Heart aria-hidden="true" className="size-6 shrink-0 text-retry" /> Thanks for telling us
-      </h1>
-      <p className="mt-3">
-        {PRODUCT_NAME} is made for people aged 13 and older, so it isn&apos;t open to you yet. That&apos;s a rule to keep younger people
-        safe online. It&apos;s not about you.
-      </p>
-      <p className="mt-2">We didn&apos;t save your answer or anything else about you.</p>
-      <p className="mt-2">
-        Curious about AI? A parent, carer or teacher can help you find things made for your age. We&apos;d love to see you here when you&apos;re 13.
-      </p>
     </section>
   );
 }

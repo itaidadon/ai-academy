@@ -1,9 +1,10 @@
 "use client";
 // Browser side of the age check: one shared value that every component can follow.
 import * as React from "react";
-import { AGE_KEY, clearAppData, forgetAge, forgetEverything, readSavedAge, saveAge, type AgeDecision, type AgeRange } from "./age-gate";
+import { AGE_KEY, clearAppData, forgetAge, forgetEverything, readSavedAge, saveAge, type AgeDecision, type SavedAge } from "./age-gate";
+import { entryView, hasOtherAppData, type EntryView } from "./onboarding";
 
-export type AgeStatus = "unknown" | "ask" | AgeRange;
+export type AgeStatus = "unknown" | "ask" | SavedAge;
 
 /** Fired on window after "Clear my progress on this device", so in-memory stores (e.g. project 1) reload. */
 export const CLEARED_EVENT = "ai-academy:cleared";
@@ -48,6 +49,33 @@ function subscribe(l: () => void) {
   };
 }
 
+// In memory only (this tab, this visit): "Change" was pressed, or "Replay intro" is running.
+let changing = false;
+let replaying = false;
+
+/** What shows before the page: nothing, the intro, or the age question (see lib/onboarding.ts). */
+export function useEntryView(pathname: string): EntryView {
+  return React.useSyncExternalStore(
+    subscribe,
+    () => {
+      const s = storage();
+      return entryView({ age: readSavedAge(s), hasOtherData: hasOtherAppData(s), changing, replaying, pathname });
+    },
+    () => "unknown" as const
+  );
+}
+
+/** "Replay intro" on Me: the intro shows again. Progress stays as it is. */
+export function startReplay() {
+  replaying = true;
+  notify();
+}
+export function endReplay() {
+  if (!replaying) return;
+  replaying = false;
+  notify();
+}
+
 export function useAgeStatus(): AgeStatus {
   return React.useSyncExternalStore(
     subscribe,
@@ -59,7 +87,10 @@ export function useAgeStatus(): AgeStatus {
 /** Saves a 13+ answer. Under 13 stores nothing, and wipes anything the app saved here before. */
 export function answerAge(choice: string): AgeDecision {
   const d = saveAge(storage(), choice);
-  if (d.ok) notify();
+  if (d.ok) {
+    changing = false;
+    notify();
+  }
   else if (d.reason === "under-13") {
     forgetEverything(storage(), sessionStore());
     dropDeviceViewSettings();
@@ -70,6 +101,7 @@ export function answerAge(choice: string): AgeDecision {
 }
 
 export function changeAge() {
+  changing = true;
   forgetAge(storage());
   notify();
 }

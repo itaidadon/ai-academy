@@ -2,15 +2,16 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { BookOpen, Trophy } from "lucide-react";
+import { BookOpen, RotateCcw, Trophy } from "lucide-react";
 import { AvatarIcon, AVATAR_NAMES } from "@/components/me/avatars";
 import { saveProfile, setMotionReduced, useMotionReduced, useProfile } from "@/components/me/profile-client";
 import { ThemePicker } from "@/components/theme/theme-switch";
 import { ClearDeviceButton } from "@/components/age/clear-device-button";
 import { ProgressRing } from "@/components/rewards/progress-ring";
 import { Flame2 } from "@/components/rewards/flame";
-import { AGE_LABEL } from "@/lib/age-gate";
-import { changeAge, useAgeStatus } from "@/lib/age-client";
+import { ageLabel } from "@/lib/age-gate";
+import { changeAge, startReplay, useAgeStatus } from "@/lib/age-client";
+import { resetIntroDraft } from "@/components/onboarding/onboarding";
 import { useDoneLessons } from "@/lib/progress-client";
 import { useNow, useRewards } from "@/lib/rewards-client";
 import { earnedBadges, localIsoDate, totalPoints } from "@/lib/rewards";
@@ -48,6 +49,7 @@ export function MePage({ badgeIds, maxXp, vaultLessons }: { badgeIds: string[]; 
             <h2 id="me-you" className={h2}>You</h2>
             <NicknameField saved={nickname} ready={profile !== null} />
             <AvatarPicker />
+            <ReplayIntro />
           </section>
 
           <section aria-labelledby="me-app" className={card}>
@@ -260,14 +262,35 @@ function VaultLink({ vaultLessons }: { vaultLessons: number[] }) {
   );
 }
 
+/** Replay intro (Brief #27): the welcome steps again, from the top. Nothing saved changes until the end. */
+function ReplayIntro() {
+  return (
+    <div className="mt-1 flex flex-col gap-1.5 border-t pt-3.5">
+      <button
+        type="button"
+        onClick={() => {
+          resetIntroDraft();
+          startReplay();
+          window.scrollTo(0, 0);
+        }}
+        className="inline-flex min-h-12 items-center gap-2 self-start rounded-md border-[1.5px] border-line-strong px-5 font-bold hover:bg-surface-raised"
+      >
+        <RotateCcw aria-hidden="true" className="size-[18px]" /> Replay intro
+      </button>
+      <p className="text-[15px] text-muted-foreground">See the welcome steps again. Your progress stays as it is.</p>
+    </div>
+  );
+}
+
 function AgeRow() {
   const status = useAgeStatus();
+  // Saved = any answer, including an old "18+" (shown as "Not set", so the learner can pick a range).
   const known = status !== "unknown" && status !== "ask";
   return (
     <div className="flex min-h-12 items-center justify-between gap-3">
       <span className="flex flex-col">
         <span className="font-bold">Age range</span>
-        <span className="text-muted-foreground">{known ? AGE_LABEL[status] : "Not set"}</span>
+        <span className="text-muted-foreground">{(known && ageLabel(status)) || "Not set"}</span>
       </span>
       {known && (
         <button

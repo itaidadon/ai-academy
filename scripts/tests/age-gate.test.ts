@@ -45,11 +45,13 @@ const blocked = {
   },
 };
 
-eq("choices: four, in order", AGE_CHOICES.map((c) => c.value), ["under-13", "13-15", "16-17", "18+"]);
+eq("choices: four, in order (Brief #27)", AGE_CHOICES.map((c) => c.value), ["under-13", "13-17", "18-24", "25+"]);
+eq("choice labels", AGE_CHOICES.map((c) => c.label), ["Under 13", "13 to 17", "18 to 24", "25 or older"]);
 eq("check: under 13 refused", checkAge("under-13"), { ok: false, reason: "under-13" });
-eq("check: 13-15 / 16-17 / 18+ ok", ["13-15", "16-17", "18+"].map((c) => checkAge(c).ok), [true, true, true]);
+eq("check: 13-17 / 18-24 / 25+ ok", ["13-17", "18-24", "25+"].map((c) => checkAge(c).ok), [true, true, true]);
+eq("check: old brackets can no longer be picked", ["13-15", "16-17", "18+"].map((c) => checkAge(c).ok), [false, false, false]);
 eq("check: nothing picked or junk", [checkAge(null), checkAge(""), checkAge("12"), checkAge("18")].map((d) => d.ok), [false, false, false, false]);
-eq("isAgeRange: only the three ranges", ["13-15", "16-17", "18+", "under-13", "13"].map(isAgeRange), [true, true, true, false, false]);
+eq("isAgeRange: only the three ranges", ["13-17", "18-24", "25+", "13-15", "18+", "under-13", "13"].map(isAgeRange), [true, true, true, false, false, false, false]);
 
 {
   const s = new FakeStorage();
@@ -58,15 +60,15 @@ eq("isAgeRange: only the three ranges", ["13-15", "16-17", "18+", "under-13", "1
   eq("under 13: nothing written at all", [s.writes, s.m.size], [0, 0]);
   eq("under 13: still asks next time", readSavedAge(s), null);
   eq("no choice: nothing written", [saveAge(s, "").ok, s.writes], [false, 0]);
-  eq("13-15: saved", [saveAge(s, "13-15").ok, s.getItem(AGE_KEY)], [true, "13-15"]);
-  eq("13-15: not asked again", readSavedAge(s), "13-15");
-  eq("change: 18+ replaces it", [saveAge(s, "18+").ok, readSavedAge(s)], [true, "18+"]);
+  eq("13-17: saved", [saveAge(s, "13-17").ok, s.getItem(AGE_KEY)], [true, "13-17"]);
+  eq("13-17: not asked again", readSavedAge(s), "13-17");
+  eq("change: 25+ replaces it", [saveAge(s, "25+").ok, readSavedAge(s)], [true, "25+"]);
   forgetAge(s);
   eq("Change link: forgets, asks again", readSavedAge(s), null);
   s.setItem(AGE_KEY, "under-13");
   eq("tampered value: asks again", readSavedAge(s), null);
-  s.setItem(AGE_KEY, "16-17");
-  eq("under 13 after a saved 13+: saved value untouched", [saveAge(s, "under-13").ok, readSavedAge(s)], [false, "16-17"]);
+  s.setItem(AGE_KEY, "18-24");
+  eq("under 13 after a saved 13+: saved value untouched", [saveAge(s, "under-13").ok, readSavedAge(s)], [false, "18-24"]);
 }
 {
   const s = new FakeStorage();
@@ -81,7 +83,7 @@ eq("isAgeRange: only the three ranges", ["13-15", "16-17", "18+", "under-13", "1
   // Used the app as 16-17, saved project 1 work, then Change -> Under 13: everything goes.
   const local = new FakeStorage();
   const session = new FakeStorage();
-  saveAge(local, "16-17");
+  saveAge(local, "13-17");
   local.setItem("ai-academy:p1-scam-tester:v1", JSON.stringify({ rulesText: "free = 3" }));
   session.setItem("ai-academy:anything", "x");
   local.setItem("other-site-thing", "keep");
@@ -92,7 +94,7 @@ eq("isAgeRange: only the three ranges", ["13-15", "16-17", "18+", "under-13", "1
   eq("under 13 after Change: asked again next time", readSavedAge(local), null);
 }
 eq("forgetEverything: missing stores are fine", forgetEverything(null, null), 0);
-eq("blocked storage: never crashes", [readSavedAge(blocked), saveAge(blocked, "18+").ok, clearAppData(blocked), readSavedAge(null)], [null, true, 0, null]);
+eq("blocked storage: never crashes", [readSavedAge(blocked), saveAge(blocked, "25+").ok, clearAppData(blocked), readSavedAge(null)], [null, true, 0, null]);
 
 console.log(fails ? `\n${fails} FAILED` : "\nAll age-check tests passed.");
 process.exit(fails ? 1 : 0);

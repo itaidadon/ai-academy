@@ -101,7 +101,7 @@ eq("every requires points at an earlier (course order), published lesson", publi
 // --- Clear and under 13 remove finished lessons too (and so re-lock)
 {
   const s = new FakeStorage();
-  saveAge(s, "16-17");
+  saveAge(s, "13-17");
   markDone(s, 2);
   s.setItem("other-site:thing", "x");
   clearAppData(s);
@@ -112,7 +112,7 @@ eq("every requires points at an earlier (course order), published lesson", publi
 {
   const local = new FakeStorage();
   const session = new FakeStorage();
-  saveAge(local, "18+");
+  saveAge(local, "25+");
   markDone(local, 6);
   forgetEverything(local, session);
   eq("under 13: finished lessons gone", [local.getItem(LESSONS_DONE_KEY), readDone(local)], [null, []]);

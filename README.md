@@ -669,9 +669,18 @@ https://developers.cloudflare.com/bots/additional-configurations/managed-robots-
 
 ## Age check and privacy (beta: no accounts)
 
-- **First visit:** the app asks "How old are you?" (Under 13 / 13 to 15 / 16 to 17 / 18 or older) before showing anything
-  except `/privacy`. Under 13 gets a kind "not yet" screen: everything the app saved on the device is deleted
-  first (also after "Change"), and nothing is saved, so a reload asks again.
+- **First visit (Brief #27):** a fresh device gets a 7-screen intro instead of the old landing page: Welcome,
+  age (Under 13 / 13 to 17 / 18 to 24 / 25 or older), nickname, avatar, how it works, XP/streaks/badges,
+  what's free. It ends on "Start lesson 1.1" or "Go to Home". Nothing is saved until the last screen;
+  then the age range (and the nickname and avatar, if picked) is saved in this browser only. So a saved age
+  answer means "intro done": reloading goes to the page, never the intro. "Replay intro" on Me runs it again.
+  Rules: `lib/onboarding.ts`; screens: `components/onboarding/onboarding.tsx`.
+- **Existing learners** (an age answer saved before) never see the intro. Old brackets: `13-15` and `16-17`
+  become `13-17` (rewritten before paint); `18+` is kept and shows "Not set" on Me and in the footer, where
+  "Change" lets the learner pick 18 to 24 or 25 or older. A device with saved progress but no age answer
+  (or after "Change") gets just the age question, as before.
+- **Under 13** gets a kind "not yet" screen: everything the app saved on the device is deleted
+  first (also after "Change" or during a replay), and nothing is saved, so a reload asks again.
   13 and older: the age range is saved in this browser only (`ai-academy:age-range:v1`) and isn't asked again.
 - **Footer:** "Privacy" link, and "Age: … · Change" (forgets the answer and asks again).
 - **`/privacy`:** plain-words privacy page with a **Clear my progress on this device** button

@@ -8,15 +8,17 @@ import { FooterAge } from "@/components/age/footer-age";
 import { RewardsHost } from "@/components/rewards/rewards-host";
 import { rewardUnits } from "@/lib/units";
 import { allBadges } from "@/lib/rewards";
-import { AGE_KEY, OPEN_PATHS } from "@/lib/age-gate";
+import { ageHeadScript } from "@/lib/age-gate";
+import { getAllLessons } from "@/lib/lessons";
 import { APPLE_TOUCH_ICON, LOGO_MARK, PRODUCT_NAME } from "@/lib/brand";
 import { themeScript } from "@/lib/theme";
 import { courseNavScript } from "@/lib/course-nav";
 import { motionScript } from "@/lib/profile";
 
-// Runs before the page shows: if this device hasn't answered the age question, hide the content
-// so it doesn't flash before the question appears. /about and /privacy can always be read.
-const ageScript = `try{var a=localStorage.getItem(${JSON.stringify(AGE_KEY)}),p=location.pathname,o=${JSON.stringify(OPEN_PATHS)};if(["13-15","16-17","18+"].indexOf(a)<0&&!o.some(function(x){return p===x||p.indexOf(x+"/")===0}))document.documentElement.dataset.age="ask"}catch(e){}`;
+// Runs before the page shows: maps an old saved age bracket to the new ones, and if this device hasn't
+// answered the age question, hides the content so it doesn't flash before the intro or the question
+// appears. /about and /privacy can always be read. (lib/age-gate.ts)
+const ageScript = ageHeadScript();
 
 export const metadata: Metadata = {
   title: { default: PRODUCT_NAME, template: `%s · ${PRODUCT_NAME}` },
@@ -36,6 +38,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // Points and badges use the units on the site (hidden or unreleased units don't count yet).
   const units = rewardUnits();
+  // The intro's last screen offers lesson 1.1 (the first lesson in course order).
+  const l1 = getAllLessons().find((l) => l.label === "1.1") ?? getAllLessons().find((l) => l.seq === 1)!;
+  const firstLesson = { href: `/lessons/${l1.slug}`, title: l1.title, minutes: l1.minutes };
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -52,7 +57,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         <SiteHeader />
-        <AgeGate />
+        <AgeGate firstLesson={firstLesson} />
         <RewardsHost units={units} badges={allBadges(units)} />
         <div id="site-content">
           <main id="main" className="mx-auto max-w-5xl px-[var(--space-page)] pb-16 pt-6 sm:px-8 sm:pt-10">

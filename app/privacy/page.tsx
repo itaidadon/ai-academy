@@ -18,14 +18,14 @@ export default function PrivacyPage() {
       <h2 className="mt-8 text-xl font-bold">No account, no real name, no email</h2>
       <p>
         You don&apos;t sign up for anything. The app never asks for your real name or email address, and there&apos;s no
-        account to make. You can pick a nickname on the Me page if you like. Don&apos;t use your real name. It stays on this
+        account to make. You can pick a nickname in the intro or on the Me page if you like. Don&apos;t use your real name. It stays on this
         device.
       </p>
 
       <h2 className="mt-8 text-xl font-bold">What&apos;s saved, and where</h2>
       <ul>
         <li>
-          <strong>Your age range</strong> (13 to 15, 16 to 17, or 18 or older), so we don&apos;t ask every time.
+          <strong>Your age range</strong> (13 to 17, 18 to 24, or 25 or older), so we don&apos;t ask every time.
         </li>
         <li>
           <strong>Which lessons you&apos;ve finished</strong> (a lesson is finished when you get all its quiz questions
@@ -47,7 +47,7 @@ export default function PrivacyPage() {
           <strong>Your course map unit list</strong> (open or collapsed, on wider screens), only if you change it.
         </li>
         <li>
-          <strong>Your nickname and avatar</strong>, only if you pick them on the Me page.
+          <strong>Your nickname and avatar</strong>, only if you pick them in the intro or on the Me page.
         </li>
       </ul>
       <p>

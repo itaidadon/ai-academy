@@ -1,21 +1,47 @@
 // Age check on first visit. Pure logic (storage is passed in), so it can be unit-tested.
 // - Under 13: a kind refusal, and nothing is stored anywhere.
 // - 13 and older: the age range is saved in this browser only, so we don't ask again.
+// Brackets (Itai, Dec 7, Brief #27): Under 13 / 13 to 17 / 18 to 24 / 25 or older.
+// Older saves: "13-15" and "16-17" become "13-17"; "18+" is kept (the learner is 13 or older, so
+// they're never asked again by surprise) but shows "Not set" on Me, where they can pick 18-24 or 25+.
 
-export type AgeChoice = "under-13" | "13-15" | "16-17" | "18+";
+export type AgeChoice = "under-13" | "13-17" | "18-24" | "25+";
 export type AgeRange = Exclude<AgeChoice, "under-13">;
+/** An answer saved before Brief #27 that has no new bracket: 13 or older, range not set. */
+export type LegacyAdult = "18+";
+/** What can be saved on this device: a range, or the old "18+". */
+export type SavedAge = AgeRange | LegacyAdult;
 
 export const AGE_CHOICES: { value: AgeChoice; label: string }[] = [
   { value: "under-13", label: "Under 13" },
-  { value: "13-15", label: "13 to 15" },
-  { value: "16-17", label: "16 to 17" },
-  { value: "18+", label: "18 or older" },
+  { value: "13-17", label: "13 to 17" },
+  { value: "18-24", label: "18 to 24" },
+  { value: "25+", label: "25 or older" },
 ];
 
-export const AGE_LABEL: Record<AgeRange, string> = { "13-15": "13 to 15", "16-17": "16 to 17", "18+": "18 or older" };
+export const AGE_LABEL: Record<AgeRange, string> = { "13-17": "13 to 17", "18-24": "18 to 24", "25+": "25 or older" };
+
+/** The words for a saved answer, or null for "Not set" (no answer, or the old "18+"). */
+export function ageLabel(v: SavedAge | null | undefined): string | null {
+  return v && isAgeRange(v) ? AGE_LABEL[v] : null;
+}
+
+/** Old saved values that map straight onto a new bracket. */
+export const LEGACY_AGE_MAP: Record<string, AgeRange> = { "13-15": "13-17", "16-17": "13-17" };
+export const LEGACY_ADULT: LegacyAdult = "18+";
 
 /** Saved in localStorage (this device only). */
 export const AGE_KEY = "ai-academy:age-range:v1";
+/**
+ * Runs in <head> before the page shows (app/layout.tsx): maps an old saved bracket to the new one,
+ * then, if this device hasn't answered the age question, hides the content so it doesn't flash before
+ * the intro or the question appears. /about and /privacy can always be read.
+ */
+export function ageHeadScript(): string {
+  const ok = [...ALLOWED, LEGACY_ADULT];
+  return `try{var k=${JSON.stringify(AGE_KEY)},m=${JSON.stringify(LEGACY_AGE_MAP)},a=localStorage.getItem(k),p=location.pathname,o=${JSON.stringify(OPEN_PATHS)};if(a&&Object.prototype.hasOwnProperty.call(m,a)){a=m[a];localStorage.setItem(k,a)}if(${JSON.stringify(ok)}.indexOf(a)<0&&!o.some(function(x){return p===x||p.indexOf(x+"/")===0}))document.documentElement.dataset.age="ask"}catch(e){}`;
+}
+
 /**
  * Pages anyone can read without answering the age question: what the app is, and what it stores.
  * Every other page (all course content) stays behind it.
@@ -26,7 +52,7 @@ export const isOpenPath = (p: string) => OPEN_PATHS.some((o) => p === o || p.sta
 /** Every key the app saves starts with this. "Clear my progress on this device" removes them all. */
 export const APP_PREFIX = "ai-academy:";
 
-const ALLOWED: readonly AgeRange[] = ["13-15", "16-17", "18+"];
+const ALLOWED: readonly AgeRange[] = ["13-17", "18-24", "25+"];
 
 export function isAgeRange(v: unknown): v is AgeRange {
   return typeof v === "string" && (ALLOWED as readonly string[]).includes(v);
@@ -42,14 +68,35 @@ export function checkAge(choice: string | null | undefined): AgeDecision {
 
 type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
-/** The saved age range, or null if we should ask. Anything odd in storage counts as "ask". */
-export function readSavedAge(s: StorageLike | null): AgeRange | null {
+/** Turns any stored value into what it means now (old brackets mapped), or null for "ask". */
+export function normalizeSavedAge(v: unknown): SavedAge | null {
+  if (isAgeRange(v)) return v;
+  if (typeof v === "string" && Object.hasOwn(LEGACY_AGE_MAP, v)) return LEGACY_AGE_MAP[v];
+  if (v === LEGACY_ADULT) return LEGACY_ADULT;
+  return null;
+}
+
+/** The saved age answer, or null if we should ask. Anything odd in storage counts as "ask". */
+export function readSavedAge(s: StorageLike | null): SavedAge | null {
   try {
-    const v = s?.getItem(AGE_KEY);
-    return isAgeRange(v) ? v : null;
+    return normalizeSavedAge(s?.getItem(AGE_KEY));
   } catch {
     return null;
   }
+}
+
+/** Rewrites an old "13-15" / "16-17" save as "13-17". Returns true if it changed something. */
+export function migrateSavedAge(s: StorageLike | null): boolean {
+  try {
+    const v = s?.getItem(AGE_KEY);
+    if (typeof v === "string" && Object.hasOwn(LEGACY_AGE_MAP, v)) {
+      s?.setItem(AGE_KEY, LEGACY_AGE_MAP[v]);
+      return true;
+    }
+  } catch {
+    /* blocked storage */
+  }
+  return false;
 }
 
 /** Saves 13+ answers. Never writes anything for under 13 (or a missing answer). */
