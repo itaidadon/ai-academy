@@ -65,6 +65,11 @@ export function useEntryView(pathname: string): EntryView {
   );
 }
 
+/** True while "Replay intro" is running (this tab only). */
+export function useReplaying(): boolean {
+  return React.useSyncExternalStore(subscribe, () => replaying, () => false);
+}
+
 /** "Replay intro" on Me: the intro shows again. Progress stays as it is. */
 export function startReplay() {
   replaying = true;

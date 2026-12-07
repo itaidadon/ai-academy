@@ -38,7 +38,7 @@ with sync_playwright() as p:
         t = f"@{W}"
         ctx = b.new_context(viewport={"width": W, "height": H}); pg = ctx.new_page(); errs = []
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)))
-        go(pg, B + "/"); pg.get_by_label("16 to 17").check(); pg.get_by_role("button", name=re.compile("Continue", re.I)).click(); pg.wait_for_timeout(300)
+        go(pg, B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','13-17')"); go(pg, B + "/")  # Brief #27: a fresh device gets the intro
         # --- Continue: fresh device
         c = cont(pg)
         check(f"{t} fresh: 'Start: 1.1 {L[1]['title']}'", c.inner_text().strip() == f"Start: 1.1 {L[1]['title']}" and c.get_attribute("href") == f"/lessons/{L[1]['slug']}")

@@ -16,11 +16,14 @@ with sync_playwright() as p:
         ctx = b.new_context(viewport={"width": W, "height": 900}); pg = ctx.new_page(); errs = []
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         pg.goto(B + "/"); pg.wait_for_load_state("networkidle")
-        check(f"@{W} age question names the product", f"{NAME} is for people aged 13 and older" in pg.locator("body").inner_text())
+        # Brief #27: a fresh device gets the intro; its welcome, age and stop screens name the product.
+        check(f"@{W} intro welcome names the product", f"{NAME} teaches how AI works" in pg.locator("body").inner_text())
         check(f"@{W} tab title", pg.title() == NAME)
+        pg.get_by_role("button", name="Start", exact=True).click(); pg.wait_for_timeout(300)
+        check(f"@{W} age question names the product", f"{NAME} is for people aged 13 and older" in pg.locator("body").inner_text())
         pg.get_by_label("Under 13").check(); pg.get_by_role("button", name=re.compile("Continue", re.I)).click(); pg.wait_for_timeout(300)
-        check(f"@{W} under-13 screen names the product", f"{NAME} is made for people aged 13 and older" in pg.locator("body").inner_text())
-        pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','16-17')")
+        check(f"@{W} under-13 screen names the product", f"{NAME} is for people 13 and older, so it's not open to you yet." in pg.locator("body").inner_text())
+        pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','13-17')")
         for path in PAGES:
             pg.goto(B + path); pg.wait_for_load_state("networkidle")
             txt = pg.locator("body").inner_text() + " " + pg.title()

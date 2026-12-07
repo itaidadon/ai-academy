@@ -20,7 +20,7 @@ with sync_playwright() as p:
             ctx = b.new_context(viewport={"width": W, "height": H}, color_scheme=scheme, timezone_id="America/Los_Angeles"); pg = ctx.new_page(); errs = []
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.clock.set_fixed_time("2026-12-02T18:00:00Z")
-            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+')")
+            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+')")
             pg.goto(B + "/"); pg.wait_for_timeout(400)
             up = pg.locator("section[aria-labelledby=up-next-title]")
             check(f"{t} h1 'Understand AI by trying it.'", pg.get_by_role("heading", level=1).inner_text().replace("\n", " ").strip() == "Understand AI by trying it.")

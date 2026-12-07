@@ -25,7 +25,7 @@ with sync_playwright() as p:
             t = f"@{W}x{H} {scheme}"
             ctx = b.new_context(viewport={"width": W, "height": H}, color_scheme=scheme); pg = ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+'); localStorage.setItem('ai-academy:lessons-done:v1','[1]'); localStorage.setItem('ai-academy:rewards:v1', JSON.stringify({earned: {'lesson:1':'2026-12-01','badge:first-step':'2026-12-01'}}))")
+            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+'); localStorage.setItem('ai-academy:lessons-done:v1','[1]'); localStorage.setItem('ai-academy:rewards:v1', JSON.stringify({earned: {'lesson:1':'2026-12-01','badge:first-step':'2026-12-01'}}))")
             answer(pg, 2)
             d = pg.locator("dialog[open]"); expect(d).to_be_visible()
             cv = d.locator("canvas")
@@ -51,14 +51,14 @@ with sync_playwright() as p:
             ctx.close()
         # Badge: bigger burst (1.8 ends unit 1 -> How AI learns)
         ctx = b.new_context(viewport={"width": 375, "height": 812}, color_scheme=scheme); pg = ctx.new_page()
-        pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+'); localStorage.setItem('ai-academy:lessons-done:v1','[1,2,3,4,5,6,7]'); localStorage.setItem('ai-academy:rewards:v1', JSON.stringify({earned: {}}))")
+        pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+'); localStorage.setItem('ai-academy:lessons-done:v1','[1,2,3,4,5,6,7]'); localStorage.setItem('ai-academy:rewards:v1', JSON.stringify({earned: {}}))")
         answer(pg, 8); pg.wait_for_timeout(150)
         cv = pg.locator("dialog[open] canvas")
         check(f"@375 {scheme} badge earned: bigger burst ({cv.get_attribute('data-pieces')} pieces)", int(cv.get_attribute("data-pieces") or 0) > 80)
         ctx.close()
         # Reduced motion: no confetti at all
         ctx = b.new_context(viewport={"width": 375, "height": 812}, color_scheme=scheme, reduced_motion="reduce"); pg = ctx.new_page()
-        pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+'); localStorage.setItem('ai-academy:lessons-done:v1','[1]')")
+        pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+'); localStorage.setItem('ai-academy:lessons-done:v1','[1]')")
         answer(pg, 2); pg.wait_for_timeout(200)
         cv = pg.locator("dialog[open] canvas")
         check(f"@375 {scheme} reduced motion: no confetti", cv.get_attribute("data-confetti") == "off" and cv.get_attribute("hidden") is not None)

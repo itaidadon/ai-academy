@@ -25,7 +25,7 @@ with sync_playwright() as p:
             ctx = b.new_context(viewport={"width": W, "height": H}, color_scheme=scheme); ctx.add_init_script("window.__AIA_SEED = 42")
             pg = ctx.new_page(); errs = []
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+'); localStorage.setItem('ai-academy:lessons-done:v1', JSON.stringify([...Array(40).keys()].map(i => i + 1)))")
+            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+'); localStorage.setItem('ai-academy:lessons-done:v1', JSON.stringify([...Array(40).keys()].map(i => i + 1)))")
             # (1) Build a sentence: add the top word every step
             for l, w in CHAINS:
                 pg.goto(B + f"/lessons/{l['slug']}"); pg.wait_for_timeout(400)

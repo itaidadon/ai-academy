@@ -92,6 +92,8 @@ eq("7 steps", INTRO_STEPS, 7);
   session.setItem("ai-academy:lesson-end-shown", "1");
   s.setItem("other-site", "keep");
   eq("replay: intro shows even with an age saved", load(s, "/me", { replaying: true }).view, "intro");
+  eq("replay: /privacy and /about still readable (QA fix 1)", [load(s, "/privacy", { replaying: true }).view, load(s, "/about", { replaying: true }).view, load(s, "/privacy/x", { replaying: true }).view], ["none", "none", "none"]);
+  eq("replay ended (Back on screen 1): page shows again", load(s, "/me", { replaying: false }).view, "none");
   saveAge(s, "under-13");
   forgetEverything(s, session);
   eq("replay then under 13: all app data removed, other sites kept", [[...s.m.keys()], session.m.size], [["other-site"], 0]);

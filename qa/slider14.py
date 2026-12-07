@@ -20,7 +20,7 @@ with sync_playwright() as p:
             t = f"@{W} {scheme}"
             ctx = b.new_context(viewport={"width": W, "height": H}, color_scheme=scheme); pg = ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+'); localStorage.setItem('ai-academy:lessons-done:v1','[1,2,3]')")
+            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+'); localStorage.setItem('ai-academy:lessons-done:v1','[1,2,3]')")
             pg.goto(B + f"/lessons/{L[4]['slug']}"); pg.wait_for_timeout(500)
             sec = pg.locator("section", has=pg.locator("input[type=range]")).first
             txt = sec.inner_text()

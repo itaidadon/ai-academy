@@ -18,7 +18,7 @@ with sync_playwright() as p:
             t = f"{scheme}@{W}"
             ctx = b.new_context(viewport={"width": W, "height": H}, color_scheme=scheme); pg = ctx.new_page(); errs = []
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','16-17')")
+            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','13-17')")
             pg.goto(B + "/"); pg.wait_for_timeout(400)
             me = pg.locator("header").get_by_role("link", name="Me", exact=True)
             bb = me.bounding_box()
@@ -77,7 +77,7 @@ with sync_playwright() as p:
             prog = pg.get_by_role("region", name="Progress at a glance", exact=True)
             check(f"{t} rings: XP, streak, badges; links to My builds and Vault", prog.get_by_text("XP", exact=True).count() == 1 and prog.get_by_text(re.compile(r"day streak")).count() == 1 and prog.get_by_role("link", name="My builds").count() == 1 and prog.get_by_role("link", name=re.compile(r"^Vault · [0-9]+.[0-9]+")).count() == 1)
             data = pg.get_by_role("region", name="Your data", exact=True)
-            check(f"{t} age range shown with Change", "16 to 17" in data.inner_text() and data.get_by_role("button", name=re.compile("Change")).count() == 1)
+            check(f"{t} age range shown with Change", "13 to 17" in data.inner_text() and data.get_by_role("button", name=re.compile("Change")).count() == 1)
             check(f"{t} Privacy link", data.get_by_role("link", name="Privacy: what we save and why").get_attribute("href") == "/privacy")
             small = pg.evaluate("""[...document.querySelectorAll('main a, main button, main input:not([type=radio])')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height < 44 }).map(e => e.outerHTML.slice(0, 80))""")
             check(f"{t} every control 44px+ {small}", not small)

@@ -45,7 +45,7 @@ with sync_playwright() as p:
         ctx, pg = new(b, W); errs = []
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         at(pg, noon("2026-12-01"))  # Tuesday
-        go(pg, "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','16-17')")
+        go(pg, "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','13-17')")
         quiz(pg, 1)
         check(f"{t} Tue Dec 1, first lesson: '10 XP · 1 badge · 1-day streak'", home_line(pg) == "10 XP · 1 badge · 1-day streak")
         check(f"{t} skip shown gently", "Missed a day? You get one free skip each week." in pg.locator("section[aria-label='Day streak']").inner_text())
@@ -91,7 +91,7 @@ with sync_playwright() as p:
 
         # --- Time zones: Dec 1 23:00 California, then 8 hours later in Tokyo (already Dec 3 there)
         ctx, pg = new(b, W, "America/Los_Angeles")
-        at(pg, utc("2026-12-02T07:00:00Z")); go(pg, "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+')")
+        at(pg, utc("2026-12-02T07:00:00Z")); go(pg, "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+')")
         quiz(pg, 1); state = ctx.storage_state(); ctx.close()
         ctx, pg = new(b, W, "Asia/Tokyo", state)
         at(pg, utc("2026-12-02T15:00:00Z")); quiz(pg, 1)

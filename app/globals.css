@@ -85,6 +85,9 @@
     outline-offset: 2px;
     box-shadow: var(--ring-focus) !important;
   }
+  /* Intro titles get focus on each step (so screen readers start there); they aren't controls, so no
+     ring. In this layer and after the rule above: a layered !important beats an unlayered one. */
+  .intro-title:focus-visible { box-shadow: none !important; }
 
   /* Meaningful borders (form controls) use line-strong: 3:1 or better on every surface. */
   input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), textarea, select { border-color: var(--line-strong); }
@@ -202,5 +205,3 @@ html[data-motion="reduce"] .sort-lift { transform: none !important; translate: n
 .intro-fade { animation: intro-fade 200ms var(--ease-out); }
 .intro-dot { transition: width 200ms var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .intro-fade { animation: none; } .intro-dot { transition: none; } }
-/* Intro titles get focus on each step (so screen readers start there); they aren't controls, so no ring. */
-.intro-title:focus-visible { box-shadow: none !important; }

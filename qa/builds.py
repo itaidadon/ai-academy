@@ -23,7 +23,7 @@ with sync_playwright() as p:
             t = f"@{W} {scheme}"
             ctx = b.new_context(viewport={"width": W, "height": H}, color_scheme=scheme); pg = ctx.new_page(); errs = []
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+')")
+            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+')")
             pg.goto(B + "/builds"); pg.wait_for_timeout(400)
             check(f"{t} h1 My builds, noindex", pg.get_by_role("heading", level=1).inner_text() == "My builds" and "noindex" in (pg.locator("meta[name=robots]").get_attribute("content") or ""))
             stats = pg.locator("#main ul").first.inner_text()

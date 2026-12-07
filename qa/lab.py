@@ -18,7 +18,7 @@ with sync_playwright() as p:
             t = f"@{W} {scheme}"
             ctx = b.new_context(viewport={"width": W, "height": H}, color_scheme=scheme, permissions=["clipboard-read", "clipboard-write"]); pg = ctx.new_page(); errs = []
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+')")
+            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+')")
             pg.goto(B + "/"); pg.wait_for_timeout(300)
             check(f"{t} new learner: home lab card previews /lab/build-with-chatgpt", pg.get_by_role("link", name=re.compile("^Preview the lab")).get_attribute("href") == "/lab/build-with-chatgpt")
             pg.goto(B + "/lab/build-with-chatgpt"); pg.wait_for_timeout(400)

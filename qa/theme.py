@@ -22,7 +22,7 @@ with sync_playwright() as p:
             t = f"@{W} device {device}"
             ctx = b.new_context(viewport={"width": W, "height": H}, color_scheme=device); pg = ctx.new_page(); errs = []
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+')")
+            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+')")
             pg.goto(B + "/me"); pg.wait_for_timeout(400)
             check(f"{t} no pick: follows the device, nothing saved, 'Device' checked", bg(pg) == BG[device] and pg.evaluate(f"localStorage.getItem('{K}')") is None and pg.evaluate("document.documentElement.dataset.theme") is None and pressed(pg) == ["Device"])
             sw = opt(pg, other.title())

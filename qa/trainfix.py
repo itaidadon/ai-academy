@@ -19,7 +19,7 @@ with sync_playwright() as p:
             t = f"@{W} {scheme}"
             ctx = b.new_context(viewport={"width": W, "height": H}, color_scheme=scheme, reduced_motion="reduce"); pg = ctx.new_page(); errs = []
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+'); localStorage.setItem('ai-academy:lessons-done:v1', JSON.stringify(Array.from({length: 26}, (_, i) => i + 1)))")
+            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+'); localStorage.setItem('ai-academy:lessons-done:v1', JSON.stringify(Array.from({length: 26}, (_, i) => i + 1)))")
             for n in LESSONS:
                 w = tt(n); lab = {l["key"]: l["label"] for l in w["labels"]}
                 sec = lambda: pg.locator("section", has=pg.locator("h3", has_text="1. Label the training cards")).first

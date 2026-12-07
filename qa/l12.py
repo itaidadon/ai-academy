@@ -13,8 +13,7 @@ with sync_playwright() as p:
     for W,H in [(375,812),(1280,900)]:
         ctx=b.new_context(viewport={"width":W,"height":H}); page=ctx.new_page(); errs=[]
         page.on("console",lambda m: errs.append(m.text) if m.type=="error" else None); page.on("pageerror",lambda e: errs.append(str(e)))
-        page.goto(BASE+"/"); page.wait_for_load_state("networkidle")
-        page.get_by_label("16 to 17").check(); page.get_by_role("button",name=re.compile("Continue",re.I)).first.click(); page.wait_for_timeout(300)
+        page.goto(BASE+"/privacy"); page.evaluate("localStorage.setItem('ai-academy:age-range:v1','13-17')")  # answered before (Brief #27: a fresh device gets the intro)
         page.goto(f"{BASE}/lessons/{L[12]['slug']}"); page.wait_for_load_state("networkidle")
         page.locator("details").evaluate_all("ds => ds.forEach(d => d.open = true)")
         t=page.locator("main").inner_text()

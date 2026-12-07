@@ -21,7 +21,7 @@ def page(b, scheme, W, H, T=None, speed=None, motion="no-preference"):
     if speed: ctx.add_init_script(f"window.__AIA_ROOM_SPEED = {speed}")
     pg = ctx.new_page(); errs = []
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+')")
+    pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+')")
     pg.goto(B + f"/lessons/{L[8]['slug']}"); pg.wait_for_timeout(700)
     return ctx, pg, errs
 check(f"lesson 08's timeline uses scene: room, 3 events ({[e['time'] for e in EVENTS]})", W8["scene"] == "room" and [e["time"] for e in EVENTS] == ["2am", "1pm", "2pm"])

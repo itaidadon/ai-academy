@@ -13,7 +13,7 @@ def check(n, c): res.append((n, bool(c))); print(("PASS " if c else "FAIL ") + n
 RATIO = """(el) => { const p = (c) => c.match(/[\\d.]+/g).slice(0,3).map(Number); const lum = (c) => { const v = p(c).map(x => x/255).map(x => x <= 0.03928 ? x/12.92 : ((x+0.055)/1.055)**2.4); return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]; };
   let bg = el; while (bg && getComputedStyle(bg).backgroundColor.match(/rgba\\(0, 0, 0, 0\\)|transparent/)) bg = bg.parentElement;
   const a = lum(getComputedStyle(el).color), b = lum(getComputedStyle(bg || document.body).backgroundColor); return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05); }"""
-SEED = "localStorage.setItem('ai-academy:age-range:v1','18+');localStorage.setItem('ai-academy:lessons-done:v1','[1,2,3,4]');localStorage.setItem('ai-academy:rewards:v1', JSON.stringify({earned:{'lesson:1':'2026-11-30','badge:first-step':'2026-11-30'}, streak:{count:3,best:3,lastDay:'2026-12-01',lastAt:Date.parse('2026-12-01T20:00:00Z'),freezes:1,freezeWeek:'2026-11-30'}}))"
+SEED = "localStorage.setItem('ai-academy:age-range:v1','25+');localStorage.setItem('ai-academy:lessons-done:v1','[1,2,3,4]');localStorage.setItem('ai-academy:rewards:v1', JSON.stringify({earned:{'lesson:1':'2026-11-30','badge:first-step':'2026-11-30'}, streak:{count:3,best:3,lastDay:'2026-12-01',lastAt:Date.parse('2026-12-01T20:00:00Z'),freezes:1,freezeWeek:'2026-11-30'}}))"
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
     for scheme in ["dark", "light"]:

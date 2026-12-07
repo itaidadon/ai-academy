@@ -25,20 +25,22 @@ with sync_playwright() as p:
         check(f"@{W} /about: nothing saved on the device", pg.evaluate("Object.keys(localStorage)") == [])
         w = pg.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"); check(f"@{W} /about: no sideways scroll {w}", w[0] <= w[1])
         if W == 375: pg.screenshot(path=SHOTS_DIR + "/about-375.png", full_page=True)
-        # Every other page keeps the age question
+        # Every other page shows the first-visit intro (Brief #27) with the page hidden
         for path in GATED:
             pg.goto(B + path); pg.wait_for_load_state("networkidle")
             hidden = pg.evaluate("getComputedStyle(document.getElementById('site-content')).display === 'none' || document.documentElement.dataset.age === 'ask'")
-            check(f"@{W} {path}: age question shown, page hidden", pg.get_by_role("heading", name="Welcome! How old are you?").is_visible() and hidden)
-        # Age question links to /about; footer links to it
+            check(f"@{W} {path}: intro shown, page hidden", pg.get_by_role("heading", name="Learn how AI works").is_visible() and hidden)
+        # The intro's age screen links to /privacy, and it opens without answering; footer links About
         pg.goto(B + "/"); pg.wait_for_load_state("networkidle")
-        link = pg.get_by_role("link", name=f"What is {NAME}?")
-        check(f"@{W} age question links 'What is {NAME}?' to /about", link.get_attribute("href") == "/about")
-        link.click(); pg.wait_for_url(re.compile("/about$"))
-        check(f"@{W} ...and it opens without answering", pg.get_by_role("heading", level=1).inner_text() == f"About {NAME}")
+        pg.get_by_role("button", name="Start", exact=True).click(); pg.wait_for_timeout(300)
+        link = pg.get_by_role("link", name="Privacy: what we save and why")
+        check(f"@{W} intro age screen links to /privacy", link.get_attribute("href") == "/privacy")
+        link.click(); pg.wait_for_url(re.compile("/privacy$")); pg.wait_for_timeout(300)
+        check(f"@{W} ...and it opens without answering", pg.get_by_role("heading", level=1).inner_text() == "Privacy" and pg.evaluate("Object.keys(localStorage)") == [])
+        pg.goto(B + "/about"); pg.wait_for_load_state("networkidle")
         check(f"@{W} footer links About", pg.locator("footer").get_by_role("link", name="About").get_attribute("href") == "/about")
         # noindex on course pages (after answering)
-        pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+')")
+        pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+')")
         for path in NOINDEX:
             pg.goto(B + path); pg.wait_for_load_state("networkidle")
             check(f"@{W} {path}: noindex", "noindex" in (pg.locator("meta[name=robots]").get_attribute("content") or ""))

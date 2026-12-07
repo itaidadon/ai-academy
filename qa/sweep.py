@@ -34,7 +34,7 @@ with sync_playwright() as p:
             ctx = b.new_context(viewport={"width": W, "height": 900}, color_scheme=scheme); pg = ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
             earlier = [x for x in COURSE if x < n]
-            pg.goto(B + "/privacy"); pg.evaluate(f"localStorage.setItem('ai-academy:age-range:v1','18+'); localStorage.setItem('ai-academy:lessons-done:v1', '{json.dumps(earlier)}'); localStorage.setItem('ai-academy:rewards:v1', JSON.stringify({{earned: Object.fromEntries({json.dumps(earlier)}.map(x => ['lesson:' + x, '2026-12-01']).concat([['badge:first-step','2026-12-01']]))}}))")
+            pg.goto(B + "/privacy"); pg.evaluate(f"localStorage.setItem('ai-academy:age-range:v1','25+'); localStorage.setItem('ai-academy:lessons-done:v1', '{json.dumps(earlier)}'); localStorage.setItem('ai-academy:rewards:v1', JSON.stringify({{earned: Object.fromEntries({json.dumps(earlier)}.map(x => ['lesson:' + x, '2026-12-01']).concat([['badge:first-step','2026-12-01']]))}}))")
             pg.goto(B + f"/lessons/{L[n]['slug']}"); pg.wait_for_load_state("networkidle")
             if n == 4:
                 sl = pg.locator("input[type=range]").first; sl.focus()
@@ -51,7 +51,7 @@ with sync_playwright() as p:
     # Itai's live state (12:14): 1.1-1.3 and 1.5 done, 1.4 not. Answer Q3 "training" (wrong), Try again, then "The test data."
     for W in (375, 1280):
         ctx = b.new_context(viewport={"width": W, "height": 900}); pg = ctx.new_page()
-        pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+'); localStorage.setItem('ai-academy:lessons-done:v1','[1,2,3,5]'); localStorage.setItem('ai-academy:rewards:v1', JSON.stringify({earned: {'lesson:1':'2026-12-02','lesson:2':'2026-12-02','lesson:3':'2026-12-02','lesson:5':'2026-12-02','badge:first-step':'2026-12-02'}}))")
+        pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+'); localStorage.setItem('ai-academy:lessons-done:v1','[1,2,3,5]'); localStorage.setItem('ai-academy:rewards:v1', JSON.stringify({earned: {'lesson:1':'2026-12-02','lesson:2':'2026-12-02','lesson:3':'2026-12-02','lesson:5':'2026-12-02','badge:first-step':'2026-12-02'}}))")
         pg.goto(B + f"/lessons/{L[4]['slug']}"); pg.wait_for_load_state("networkidle")
         q = pg.locator("section[aria-labelledby=quiz-title]"); items = q.locator("ol > li")
         _rq = q.get_by_role("button", name="Try the quiz again"); _rq.count() and _rq.click()  # Brief #26: done lessons open in review
@@ -78,7 +78,7 @@ with sync_playwright() as p:
     # If the sheet can't open (old browser), the toast still says what was earned.
     ctx = b.new_context(viewport={"width": 375, "height": 812}); pg = ctx.new_page()
     pg.add_init_script("HTMLDialogElement.prototype.showModal = function () { throw new Error('no modal'); }; Object.defineProperty(HTMLDialogElement.prototype, 'open', { get() { return false; }, set() {} });")
-    pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+'); localStorage.setItem('ai-academy:lessons-done:v1','[1,2,3]'); localStorage.setItem('ai-academy:rewards:v1', JSON.stringify({earned: {}}))")
+    pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+'); localStorage.setItem('ai-academy:lessons-done:v1','[1,2,3]'); localStorage.setItem('ai-academy:rewards:v1', JSON.stringify({earned: {}}))")
     pg.goto(B + f"/lessons/{L[4]['slug']}"); pg.wait_for_load_state("networkidle"); answer(pg, 4); pg.wait_for_timeout(800)
     check("no modal dialogs (old browser): the toast says 'Lesson done · +10 XP' instead", "Lesson done · +10 XP" in pg.locator("div.fixed [role=status]").inner_text())
     ctx.close()

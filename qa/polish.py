@@ -25,12 +25,12 @@ with sync_playwright() as p:
         errors = []
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(BASE + "/privacy"); page.evaluate("localStorage.setItem('ai-academy:age-range:v1','13-17')")  # Brief #27: a fresh device gets the intro
         page.goto(BASE + "/"); page.wait_for_load_state("networkidle")
-        page.get_by_label("13 to 15").check(); page.get_by_role("button", name=re.compile("Continue", re.I)).first.click(); page.wait_for_timeout(300)
         # Footer age label on one line
         age = page.locator("footer span.whitespace-nowrap")
         bx = age.bounding_box(); lh = float(age.evaluate("e => parseFloat(getComputedStyle(e).lineHeight)"))
-        check(f"{tag} footer: 'Age: 13 to 15' on one line (h={bx['height']:.0f}, lh={lh:.0f})", age.inner_text() == "Age: 13 to 15" and bx["height"] < lh * 1.5)
+        check(f"{tag} footer: 'Age: 13 to 17' on one line (h={bx['height']:.0f}, lh={lh:.0f})", age.inner_text() == "Age: 13 to 17" and bx["height"] < lh * 1.5)
         if W == 375: page.locator("footer").screenshot(path=f"{SHOTS}/footer-375.png")
         # Shuffle: correct answer not always first, order changes across loads
         firsts_correct, total, orders = 0, 0, set()

@@ -28,7 +28,7 @@ with sync_playwright() as p:
             t = f"{scheme}@{W}"
             ctx = b.new_context(viewport={"width": W, "height": H}, color_scheme=scheme); pg = ctx.new_page(); errs = []
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','16-17')")
+            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','13-17')")
             # Fresh device: unchanged
             pg.goto(B + f"/lessons/{l1['slug']}"); pg.wait_for_timeout(500)
             quiz = pg.locator("section[aria-labelledby=quiz-title]")
@@ -68,7 +68,7 @@ with sync_playwright() as p:
             ctx.close()
     # Sweep: every lesson, finished -> reload -> done state (with every lesson unlocked)
     ctx = b.new_context(viewport={"width": 1280, "height": 900}); pg = ctx.new_page()
-    pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+')")
+    pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+')")
     for l in L:
         others = [x["order"] for x in L if x["order"] != l["order"]]
         pg.evaluate(f"localStorage.setItem('ai-academy:lessons-done:v1', JSON.stringify({json.dumps(others)}))")

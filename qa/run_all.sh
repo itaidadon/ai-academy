@@ -3,7 +3,7 @@
 # Usage: qa/run_all.sh            (all suites)
 #        qa/run_all.sh dnd me     (just these)
 cd "$(dirname "$0")"
-SUITES=${*:-"newunits units locks polish l12 vault l11_intro rewards brand open streak home course lab builds sheet sheet2 extras coursenav trainfix qafix fidelity slider14 dnd photos me theme sweep done nextword room shuffle"}
+SUITES=${*:-"newunits units locks polish l12 vault l11_intro rewards brand open streak home course lab builds sheet sheet2 extras coursenav trainfix qafix fidelity slider14 dnd photos me theme sweep done nextword room shuffle onboarding"}
 fail=0
 for s in $SUITES; do
   out=$(timeout 600 python3 "$s.py" 2>&1)

@@ -36,7 +36,7 @@ with sync_playwright() as p:
             t = f"{scheme}@{W}"
             ctx = b.new_context(viewport={"width": W, "height": H}, color_scheme=scheme); pg = ctx.new_page(); errs = []
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+'); localStorage.setItem('ai-academy:lessons-done:v1', JSON.stringify([1,2,3,4,5,6,7,8,9,10,11,12]))")
+            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+'); localStorage.setItem('ai-academy:lessons-done:v1', JSON.stringify([1,2,3,4,5,6,7,8,9,10,11,12]))")
             # Course map: sections in position order, "Unit N" = position, summary links by slug
             pg.goto(B + "/course"); pg.wait_for_timeout(500)
             secs = pg.evaluate("[...document.querySelectorAll('section[data-unit]')].map(s => Number(s.dataset.unit))")
@@ -117,7 +117,7 @@ with sync_playwright() as p:
             ctx.close()
     # Lock: 3.1 needs 1.4 and 1.8
     ctx = b.new_context(viewport={"width": 1280, "height": 900}); pg = ctx.new_page()
-    pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+'); localStorage.setItem('ai-academy:lessons-done:v1','[1,2,3]')")
+    pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+'); localStorage.setItem('ai-academy:lessons-done:v1','[1,2,3]')")
     pg.goto(B + f"/lessons/{by[27]['slug']}"); pg.wait_for_timeout(400)
     check("3.1 locked with 1.4 and 1.8 not done, lists them in course order", pg.get_by_text(re.compile(r"1\.4")).count() >= 1 and pg.get_by_text(re.compile(r"1\.8")).count() >= 1)
     ctx.close()

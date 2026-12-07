@@ -26,7 +26,7 @@ with sync_playwright() as p:
             t = f"@{W} {scheme}"
             ctx = b.new_context(viewport={"width": W, "height": H}, color_scheme=scheme); pg = ctx.new_page(); errs = []
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+'); localStorage.setItem('ai-academy:lessons-done:v1','[1,2,3,4]'); localStorage.setItem('ai-academy:rewards:v1', JSON.stringify({earned: {}}))")
+            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+'); localStorage.setItem('ai-academy:lessons-done:v1','[1,2,3,4]'); localStorage.setItem('ai-academy:rewards:v1', JSON.stringify({earned: {}}))")
             answer(pg, 5)
             d = pg.get_by_role("dialog", name=re.compile("Lesson 1.5 done", re.I))
             expect(d).to_be_visible(); pg.wait_for_timeout(600)  # let the rise-in finish
@@ -90,7 +90,7 @@ with sync_playwright() as p:
             ctx.close()
             # Reduced motion: no slide animation
             ctx = b.new_context(viewport={"width": W, "height": H}, color_scheme=scheme, reduced_motion="reduce"); pg = ctx.new_page()
-            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+')")
+            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+')")
             answer(pg, 1)
             check(f"{t} reduced motion: sheet appears without animation", pg.evaluate("getComputedStyle(document.querySelector('dialog[open]')).animationName") == "none")
             ctx.close()

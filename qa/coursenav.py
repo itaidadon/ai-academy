@@ -17,7 +17,7 @@ res = []
 def check(n, c): res.append((n, bool(c))); print(("PASS " if c else "FAIL ") + n)
 DONE = list(range(1, 17))  # units 1-2 done (and 5.1-5.4); unit 3 (Inside modern AI, 3.1) holds "you are here"
 def setup(pg, extra=""):
-    pg.goto(B + "/privacy"); pg.evaluate(f"localStorage.setItem('ai-academy:age-range:v1','18+'); localStorage.setItem('ai-academy:lessons-done:v1', '{json.dumps(DONE)}'); localStorage.setItem('ai-academy:rewards:v1', JSON.stringify({{earned: {{}}}})); {extra}")
+    pg.goto(B + "/privacy"); pg.evaluate(f"localStorage.setItem('ai-academy:age-range:v1','25+'); localStorage.setItem('ai-academy:lessons-done:v1', '{json.dumps(DONE)}'); localStorage.setItem('ai-academy:rewards:v1', JSON.stringify({{earned: {{}}}})); {extra}")
 def small(pg, sel): return pg.evaluate(f"""() => [...document.querySelectorAll('{sel}')].filter(e => e.offsetParent).map(e => [(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,24), Math.round(e.getBoundingClientRect().height), Math.round(e.getBoundingClientRect().width)]).filter(([_, h, w]) => h < 44 || w < 44)""")
 def scroll_to_unit(pg, n, extra=40):
     pg.evaluate(f"window.scrollTo({{top: document.querySelector('section[data-unit=\"{n}\"]').getBoundingClientRect().top + window.scrollY - 120 + {extra}, behavior: 'instant'}})"); pg.wait_for_timeout(300)

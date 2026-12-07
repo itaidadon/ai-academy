@@ -17,7 +17,7 @@ import { saveProfile } from "@/components/me/profile-client";
 import { Flame2 } from "@/components/rewards/flame";
 import { Medallion } from "@/components/rewards/medallion";
 import { AGE_CHOICES, isAgeRange, readSavedAge, type AgeChoice } from "@/lib/age-gate";
-import { answerAge, endReplay } from "@/lib/age-client";
+import { answerAge, endReplay, useReplaying } from "@/lib/age-client";
 import { AVATARS, PROFILE_KEY, readProfile, type Avatar } from "@/lib/profile";
 import { INTRO_STEPS, nicknameError, nicknameFromField } from "@/lib/onboarding";
 import { PRODUCT_NAME } from "@/lib/brand";
@@ -85,8 +85,15 @@ export function Onboarding({ firstLesson, onUnder13 }: { firstLesson: FirstLesso
     first.current = false;
   }, [d.step]);
 
+  const replaying = useReplaying();
   const go = (step: Step) => update({ step });
-  const back = () => go((d.step - 1) as Step);
+  // During a replay, Back on screen 1 leaves the replay and returns to Me (nothing saved changes).
+  const back = () => {
+    if (d.step > 1) return go((d.step - 1) as Step);
+    resetIntroDraft();
+    endReplay();
+    router.push("/me");
+  };
   const next = () => go((d.step + 1) as Step);
 
   function finish(to: string) {
@@ -103,8 +110,8 @@ export function Onboarding({ firstLesson, onUnder13 }: { firstLesson: FirstLesso
 
   const wide = d.step >= 5;
   return (
-    <div className={cn("mx-auto w-full px-5 pb-20 pt-4 md:pt-10", wide ? "max-w-[480px] md:max-w-[760px]" : d.step === 4 ? "max-w-[480px] md:max-w-[528px]" : "max-w-[480px]")}>
-      <IntroNav step={d.step} onBack={back} />
+    <div className={cn("mx-auto w-full px-5 pb-20 pt-4 md:pt-10", wide ? "max-w-[480px] md:max-w-[760px]" : d.step === 1 || d.step === 4 ? "max-w-[480px] md:max-w-[528px]" : "max-w-[480px]")}>
+      <IntroNav step={d.step} showBack={d.step > 1 || replaying} onBack={back} />
       <div key={d.step} className="intro-fade mt-4 flex flex-col gap-4">
         {d.step === 1 && <Welcome heading={heading} onStart={next} />}
         {d.step === 2 && (
@@ -150,11 +157,11 @@ export function Onboarding({ firstLesson, onUnder13 }: { firstLesson: FirstLesso
   );
 }
 
-/** Back (screens 2 to 7) on the left, progress dots on the right. The dots are read as "Step n of 7". */
-function IntroNav({ step, onBack }: { step: Step; onBack: () => void }) {
+/** Back (screens 2 to 7, and screen 1 during a replay) on the left, progress dots on the right. The dots are read as "Step n of 7". */
+function IntroNav({ step, showBack, onBack }: { step: Step; showBack: boolean; onBack: () => void }) {
   return (
     <div className="flex min-h-11 items-center justify-between">
-      {step > 1 ? (
+      {showBack ? (
         <button
           type="button"
           onClick={onBack}
@@ -198,7 +205,8 @@ function Title({ heading, children }: H & { children: React.ReactNode }) {
 function Welcome({ heading, onStart }: H & { onStart: () => void }) {
   return (
     <>
-      <div aria-hidden="true" className="flex flex-wrap justify-center gap-2 py-2">
+      {/* 4 by 2 on phones, one row of 8 on wider screens (no lone avatar on a second row). */}
+      <div aria-hidden="true" className="grid grid-cols-[repeat(4,56px)] justify-center gap-3 py-2 md:grid-cols-[repeat(8,56px)] md:justify-between md:gap-x-0">
         {AVATARS.map((a) => (
           <span key={a} className="flex size-14 items-center justify-center rounded-full border-[1.5px] border-line-strong bg-surface-sunken">
             <AvatarIcon avatar={a} size={30} />

@@ -20,7 +20,7 @@ with sync_playwright() as p:
             t = f"@{W} {scheme}"
             ctx = b.new_context(viewport={"width": W, "height": H}, color_scheme=scheme); pg = ctx.new_page(); errs = []
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+')")
+            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+')")
             pg.goto(B + "/course"); pg.wait_for_timeout(500)
             check(f"{t} h1 Course map, '0 of {TOTAL} lessons done', noindex", pg.get_by_role("heading", level=1).inner_text() == "Course map" and pg.get_by_text(f"0 of {TOTAL} lessons done").is_visible() and "noindex" in (pg.locator("meta[name=robots]").get_attribute("content") or ""))
             check(f"{t} every visible lesson on the path, in order", [a.split("/")[-1] for a in pg.locator("ol > li > a:first-child").evaluate_all("as => as.map(a => a.getAttribute('href'))")] == [L[n]["slug"] for u in U for n in U[u]["lessons"]])
@@ -48,7 +48,7 @@ with sync_playwright() as p:
             ctx.close()
             # Reduced motion: no auto-scroll
             ctx = b.new_context(viewport={"width": W, "height": H}, color_scheme=scheme, reduced_motion="reduce"); pg = ctx.new_page()
-            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+'); localStorage.setItem('ai-academy:lessons-done:v1','[1,2,3,4,5,6,7,8,9,10]')")
+            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+'); localStorage.setItem('ai-academy:lessons-done:v1','[1,2,3,4,5,6,7,8,9,10]')")
             pg.goto(B + "/course"); pg.wait_for_timeout(900)
             check(f"{t} reduced motion: no auto-scroll", pg.evaluate("window.scrollY") == 0)
             # Home links into the map

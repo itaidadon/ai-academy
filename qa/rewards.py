@@ -43,7 +43,7 @@ with sync_playwright() as p:
         t = f"@{W}"
         ctx = b.new_context(viewport={"width": W, "height": H}); pg = ctx.new_page(); errs = []
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)))
-        go(pg, "/"); pg.get_by_label("16 to 17").check(); pg.get_by_role("button", name=re.compile("Continue", re.I)).click(); pg.wait_for_timeout(300)
+        go(pg, "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','13-17')"); go(pg, "/")  # Brief #27: a fresh device gets the intro
         class _L:
             def inner_text(self): return home_summary(pg)
         line = lambda: _L()
@@ -119,7 +119,7 @@ with sync_playwright() as p:
         ctx.close()
         # First load with lessons finished before launch: full credit, once
         ctx = b.new_context(viewport={"width": W, "height": H}); pg = ctx.new_page()
-        go(pg, "/privacy"); pg.evaluate(f"localStorage.setItem('ai-academy:age-range:v1','18+')"); seed(pg, DONE, list(range(1, 10)))
+        go(pg, "/privacy"); pg.evaluate(f"localStorage.setItem('ai-academy:age-range:v1','25+')"); seed(pg, DONE, list(range(1, 10)))
         go(pg, "/")
         expect(toast(pg)).to_have_text("Welcome back · +115 XP for lessons you finished")
         lines = pg.evaluate("""() => { const e = document.querySelector('div.fixed [role=status]'); const s = getComputedStyle(e);
@@ -138,7 +138,7 @@ with sync_playwright() as p:
         import datetime as dt
         ctx = b.new_context(viewport={"width": W, "height": H}, timezone_id="America/Los_Angeles"); pg = ctx.new_page()
         pg.clock.set_fixed_time(dt.datetime(2026, 12, 2, 3, 0, tzinfo=dt.timezone.utc))
-        go(pg, "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+')")
+        go(pg, "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+')")
         go(pg, url(1)); answer(pg, 1); pg.wait_for_timeout(300)
         check(f"{t} Pacific evening (03:00 UTC Dec 2): saved as 2026-12-01", pts(pg)["earned"].get("badge:first-step") == "2026-12-01")
         go(pg, "/badges")

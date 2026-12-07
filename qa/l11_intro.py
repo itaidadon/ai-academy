@@ -12,8 +12,7 @@ with sync_playwright() as p:
     for W in (375, 1280):
         pg = b.new_page(viewport={"width": W, "height": 900}); errs = []
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
-        pg.goto(B + "/"); pg.wait_for_load_state("networkidle")
-        pg.get_by_label("16 to 17").check(); pg.get_by_role("button", name=re.compile("Continue", re.I)).click(); pg.wait_for_timeout(300)
+        pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','13-17')")  # answered before (Brief #27: a fresh device gets the intro)
         pg.goto(B + "/lessons/01-rules-vs-learning"); pg.wait_for_load_state("networkidle")
         order = pg.evaluate("""() => {
           const intro = [...document.querySelectorAll('main p')].find(p => p.innerText.startsWith('A computer can do a job in two ways'));

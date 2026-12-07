@@ -9,7 +9,7 @@
 // - No age answer, but the app saved other things here (progress, profile, theme...) or the learner
 //   pressed "Change": just the age question, as before. So an existing learner is never put through
 //   the intro by surprise.
-// - "Replay intro" on Me: the intro again, until it's finished.
+// - "Replay intro" on Me: the intro again, until it's finished or Back on screen 1 returns to Me.
 //
 // Nothing is written while the intro runs. Finishing it saves the age range, plus the nickname and
 // avatar if picked, all on this device only. So "age saved" means "intro done", and no extra key is
@@ -36,9 +36,10 @@ export type EntryInput = {
 
 export function entryView({ age, hasOtherData, changing, replaying, pathname }: EntryInput): EntryView {
   if (age === "unknown") return "unknown";
+  // /about and /privacy can always be read, even during a replay (the age screen links to /privacy).
+  if (isOpenPath(pathname)) return "none";
   if (replaying) return "intro";
   if (age !== null) return "none";
-  if (isOpenPath(pathname)) return "none";
   return changing || hasOtherData ? "age" : "intro";
 }
 

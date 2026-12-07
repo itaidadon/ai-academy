@@ -29,7 +29,7 @@ with sync_playwright() as p:
             ctx = b.new_context(viewport={"width": W, "height": H}, color_scheme=scheme); pg = ctx.new_page(); errs = []; bad = []
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.on("response", lambda r: bad.append(r.url) if "/card-photos/" in r.url and r.status >= 400 else None)
-            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+'); localStorage.setItem('ai-academy:lessons-done:v1', JSON.stringify([...Array(40).keys()].map(i => i + 1)))")
+            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+'); localStorage.setItem('ai-academy:lessons-done:v1', JSON.stringify([...Array(40).keys()].map(i => i + 1)))")
             for nn in ["02", "03", "05", "11"]:
                 l = next(x for x in L if x["slug"].startswith(nn))
                 pg.goto(B + f"/lessons/{l['slug']}"); pg.wait_for_timeout(400)

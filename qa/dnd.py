@@ -23,7 +23,7 @@ with sync_playwright() as p:
             t = f"{scheme}@{W}"
             ctx = b.new_context(viewport={"width": W, "height": H}, color_scheme=scheme, has_touch=(W == 375)); pg = ctx.new_page(); errs = []
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','16-17')")
+            pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','13-17')")
             pg.goto(B + "/lessons/01-rules-vs-learning"); pg.wait_for_timeout(500)
             lesson = next(l for l in L if l["slug"] == "01-rules-vs-learning")
             s = sec(pg, lesson["tryIt"]["title"] or "Try it")
@@ -117,7 +117,7 @@ with sync_playwright() as p:
             ctx.close()
     # Every sort block on the site: icons on every card, buckets render
     ctx = b.new_context(viewport={"width": 375, "height": 812}); pg = ctx.new_page()
-    pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','18+'); localStorage.setItem('ai-academy:lessons-done:v1', JSON.stringify([...Array(40).keys()].map(i => i + 1)))")
+    pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+'); localStorage.setItem('ai-academy:lessons-done:v1', JSON.stringify([...Array(40).keys()].map(i => i + 1)))")
     total = 0
     for slug, k in SORTS:
         l = next(x for x in L if x["slug"] == slug); blk = l[k]

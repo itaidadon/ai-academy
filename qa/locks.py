@@ -44,10 +44,9 @@ with sync_playwright() as p:
         errors = []
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: errors.append(str(e)))
-        # Fresh profile: answer the age question once
+        # Fresh profile with the age answered (Brief #27: a fresh device gets the intro)
+        page.goto(BASE + "/privacy"); page.evaluate("localStorage.setItem('ai-academy:age-range:v1','13-17')")
         page.goto(BASE + "/course"); page.wait_for_load_state("networkidle")
-        page.get_by_label("16 to 17").check(); page.get_by_role("button", name=re.compile("Continue|Go|Start", re.I)).first.click()
-        page.wait_for_timeout(300)
         # Home, fresh
         check(f"{tag} home: 0 of {TOTAL} lessons done", page.get_by_text(f"0 of {TOTAL} lessons done").is_visible())
         check(f"{tag} home: project 1 now lives in unit 3 (no project card or status)", page.get_by_text("Project 1:").count() == 0 and page.locator("#projects-title").count() == 0)
@@ -164,7 +163,7 @@ with sync_playwright() as p:
         page.get_by_role("button", name="Yes, clear it").click()
         check(f"{tag} clear: lessons-done key removed", page.evaluate("localStorage.getItem('ai-academy:lessons-done:v1')") is None)
         page.goto(f"{BASE}/lessons/{L[3]['slug']}"); page.wait_for_load_state("networkidle")
-        page.get_by_label("18 or older").check(); page.get_by_role("button", name=re.compile("Continue|Go|Start", re.I)).first.click(); page.wait_for_timeout(300)
+        page.evaluate("localStorage.setItem('ai-academy:age-range:v1','25+')"); page.reload(); page.wait_for_load_state("networkidle")
         check(f"{tag} clear: lesson 3 locked again", page.get_by_role("heading", name="Finish lesson 1.2 first").is_visible())
         page.goto(BASE + "/course"); page.wait_for_load_state("networkidle")
         check(f"{tag} clear: home back to 0", page.get_by_text(f"0 of {TOTAL} lessons done").is_visible() and "Needs lesson 1.2" in card(page, 3).inner_text())
