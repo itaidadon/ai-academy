@@ -119,7 +119,7 @@ function Milestones() {
           const waits = got && ready && titleState(m, r, done ?? []) === "needs-lesson";
           return (
             <li key={m.key} data-milestone={m.key} className="flex items-center gap-3 border-t border-border py-2.5 first:border-t-0">
-              <AvatarWithExtras avatar={avatar} worn={oneExtra(m.key)} size={40} locked={!got} />
+              <AvatarWithExtras avatar={avatar} worn={oneExtra(m.key)} size={40} locked={ready && !got} />
               <span className="min-w-0 flex-1 leading-snug">
                 <b className="block text-base">
                   {m.extra} · {m.title}
@@ -128,14 +128,15 @@ function Milestones() {
                   {m.xp} XP{waits && m.needs ? ` · title after lesson ${m.needs.label}` : ""}
                 </span>
               </span>
-              <span
+              {/* No state pill until the saved data is read, so nothing flashes "Reach N XP" (QA L1). */}
+              {ready && <span
                 className={cn(
                   "whitespace-nowrap rounded-pill px-2.5 py-0.5 text-[13px] font-bold",
                   got ? "bg-success-soft text-success" : isNext ? "bg-xp-soft text-xp" : "bg-surface-sunken text-ink-faint"
                 )}
               >
                 {got ? "Unlocked" : isNext ? "Next" : `Reach ${m.xp} XP`}
-              </span>
+              </span>}
             </li>
           );
         })}

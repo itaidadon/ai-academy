@@ -126,7 +126,7 @@ export function LessonEndSheet({ lesson, words, wordLessons, unit, badges, next,
           <p className="mt-3 rounded-pill border border-streak bg-streak-soft px-3 py-1 text-sm font-bold text-streak">
             {days === 0
               ? "Day streak: start one today"
-              : `Streak: ${days} ${days === 1 ? "day" : "days"}${days < STEADY_WEEK ? ` · ${STEADY_WEEK - days} more for Steady week` : ""}`}
+              : `Streak: ${days} ${days === 1 ? "day" : "days"}`}
           </p>
           <p className="mt-3 font-display text-[34px] font-extrabold leading-none">
             <span className="text-gold">{xp > 0 ? `+${xp} XP` : "+0 XP"}</span> earned

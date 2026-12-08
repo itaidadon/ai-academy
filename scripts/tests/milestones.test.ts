@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { award, backfill, idsFor, pointsFor, totalPoints, type RewardEvent, type Rewards } from "../../lib/rewards.ts";
 import {
   MILESTONES, WEAR_KEY, dueUnlocks, extraUnlocked, grantUnlocks, isWorn, nextLine, nextMilestone, readWear, shownWear,
-  titleHint, titleState, titleUnlocked, toggleExtra, unlockSheetLine, unlockToast, unlocksIn, type Milestone,
+  titleHint, titleState, titleUnlocked, toggleExtra, unlockSheetLine, unlockSummary, unlockToast, unlocksIn, type Milestone,
 } from "../../lib/milestones.ts";
 import { APP_PREFIX, clearAppData, forgetEverything } from "../../lib/age-gate.ts";
 
@@ -136,8 +136,17 @@ eq("toast: longest is 35 characters", Math.max(...lines.map((l) => l.length)), 3
 eq("sheet: 'Unlocked: Dot grid and the title “Model tester”'", unlockSheetLine(all[1]), "Unlocked: Dot grid and the title “Model tester”");
 const copy = [...lines, ...all.map(unlockSheetLine), ...MILESTONES.flatMap((m) => [m.means, titleHint(m, "needs-both"), titleHint(m, "needs-xp"), titleHint(m, "needs-lesson")]),
   nextLine({ earned: {} }, []), nextLine(at150skip, []), nextLine(deep.r, deep.done), nextLine(grantUnlocks(at(500), [], D).rewards, []), ...[0, 49, 86, 149, 199, 299, 499].map((x) => nextLine(grantUnlocks(at(x), [4, 9, 12], D).rewards, [4, 9, 12]))];
-const bad = copy.filter((l) => /\bto go\b|\bleft\b|\blose\b|\bonly \d|\d+ more\b|premium|upgrade|subscribe|\bpay\b|\/ ?\d/i.test(l));
+const BAD_RE = /\bto go\b|\bleft\b|\blose\b|\bonly \d|\d+ more\b|premium|upgrade|subscribe|\bpay\b|\/ ?\d/i;
+const bad = copy.filter((l) => BAD_RE.test(l));
 eq("no countdown, loss or premium words in any milestone copy", bad, []);
+
+// --- QA L3: several unlocks on one page load merge into one calm line
+eq("summary: one unlock keeps its own line", unlockSummary(["milestone:sky", "title:data-sorter"]), null);
+eq("summary: 2 milestones with titles", unlockSummary(["milestone:sky", "title:data-sorter", "milestone:dots", "title:model-tester"]), "New on Me: 2 extras, 2 titles.");
+eq("summary: 4 extras, 1 title (skipped lessons)", unlockSummary(["milestone:sky", "title:data-sorter", "milestone:dots", "milestone:pin", "milestone:spark"]), "New on Me: 4 extras, 1 title.");
+eq("summary: titles only", unlockSummary(["title:model-tester", "title:prompt-writer"]), "New on Me: 2 titles.");
+const longest = unlockSummary(MILESTONES.flatMap((m) => [`milestone:${m.key}`, `title:${m.titleKey}`]))!;
+eq("summary: longest is 30 characters or fewer, no countdown/loss/premium words", [longest.length <= 30, BAD_RE.test(longest)], [true, false]);
 
 // --- What the learner wears
 eq("wear: junk is dropped", readWear('{"ring":"rainbow","dots":"yes","pin":true,"title":"boss"}'), { pin: true });

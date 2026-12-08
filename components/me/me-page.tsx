@@ -210,8 +210,16 @@ function ExtrasPicker() {
       <p id="me-extras-hint" className="mb-2.5 mt-0.5 text-[15px] text-muted-foreground">
         You unlock one at each XP milestone. Wear any you like. One ring at a time.
       </p>
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3">
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3" aria-busy={!ready || undefined}>
         {MILESTONES.map((m) => {
+          // While the saved data loads: a neutral tile, never the locked look (QA L1).
+          if (!ready)
+            return (
+              <span key={m.key} data-extra-loading={m.key} className="flex min-h-[108px] flex-col items-center gap-1 rounded-md border-[1.5px] border-line-strong px-0.5 pb-1.5 pt-2 text-center">
+                <span className="block size-14 rounded-full bg-surface-sunken" />
+                <span className="text-[13px] font-bold leading-tight">{m.extra}</span>
+              </span>
+            );
           const got = extraUnlocked(r, m.key);
           const on = got && !!wear && isWorn(wear, m.key);
           if (!got)
@@ -277,7 +285,7 @@ function TitlePicker() {
     saveWear(w);
   };
   return (
-    <fieldset className="m-0 flex min-w-0 flex-col border-0 p-0">
+    <fieldset className="m-0 flex min-w-0 flex-col border-0 p-0" aria-busy={!ready || undefined}>
       <legend className="font-bold">Title</legend>
       <p className="mb-1 mt-0.5 text-[15px] text-muted-foreground">Only you see it. Pick one, or none.</p>
       <label className={cn(row, "cursor-pointer")}>
@@ -285,7 +293,7 @@ function TitlePicker() {
         <span className="font-bold">No title</span>
       </label>
       {MILESTONES.map((m) => {
-        const st = ready ? titleState(m, r, done ?? []) : "needs-both";
+        const st = ready ? titleState(m, r, done ?? []) : null;
         const got = st === "unlocked";
         return (
           <label key={m.titleKey} data-title-row={m.titleKey} className={cn(row, got ? "cursor-pointer" : "cursor-default")}>
@@ -299,8 +307,9 @@ function TitlePicker() {
               className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]"
             />
             <span className="flex flex-col">
-              <span className={cn("font-bold", !got && "text-ink-faint")}>{m.title}</span>
-              <span className={cn("text-[15px]", got ? "text-muted-foreground" : "text-ink-faint")}>{ready ? titleHint(m, st) : `Reach ${m.xp} XP`}</span>
+              {/* While the saved data loads: the name only, no locked hint (QA L1). */}
+              <span className={cn("font-bold", st && !got && "text-ink-faint")}>{m.title}</span>
+              {st && <span className={cn("text-[15px]", got ? "text-muted-foreground" : "text-ink-faint")}>{titleHint(m, st)}</span>}
             </span>
           </label>
         );

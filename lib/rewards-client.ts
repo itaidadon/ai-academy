@@ -9,7 +9,7 @@ import { REWARDS_KEY, applyStreakDay, award, backfill, idsFor, isStreakDay, loca
 
 /** Fired by the tester buttons and Go deeper (lessons use the lesson-done hook). */
 export const REWARD_EVENT = "ai-academy:reward";
-/** Fired after something new was earned. detail: { newly: string[], welcome?: true } (for the toast). */
+/** Fired after something new was earned. detail: { newly: string[], welcome?: true, onLoad?: true } (for the toast). */
 export const EARNED_EVENT = "ai-academy:earned";
 
 export function emitReward(e: Exclude<RewardEvent, { kind: "lesson" }>) {
@@ -93,7 +93,8 @@ export function useRewardsEngine(units: UnitLessons[]) {
     if (loadNewly.length) {
       notify();
       // One calm toast for what the first load gave. Sent a moment later so the toast is listening.
-      const detail = isWelcome ? { newly: loadNewly, welcome: true } : { newly: loadNewly };
+      // onLoad: the toast merges several unlocks from a page load into one line (QA L3).
+      const detail = isWelcome ? { newly: loadNewly, welcome: true, onLoad: true } : { newly: loadNewly, onLoad: true };
       welcome = window.setTimeout(() => window.dispatchEvent(new CustomEvent(EARNED_EVENT, { detail })), 0);
     }
     const handle = (e: RewardEvent) => {
