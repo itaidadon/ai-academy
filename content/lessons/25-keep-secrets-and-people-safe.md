@@ -46,7 +46,7 @@ labSteps:
     - title: "Remove any free-text box"
       text: "If your poll has any free-text box, ask ChatGPT to remove it. Test that voting still works."
     - title: "Check your keys (Supabase stretch only)"
-      text: "If you did the Supabase stretch in lesson 6.3: look through your code for keys. Only the public key should be there. If you find a secret key, remove it and ask an adult to help you replace it in Supabase."
+      text: "Only if you did the Supabase stretch in lesson 6.3. Skipped it? Skip this too. Look through your code for keys. Only the public key should be there. If you find a secret key, remove it. Then the account owner cancels it and makes a new one in Supabase. Under 18, that's the parent who owns the account."
     - title: "Add an \"already voted\" check"
       text: "Ask ChatGPT to add an \"already voted on this browser\" check. Test it: vote, then try to vote again. It stops accidents, not cheaters."
   beforeYouStart:
@@ -105,7 +105,7 @@ Before anyone else sees your poll, check two things: what's hidden in the page, 
 
 1. Save a working copy of your poll first (lesson 6.2).
 2. If your poll has any free-text box, ask ChatGPT to remove it. Test that voting still works.
-3. If you did the Supabase stretch in lesson 6.3: look through your code for keys. Only the public key should be there. If you find a secret key, remove it and ask an adult to help you replace it in Supabase.
+3. Only if you did the Supabase stretch in lesson 6.3 (skipped it? skip this too): look through your code for keys. Only the public key should be there. If you find a secret key, remove it. Then the account owner cancels it and makes a new one in Supabase. Under 18, that's the parent who owns the account.
 4. Ask ChatGPT to add an "already voted on this browser" check. Test it: vote, then try to vote again.
 
 ## Go deeper

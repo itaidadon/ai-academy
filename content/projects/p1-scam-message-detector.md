@@ -324,10 +324,10 @@ You'll build this without writing code. You ask an AI assistant to write the rul
 
 ## Step 1 — Before you start (5 min)
 
-**Do:** Open your AI assistant in another browser tab. `[needs account: parent permission if under 18]`
+**Do:** Open your AI assistant in another browser tab. This needs an account. Under 18? Ask a parent first.
 
 - **Under 18:** use ChatGPT or Gemini with a parent's permission. Or have a parent or guardian run the prompts with you.
-- **18 and over:** any assistant works, for example ChatGPT, Gemini, Microsoft Copilot, Claude (18+) or Grok (18+).
+- **18 and over:** any assistant works, for example ChatGPT, Gemini, Microsoft Copilot, Claude (18+) or Grok (18+ in this course).
 - **No AI account?** No problem. Every step where you'd ask an AI has a **Use a sample AI reply** button. You can finish the whole project, and every checklist item, with those.
 
 This is the only account you need. No downloads, no other sign-ups.

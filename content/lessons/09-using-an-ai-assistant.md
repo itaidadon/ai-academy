@@ -151,11 +151,11 @@ If you'd like to try a real assistant, here are some examples. Age rules come fr
 
 - ChatGPT: 13+, with a parent's permission if you're under 18.
 - Gemini: 13+.
-- Microsoft Copilot: 13+.
+- Microsoft Copilot: Microsoft says you must be at least 13, or older in some countries. If you're under 18, a parent needs to agree to Microsoft's terms for you, and some features may be off.
 - Claude: 18+.
-- Grok: 18+ in our course.
+- Grok: xAI lets people 13 and up use Grok, but 13- to 17-year-olds need a parent's permission. In this course, we only suggest Grok for learners 18 and over.
 
-Most have a free version with limits. We don't recommend one over another. `[needs account: parent permission if under 18]`
+Most have a free version with limits. We don't recommend one over another. Each one needs an account. Under 18? Ask a parent first.
 
 - **Under 18:** use ChatGPT or Gemini with a parent's permission, or have a parent or guardian set it up and use it with you.
 - **Age rules can change.** Check the tool's own sign-up page.

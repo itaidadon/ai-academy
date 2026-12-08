@@ -12,7 +12,7 @@ Glimzu teaches how AI works through short, hands-on lessons. It's for ages 13 an
 - **Unit 1: How AI learns.** How AI learns from examples, how to test it, and the ways it goes wrong.
 - **Unit 2: Using AI tools.** Clear prompts, what's inside an AI assistant, how AI models are scored, and the tools for building.
 - **Unit 3: Inside modern AI.** Neural networks, the chips they run on, and the transformer that lets an LLM read.
-- **Unit 4: AI in the world.** AI that makes things, AI that takes actions, and the big question of AGI.
+- **Unit 4: AI in the world.** AI that makes things, AI that takes actions, the big question of AGI, and how robots learn.
 - **Unit 5: Scam message detector.** Ask an AI for scam-spotting rules, test them, fix them, then race them against a model that learns from examples. No code. *Premium, free during the beta.*
 - **Unit 6: Build with ChatGPT.** Build, test and publish one small "Would you rather" poll by prompting ChatGPT. No code. *Premium, free during the beta.*
 

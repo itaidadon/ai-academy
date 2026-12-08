@@ -39,7 +39,7 @@ tryIt:
       why: "To be shared, a vote has to be stored somewhere everyone's device can reach."
 
 labSteps:
-  needs: "Needs a ChatGPT account, with a parent's permission if under 18. The stretch step also needs a Supabase account."
+  needs: "Needs a ChatGPT account, with a parent's permission if under 18. The optional stretch step also needs a Supabase account. Under 18? Don't make your own account: skip the stretch, or a parent creates and owns the account."
   steps:
     - title: "Save a working copy"
       text: "Save a working copy of your poll first (lesson 6.2)."
@@ -51,11 +51,11 @@ labSteps:
     - title: "Try another device"
       text: "If you can open the poll on another device, try it. What do you see?"
     - title: "Stretch: shared totals in Supabase (+25 min)"
-      text: "Optional. Ask ChatGPT to save the votes in Supabase instead, so everyone sees one total. Supabase's steps and button names change, so follow its current guide and check each step. Free Supabase projects may pause after about a week with no use."
+      text: "Optional. Under 18? Don't make your own Supabase account: skip this step, or a parent creates and owns the account. Ask ChatGPT to save the votes in Supabase instead, so everyone sees one total. Supabase's steps and button names change, so follow its current guide and check each step. Free Supabase projects may pause after about a week with no use."
   beforeYouStart:
     - "By default, OpenAI may use your chats to train its models. You can turn this off in **Settings → Data Controls**, or use a Temporary Chat. A linked parent may also be able to turn it off."
     - "Never put your name, school or other personal details in the poll."
-    - "Supabase says it isn't meant for children under 13."
+    - "Supabase says its service isn't meant for anyone under 13. Its terms are written for business use. So if you're under 18, don't make your own account: skip this step, or a parent creates and owns the account."
     - "Supabase will give you keys. Never paste a **secret key** into ChatGPT or into your code (lesson 2.4)."
 
 quiz:
@@ -121,7 +121,13 @@ So whenever you add a memory, ask two questions: **Where is this saved? Who can 
 
 ### OPTIONAL stretch: shared totals (+25 min)
 
-**Needs a Supabase account,** with a parent's permission if under 18. Supabase says it isn't meant for children under 13. **No account?** Skip this. Everything in the quiz is covered above.
+**Needs a Supabase account.** Supabase says its service isn't meant for anyone under 13. Its terms are written for business use. So if you're under 18, don't make your own account: skip this step, or a parent creates and owns the account.
+
+**No account?** Skip this. Everything in the quiz is covered above.
+
+> **If you're under 18: pick one**
+> - **Skip this step.** If you built the poll above, it still works and saves votes in this browser. What you miss: one shared total across devices. The quiz never depends on this step. Everything in it is covered above.
+> - **Do it with a parent.** A parent or guardian creates the Supabase account with their own email and owns it. They keep the keys. You build the poll together.
 
 - Ask ChatGPT to save the votes in Supabase instead, so everyone sees one total.
 - Supabase will give you keys. Never paste a **secret key** into ChatGPT or into your code (lesson 2.4). Lesson 6.5 covers which key can go in a page.
