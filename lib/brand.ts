@@ -2,12 +2,16 @@
 // "Glimzu" (say "GLIM-zoo") is the final name (Itai, Dec 7); it replaced the earlier working names.
 // To rename again, change this one line.
 //
-// Not renamed on purpose: the storage keys ("ai-academy:..."), the GitHub repo and the workers.dev
-// address. Changing the keys would wipe every tester's saved progress.
+// Not renamed on purpose: the storage keys ("ai-academy:..."), the GitHub repo and the Worker's name
+// ("ai-academy", which still answers on its workers.dev address). Changing the keys would wipe every
+// tester's saved progress.
 export const PRODUCT_NAME = "Glimzu";
 
-/** The live address (for robots.txt and the sitemap). The workers.dev name is kept on purpose (see above). */
-export const SITE_URL = "https://ai-academy.itaidadon.workers.dev";
+/**
+ * The live address (Brief #32: glimzu.com, connected to the Worker by Itai on Dec 8). Used for robots.txt,
+ * the sitemap, canonical links and metadataBase in app/layout.tsx. No trailing slash.
+ */
+export const SITE_URL = "https://glimzu.com";
 
 /** One line about the app: the page description and the web manifest's. */
 export const SITE_DESCRIPTION = "Short, hands-on lessons that explain how AI works. For curious people 13+.";

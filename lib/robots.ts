@@ -12,6 +12,9 @@
 
 /** Pages anyone (and any allowed crawler) may read. "/$" means the home page exactly. */
 export const PUBLIC_PATHS = ["/", "/about", "/privacy"] as const;
+
+/** The sitemap's addresses: the public pages on the live site (the home page without a trailing slash). */
+export const sitemapUrls = (base: string) => PUBLIC_PATHS.map((p) => (p === "/" ? base : `${base}${p}`));
 /** Course content: never for crawlers. */
 export const COURSE_PATHS = ["/lessons/", "/units/", "/projects/", "/course", "/lab/", "/builds", "/vault", "/badges"] as const;
 /** AI-training crawlers that get nothing at all. */

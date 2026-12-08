@@ -2,7 +2,7 @@
 // Run: node --experimental-strip-types scripts/tests/robots.test.ts
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
-import { AI_TRAINING_BOTS, COURSE_PATHS, PUBLIC_PATHS, robotsTxt } from "../../lib/robots.ts";
+import { AI_TRAINING_BOTS, COURSE_PATHS, PUBLIC_PATHS, robotsTxt, sitemapUrls } from "../../lib/robots.ts";
 import { PRODUCT_NAME, SITE_URL } from "../../lib/brand.ts";
 import { OPEN_PATHS, isOpenPath } from "../../lib/age-gate.ts";
 
@@ -66,6 +66,11 @@ eq("Content-Signal: search=yes, ai-input=yes, ai-train=no (in the * group)", /Us
 eq("the sitemap itself is readable by search engines and Google-Extended", ["Googlebot", "Bingbot", "Google-Extended"].map((a) => allowed(a, "/sitemap.xml")), [true, true, true]);
 eq("...but not by AI-training crawlers", allowed("GPTBot", "/sitemap.xml"), false);
 eq("sitemap line points to the live address", txt.includes(`Sitemap: ${SITE_URL}/sitemap.xml`), true);
+// Brief #32: the live address is glimzu.com (Itai, Dec 8).
+eq("the live address is https://glimzu.com (no trailing slash)", SITE_URL, "https://glimzu.com");
+eq("robots.txt points to https://glimzu.com/sitemap.xml", txt.split("\n").filter((l) => l.startsWith("Sitemap:")), ["Sitemap: https://glimzu.com/sitemap.xml"]);
+eq("sitemap lists the public pages on https://glimzu.com", sitemapUrls(SITE_URL), ["https://glimzu.com", "https://glimzu.com/about", "https://glimzu.com/privacy"]);
+eq("no workers.dev address left in robots.txt or the sitemap", [txt, ...sitemapUrls(SITE_URL)].some((s) => s.includes("workers.dev")), false);
 eq("course paths listed explicitly too", COURSE_PATHS.every((p) => txt.includes(`Disallow: ${p}`)), true);
 eq("sitemap pages = public pages", [...PUBLIC_PATHS], PUBLIC);
 eq("pages without the age question: /about and /privacy only", [...OPEN_PATHS].sort(), ["/about", "/privacy"]);

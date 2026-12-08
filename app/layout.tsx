@@ -10,7 +10,7 @@ import { rewardUnits } from "@/lib/units";
 import { allBadges } from "@/lib/rewards";
 import { ageHeadScript } from "@/lib/age-gate";
 import { getAllLessons } from "@/lib/lessons";
-import { APPLE_TOUCH_ICON, FAVICON_16, FAVICON_32, FAVICON_SVG, PRODUCT_NAME, SITE_DESCRIPTION } from "@/lib/brand";
+import { APPLE_TOUCH_ICON, FAVICON_16, FAVICON_32, FAVICON_SVG, PRODUCT_NAME, SITE_DESCRIPTION, SITE_URL } from "@/lib/brand";
 import { themeScript } from "@/lib/theme";
 import { courseNavScript } from "@/lib/course-nav";
 import { motionScript } from "@/lib/profile";
@@ -21,6 +21,8 @@ import { motionScript } from "@/lib/profile";
 const ageScript = ageHeadScript();
 
 export const metadata: Metadata = {
+  // Relative canonical and share (Open Graph) links resolve against the live address, not the server they ran on.
+  metadataBase: new URL(SITE_URL),
   title: { default: PRODUCT_NAME, template: `%s · ${PRODUCT_NAME}` },
   // The tab icon is the fox on Itai's light tile (SVG), with PNG copies for browsers without SVG icons.
   // The web manifest (app/manifest.ts) adds the home-screen and install icons.

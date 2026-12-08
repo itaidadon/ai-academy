@@ -52,10 +52,10 @@ with sync_playwright() as p:
     ctx = b.new_context(); pg = ctx.new_page()
     r = pg.request.get(B + "/robots.txt"); t = r.text()
     check(f"/robots.txt served as text ({r.status}, {r.headers.get('content-type')})", r.status == 200 and r.headers.get("content-type", "").startswith("text/plain"))
-    check("/robots.txt: Content-Signal, Google-Extended group, GPTBot, sitemap", "Content-Signal: search=yes, ai-input=yes, ai-train=no" in t and "User-agent: Google-Extended" in t and "User-agent: GPTBot" in t and "Sitemap: https://ai-academy.itaidadon.workers.dev/sitemap.xml" in t and t.count("Allow: /sitemap.xml") == 2)
+    check("/robots.txt: Content-Signal, Google-Extended group, GPTBot, sitemap", "Content-Signal: search=yes, ai-input=yes, ai-train=no" in t and "User-agent: Google-Extended" in t and "User-agent: GPTBot" in t and "Sitemap: https://glimzu.com/sitemap.xml" in t and t.count("Allow: /sitemap.xml") == 2)
     s = pg.request.get(B + "/sitemap.xml").text()
     locs = re.findall(r"<loc>([^<]+)</loc>", s)
-    check(f"/sitemap.xml: public pages only {locs}", locs == ["https://ai-academy.itaidadon.workers.dev", "https://ai-academy.itaidadon.workers.dev/about", "https://ai-academy.itaidadon.workers.dev/privacy"])
+    check(f"/sitemap.xml: public pages only {locs}", locs == ["https://glimzu.com", "https://glimzu.com/about", "https://glimzu.com/privacy"])
     # Without JavaScript (like a simple fetcher), /about is fully readable
     ctx2 = b.new_context(java_script_enabled=False); p2 = ctx2.new_page(); p2.goto(B + "/about")
     check("no-JS: /about readable", "The six units" in p2.locator("body").inner_text())
