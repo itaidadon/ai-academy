@@ -437,6 +437,8 @@ with sync_playwright() as p:
         if old == "18+":
             data.get_by_role("button", name=re.compile("^Change")).click(); wait(pg, 400)
             check("old 18+: Change asks the age question (new brackets), not the intro", pg.get_by_role("heading", name="Welcome! How old are you?").count() == 1 and pg.get_by_label("25 or older").count() == 1 and pg.get_by_label("18 or older").count() == 0)
+            q = pg.locator("section[aria-labelledby=age-title]").inner_text()
+            check("standalone age question: 'is for people aged 13 and older.' kept, no 'stays on this device' promise", "LoomaStack is for people aged 13 and older." in q and not PROMISE.search(q))
             pg.get_by_label("18 to 24").check(); btn(pg, "Continue").click(); wait(pg, 500)
             check("old 18+: picks 18 to 24 on Me", ls(pg, AK) == "18-24" and "18 to 24" in pg.get_by_role("region", name="Your data").inner_text() and ls(pg, RK) == rewards)
         check(f"old {old}: no console errors", errs == [])

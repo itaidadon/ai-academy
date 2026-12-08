@@ -65,7 +65,7 @@ function Question({ onUnder13 }: { onUnder13: () => void }) {
         Welcome! How old are you?
       </h1>
       <p className="mt-2 text-muted-foreground">
-        {PRODUCT_NAME} is for people aged 13 and older. Your answer stays on this device only.
+        {PRODUCT_NAME} is for people aged 13 and older.
       </p>
       <p className="mt-1 flex flex-wrap gap-x-4">
         <Link href="/about" className="inline-flex min-h-11 items-center font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
