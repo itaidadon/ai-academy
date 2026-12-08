@@ -18,7 +18,7 @@ with sync_playwright() as p:
         page.locator("details").evaluate_all("ds => ds.forEach(d => d.open = true)")
         t=page.locator("main").inner_text()
         check(f"@{W} L12 opens (not locked), title shown", page.get_by_role("heading",level=1).inner_text()==L[12]["title"] and page.locator("#locked-title").count()==0)
-        check(f"@{W} 'Cloudflare (18+)' in hosting line + 'A Cloudflare account is 18+.'", "Vercel, Cloudflare (18+), Netlify" in t and "(A Cloudflare account is 18+.)" in t)
+        check(f"@{W} hosting line 'Vercel (16+), Cloudflare (18+)' + Cloudflare under-18 sub-bullet", "Vercel (16+), Cloudflare (18+), Netlify" in t and "Cloudflare says its services aren't meant for anyone under 18." in t)
         check(f"@{W} no raw [needs ...] tag", "[needs" not in t)
         check(f"@{W} new sign-up line shown", "The free lessons need no sign-ups. Later premium build lessons use a GitHub account" in t and "None of these accounts are needed" not in t)
         check(f"@{W} quiz + Next -> Unit 2 summary", page.locator("#quiz-title").count()==1 and page.get_by_role("navigation", name="Next").get_by_role("link",name=re.compile("^Next: Unit 2 summary")).count()==1)  # Go deeper has its own Next link too

@@ -94,7 +94,7 @@ Needs an AI account, with a parent's permission if under 18. **No account?** Ski
 Open your AI assistant in another browser tab.
 
 - **Under 18:** use ChatGPT or Gemini with a parent's permission. Or have a parent or guardian run the prompts with you.
-- **18 and over:** any assistant works, for example ChatGPT, Gemini, Microsoft Copilot, Claude (18+) or Grok (18+).
+- **18 and over:** any assistant works, for example ChatGPT, Gemini, Microsoft Copilot, Claude (18+) or Grok (18+ in this course).
 - **No AI account?** No problem. Every step where you'd ask an AI has a **Use a sample AI reply** button. You can finish the whole unit, and every checklist item, with those.
 
 **Do:**

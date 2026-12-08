@@ -111,8 +111,8 @@ quiz:
 An AI assistant can write code for you. But a working online app needs three more things.
 
 - **A repository** (or "repo") holds your code and every past version of it, like save points in a game. Make a bad change? Go back. Working with friends? They can suggest changes. GitHub is a widely used place to keep repositories. GitLab and Bitbucket are others.
-- **Hosting** puts your app on the internet with a web address, and keeps it running when lots of people visit. Examples: Vercel, Cloudflare (18+), Netlify.
-- **A database** remembers things after you close the page: who signed up, high scores, saved messages. It's part of the app's "backend". Examples: Supabase, Google Firebase.
+- **Hosting** puts your app on the internet with a web address, and keeps it running when lots of people visit. Examples: Vercel (16+), Cloudflare (18+), Netlify.
+- **A database** remembers things after you close the page: who signed up, high scores, saved messages. It's part of the app's "backend". Examples: Supabase (under 18: a parent owns the account), Google Firebase.
 
 Think of a restaurant:
 
@@ -142,7 +142,12 @@ The free lessons need no sign-ups. Later premium build lessons use a GitHub acco
 
 - **No account needed:** open a public repository in your browser, for example GitHub's own sample, [octocat/Hello-World](https://github.com/octocat/Hello-World). Look at its files. Then click the commit history to see its save points. Viewing public repositories needs no sign-up.
 - **With a GitHub account** (13+, free): create your own repository with a README. Under 18? Ask a parent's permission first, or just explore without signing up, as above.
-- **Hosting and databases** are ideas only in this lesson, with no hands-on. Vercel requires users to be at least 16. You can look around Cloudflare, Supabase and Firebase on their websites without signing up. (A Cloudflare account is 18+.) Each service has its own rules and free-tier limits. Check them before you sign up.
+- **Hosting and databases** are ideas only in this lesson, with no hands-on. You can look around Cloudflare, Supabase and Firebase on their websites without signing up. Each one has its own age rule:
+  - Vercel says you must be at least 16 to use it.
+  - Cloudflare says its services aren't meant for anyone under 18. If you're under 18, just look around, or ask an adult to own the account.
+  - Supabase says its service isn't meant for anyone under 13. Its terms are written for business use. So if you're under 18, don't make your own account. A parent can make one and own it.
+
+  Each service also has its own free-tier limits. Check them before you sign up.
 
 ### More to know
 
@@ -150,4 +155,4 @@ The free lessons need no sign-ups. Later premium build lessons use a GitHub acco
 - **Frontend vs. backend.** The frontend is what you see and click in the browser. The backend is what runs on servers, like the database.
 - **Licenses.** An open-source license is a short legal note in a repository that says what others may do with your code.
 - **Leaked keys are common.** A 2019 study found secrets leaked in over 100,000 public GitHub repositories, with thousands of new ones every day ([paper](https://ndss-symposium.org/ndss-paper/how-bad-can-it-git-characterizing-secret-leakage-in-public-github-repositories)). GitHub says exposed secrets can be found by search engines and scanning services, and that a leaked secret stays in the repository's history even after you remove it from the latest version ([GitHub Docs](https://docs.github.com/en/code-security/concepts/secret-security/secret-leakage-risks)). GitHub can block some secrets before you upload them. This "push protection" is on by default when you push to a public repository ([GitHub Docs](https://docs.github.com/en/code-security/concepts/secret-security/push-protection)).
-- **Age rules:** GitHub's terms say "You must be age 13 or older" ([GitHub](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service)). Vercel's terms require users to be at least 16 ([Vercel](https://vercel.com/legal/terms.md)).
+- **Age rules:** GitHub's terms say "You must be age 13 or older" ([GitHub](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service)). Vercel's terms say you must be "at least 16 years of age" ([Vercel](https://vercel.com/legal/terms)). Cloudflare's privacy policy says its services are "not intended for... individuals under the age of eighteen" ([Cloudflare](https://www.cloudflare.com/privacypolicy/)). Supabase's privacy policy says it is "not intended for children under the age of 13", and its terms are written for business use ([Supabase privacy](https://supabase.com/privacy), [Supabase terms](https://supabase.com/terms)).

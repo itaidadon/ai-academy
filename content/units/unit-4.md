@@ -29,7 +29,7 @@ recap:
     type: choice
     options:
       - { text: "The votes are gone.", correct: true, why: "They live in the first browser only. Know where your data lives." }
-      - { text: "The votes follow you.", correct: false, why: "Only shared storage, like the Supabase stretch, keeps totals across devices." }
+      - { text: "The votes follow you.", correct: false, why: "Only a shared database keeps totals across devices. The optional Supabase stretch shows one." }
   - question: "Who can open a public link to your poll? Anyone with the ____."
     type: text
     answers: ["link", "the link", "url", "address", "web address"]
