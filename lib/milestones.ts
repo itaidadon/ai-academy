@@ -133,6 +133,19 @@ export function unlockToast(u: Unlock): string {
   return `Unlocked: the title “${u.m.title}”`;
 }
 
+/**
+ * First page load with several unlocks at once (QA L3): one calm line instead of one per milestone,
+ * e.g. "New on Me: 4 extras, 2 titles." (30 characters at most, one line at 375px). Returns null for a single unlock (it keeps its own line).
+ */
+export function unlockSummary(newly: readonly string[]): string | null {
+  const u = unlocksIn(newly);
+  if (u.length < 2) return null;
+  const e = u.filter((x) => x.extra).length;
+  const t = u.filter((x) => x.title).length;
+  const parts = [e && `${e} ${e === 1 ? "extra" : "extras"}`, t && `${t} ${t === 1 ? "title" : "titles"}`].filter(Boolean);
+  return `New on Me: ${parts.join(", ")}.`;
+}
+
 /** Lesson-end sheet line: "Unlocked: Dot grid and the title “Model tester”" (or one of the two). */
 export function unlockSheetLine(u: Unlock): string {
   if (u.extra && u.title) return `Unlocked: ${u.m.extra} and the title “${u.m.title}”`;
