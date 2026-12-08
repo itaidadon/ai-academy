@@ -471,7 +471,7 @@ function Rewards({ heading, onContinue }: H & { onContinue: () => void }) {
             </span>
           </div>
           <p>
-            <strong>XP:</strong> +10 XP for each lesson you finish. +25 XP for a whole unit.
+            <strong>XP:</strong> +10 XP for each lesson you finish. +25 XP for a whole unit. XP milestones unlock avatar extras and titles.
           </p>
         </li>
         <li className="flex flex-col gap-2.5 rounded-lg border bg-card p-4 shadow-card">

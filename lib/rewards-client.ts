@@ -4,6 +4,7 @@ import * as React from "react";
 import { CLEARED_EVENT } from "./age-client";
 import { LESSON_DONE_EVENT } from "./progress-client";
 import { readDone } from "./progress";
+import { grantUnlocks } from "./milestones";
 import { REWARDS_KEY, applyStreakDay, award, backfill, idsFor, isStreakDay, localIsoDate, readRewards, saveRewards, type RewardEvent, type Rewards, type UnitLessons } from "./rewards";
 
 /** Fired by the tester buttons and Go deeper (lessons use the lesson-done hook). */
@@ -70,13 +71,30 @@ export function useRewardsEngine(units: UnitLessons[]) {
     const s = storage();
     const doneNow = readDone(s);
     let welcome: number | null = null;
+    let loadNewly: string[] = [];
+    let isWelcome = false;
     if (!readRewards(s) && doneNow.length) {
       const credit = backfill(doneNow, units, todayIso());
       saveRewards(s, credit);
+      loadNewly = Object.keys(credit.earned);
+      isWelcome = true;
+    }
+    // XP milestones (QA H1 + N1, F2): on every load, store any milestone at or below the XP and any
+    // title that is due, if not stored yet. Covers the first load after launch, backfilled lessons and
+    // milestones added later. Stored ids are never removed.
+    const saved = readRewards(s);
+    if (saved) {
+      const g = grantUnlocks(saved, doneNow, todayIso());
+      if (g.newly.length) {
+        saveRewards(s, g.rewards);
+        loadNewly = [...loadNewly, ...g.newly];
+      }
+    }
+    if (loadNewly.length) {
       notify();
-      // One calm toast for the first-load credit. Sent a moment later so the toast is listening.
-      const newly = Object.keys(credit.earned);
-      if (newly.length) welcome = window.setTimeout(() => window.dispatchEvent(new CustomEvent(EARNED_EVENT, { detail: { newly, welcome: true } })), 0);
+      // One calm toast for what the first load gave. Sent a moment later so the toast is listening.
+      const detail = isWelcome ? { newly: loadNewly, welcome: true } : { newly: loadNewly };
+      welcome = window.setTimeout(() => window.dispatchEvent(new CustomEvent(EARNED_EVENT, { detail })), 0);
     }
     const handle = (e: RewardEvent) => {
       // No rewards saved yet: first give credit for what was finished before (not this event's lesson).
@@ -89,6 +107,11 @@ export function useRewardsEngine(units: UnitLessons[]) {
         rewards = day.rewards;
         newly = [...newly, ...day.newly];
       }
+      // XP milestones and titles after every award (N1). Lesson-done comes from progress (F2).
+      const doneList = e.kind === "lesson" ? [...new Set([...readDone(s), ...e.done])] : readDone(s);
+      const unlock = grantUnlocks(rewards, doneList, todayIso());
+      rewards = unlock.rewards;
+      newly = [...newly, ...unlock.newly];
       if (JSON.stringify(rewards) === JSON.stringify(readRewards(s))) return;
       saveRewards(s, rewards);
       notify();

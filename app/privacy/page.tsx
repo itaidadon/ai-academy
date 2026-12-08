@@ -49,6 +49,9 @@ export default function PrivacyPage() {
         <li>
           <strong>Your nickname and avatar</strong>, only if you pick them in the intro or on the Me page.
         </li>
+        <li>
+          <strong>The avatar extras and title you wear</strong>, only if you pick them on the Me page. You unlock them with XP.
+        </li>
       </ul>
       <p>
         All of this is saved only in this browser, on this device. It is not sent to us, and we can&apos;t see it. If you
@@ -59,7 +62,7 @@ export default function PrivacyPage() {
       <p>The beta feedback form is optional and run by Google Forms. Anything you type there goes to Google and our team, not to the app.</p>
 
       <h2 className="mt-8 text-xl font-bold">How to clear it</h2>
-      <p>Press this button. It removes everything this app saved on this device: your finished lessons, project work, XP, badges, streak, nickname, avatar, your theme, motion and unit list choices, and your age choice.</p>
+      <p>Press this button. It removes everything this app saved on this device: your finished lessons, project work, XP, badges, streak, nickname, avatar, extras and title, your theme, motion and unit list choices, and your age choice.</p>
       <div>
         <ClearDeviceButton />
       </div>

@@ -1,7 +1,8 @@
 // XP, badges and day streak (spec: curriculum/points-badges.md, approved by Itai Dec 1).
 // Learners see "XP" (Itai, Dec 1 8:11pm); the code still says "points" in places.
 // Pure (storage and clock passed in), so it can be tested. This browser only: no accounts, no
-// leaderboard, no streak. Only the learner's own actions earn anything: finishing a quiz, pressing a
+// leaderboard. The day streak lives in lib/streak.ts; XP milestones (avatar extras and titles) in
+// lib/milestones.ts. Only the learner's own actions earn anything: finishing a quiz, pressing a
 // tester button, opening Go deeper. Nothing is ever taken away, and a redo earns nothing.
 
 import { EMPTY_STREAK, STEADY_WEEK, readStreak, recordDay, type Streak, type StreakResult } from "./streak.ts"; // .ts so the Node test runner can load it too
@@ -78,7 +79,10 @@ export function allBadges(units: UnitLessons[]): Badge[] {
   ];
 }
 
-/** Points for an earned id: "lesson:N" 10, "unit:N" 25, "first:train|final|learn" 5, "deeper:N" 2, badges 0. */
+/**
+ * Points for an earned id: "lesson:N" 10, "unit:N" 25, "first:train|final|learn" 5, "deeper:N" 2.
+ * Badges, milestones ("milestone:sky") and titles ("title:data-sorter") are 0: they never add XP.
+ */
 export function pointsFor(id: string): number {
   if (id.startsWith("lesson:")) return 10;
   if (id.startsWith("unit:")) return 25;

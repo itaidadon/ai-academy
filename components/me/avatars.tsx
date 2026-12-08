@@ -54,6 +54,18 @@ const PARTS: Record<Avatar, React.ReactNode> = {
 
 export const AVATAR_NAMES: Record<Avatar, string> = { robot: "Robot", rocket: "Rocket", owl: "Owl", planet: "Planet", cube: "Cube", leaf: "Leaf", bolt: "Bolt", wave: "Wave" };
 
+/** The drawing only (32×32 units, no <svg>), for the avatar with extras. */
+export function AvatarArt({ avatar }: { avatar: Avatar | undefined }) {
+  return avatar ? (
+    <>{PARTS[avatar]}</>
+  ) : (
+    <>
+      <circle cx="16" cy="12" r="5" />
+      <path d="M7 27c1-5 5-8 9-8s8 3 9 8" />
+    </>
+  );
+}
+
 export function AvatarIcon({ avatar, size = 28 }: { avatar: Avatar | undefined; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" stroke="var(--foreground)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

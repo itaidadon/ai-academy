@@ -617,13 +617,14 @@ or badges can listen to that later, once the Architect's plan is approved.
 
 Learners see **XP** (Itai, Dec 1); some code names still say "points".
 
-This browser only: no accounts, no leaderboard, no streak. Saved under `ai-academy:rewards:v1`
+This browser only: no accounts, no leaderboard. Saved under `ai-academy:rewards:v1`
 (`{ earned: { id: date }, streak: { count, best, lastDay, lastAt, freezes, freezeWeek } }`), which "Clear my progress" and the under-13 answer wipe.
 
 - **Points:** finish a lesson 10, finish a unit (all its lessons) 25, first training run / final
   test / Learn from examples 5 each (once), open Go deeper 2 (once per lesson). Points only go up.
-- **Badges:** 11 (unit badges only for units on the site). Unearned ones show gray on `/badges`
-  with how to earn them. The home page shows one line: "120 points · 4 of 11 badges".
+- **Badges:** 14 today: 4 general (First step, Curious, Deep diver, Steady week), 1 per unit on the
+  site (6) and 4 for the scam tester. Unearned ones show gray on `/badges` with how to earn them.
+  The home page shows one line: "120 XP · 4 badges".
 - **Only the learner's own actions count:** finishing a quiz (the `ai-academy:lesson-done` hook),
   pressing a tester button, opening Go deeper. **Redo earns 0.** Catch me up, visiting `/units/N`,
   and tester work from before launch earn nothing.
@@ -639,6 +640,33 @@ This browser only: no accounts, no leaderboard, no streak. Saved under `ai-acade
   Clock or time-zone changes never reset or double-count: the same or an earlier date changes nothing,
   and a day only counts as missed if real time has passed too (`lastAt`, an addition to the spec's
   storage), so flying east across a date doesn't break a streak. Home: "120 XP · 4 badges · 3-day streak".
+
+### XP milestones: avatar extras and titles (Brief #28, design approved by Itai Dec 7)
+
+Rules and words: `lib/milestones.ts` (tested by `npm test`). Drawings: `components/me/avatar-extras.tsx`.
+
+| XP | Extra (XP only) | Title | The title also needs |
+| --- | --- | --- | --- |
+| 50 | Sky ring | Data sorter | nothing |
+| 150 | Dot grid | Model tester | lesson 1.4 (running id 4) |
+| 200 | Check pin | Prompt writer | lesson 2.1 (9) |
+| 300 | Spark | App planner | lesson 2.4 (12) |
+| 500 | Gold ring | Bug fixer | nothing |
+
+- **Kept for good.** A milestone is a 0-XP id in `earned` (`milestone:sky`, `milestone:dots`, `milestone:pin`,
+  `milestone:spark`, `milestone:gold`). A title is one too (`title:data-sorter` … `title:bug-fixer`), stored
+  the first time its milestone is stored **and** its lesson is done. "Lesson done" is read from the
+  lessons-done list (and the `lesson:N` id), so it works even with `BACKFILL_POINTS` off.
+- **On every load and after every award** the engine stores any milestone at or below the learner's XP,
+  and any title that is due, that isn't stored yet. So changing a number later never takes anything away;
+  a lowered number is given on the next load.
+- The pickers, the `/badges` rows, the lesson-end sheet and the toast read the stored ids. Only the
+  "Next at …" line and the path bar on `/badges` use XP. The header XP chip stays plain "86 XP".
+- **What the learner wears** (one ring at a time, Dot grid / Check pin / Spark on or off, one title or
+  none) is saved under `ai-academy:wear:v1`, this device only. "Clear my progress" and the under-13 answer
+  remove it with everything else.
+- The Me page header shows the teal "Orbit" frame when no ring is worn, or exactly the ring that is.
+  The header Me button never shows Orbit. No countdowns, no "N to go", no premium hints.
 
 ## Search engines and AI tools (Brief #15, Itai: public pages only)
 
