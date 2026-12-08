@@ -3,7 +3,7 @@
 import * as React from "react";
 import { EARNED_EVENT, LESSON_END_EVENT, LESSON_END_SHOWN, LESSON_END_START, useRewardsEngine } from "@/lib/rewards-client";
 import { toastText, type Badge, type UnitLessons } from "@/lib/rewards";
-import { unlockToast, unlocksIn, type Unlock } from "@/lib/milestones";
+import { unlockSummary, unlockToast, unlocksIn, type Unlock } from "@/lib/milestones";
 import { AvatarWithExtras, oneExtra } from "@/components/me/avatar-extras";
 import { useProfile } from "@/components/me/profile-client";
 
@@ -20,6 +20,7 @@ export function RewardsHost({ units, badges }: { units: UnitLessons[]; badges: B
   const avatar = useProfile()?.avatar;
   const [text, setText] = React.useState("");
   const [unlocks, setUnlocks] = React.useState<Unlock[]>([]);
+  const [summary, setSummary] = React.useState("");
   const timer = React.useRef<number | null>(null);
 
   React.useEffect(() => {
@@ -46,10 +47,13 @@ export function RewardsHost({ units, badges }: { units: UnitLessons[]; badges: B
         if (!shown && ids.length) show(ids, false);
       }, 300);
     };
-    const show = (newly: string[], welcome: boolean) => {
+    const show = (newly: string[], welcome: boolean, onLoad = false) => {
       const line = toastText(newly, badges, welcome);
-      const got = unlocksIn(newly);
-      if (!line && !got.length) return;
+      // Several unlocks from one page load: one calm line (QA L3). A single unlock keeps its own line.
+      const merged = onLoad ? unlockSummary(newly) : null;
+      const got = merged ? [] : unlocksIn(newly);
+      if (!line && !got.length && !merged) return;
+      if (merged) setSummary(merged);
       if (line) setText((prev) => (prev ? [...new Set([...prev.split(" · "), ...line.split(" · ")])].join(" · ") : line));
       if (got.length)
         setUnlocks((prev) => {
@@ -66,15 +70,16 @@ export function RewardsHost({ units, badges }: { units: UnitLessons[]; badges: B
       timer.current = window.setTimeout(() => {
         setText("");
         setUnlocks([]);
+        setSummary("");
       }, SHOW_MS);
     };
     const onEarned = (ev: Event) => {
-      const d = (ev as CustomEvent<{ newly: string[]; welcome?: boolean }>).detail;
+      const d = (ev as CustomEvent<{ newly: string[]; welcome?: boolean; onLoad?: boolean }>).detail;
       if (quiet) {
         held = [...held, ...d.newly];
         return;
       }
-      show(d.newly, !!d.welcome);
+      show(d.newly, !!d.welcome, !!d.onLoad);
     };
     window.addEventListener(EARNED_EVENT, onEarned);
     window.addEventListener(LESSON_END_START, onLessonEnd);
@@ -93,8 +98,9 @@ export function RewardsHost({ units, badges }: { units: UnitLessons[]; badges: B
   return (
     // Above the phone tab bar and the safe area; never covers the main button for long (4 seconds).
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 sm:bottom-4">
-      <div role="status" aria-live="polite" className={text || unlocks.length ? "toast-in flex max-w-[343px] flex-col items-center gap-1.5 rounded-md border border-border bg-surface-raised px-4 py-3 text-center text-sm font-semibold text-foreground shadow-raised sm:max-w-md" : "sr-only"}>
+      <div role="status" aria-live="polite" className={text || unlocks.length || summary ? "toast-in flex max-w-[343px] flex-col items-center gap-1.5 rounded-md border border-border bg-surface-raised px-4 py-3 text-center text-sm font-semibold text-foreground shadow-raised sm:max-w-md" : "sr-only"}>
         {text && <p>{text}</p>}
+        {summary && <p data-unlock-summary>{summary}</p>}
         {unlocks.map((u) => (
           <p key={u.m.key} data-unlock={u.m.key} className="flex items-center gap-2.5">
             {u.extra && <AvatarWithExtras avatar={avatar} worn={oneExtra(u.m.key)} size={24} />}
