@@ -1,8 +1,8 @@
-# LoomaStack (working name)
+# Glimzu
 
-> **The name:** the product isn't called "AI Academy" any more (Itai, Dec 1). "LoomaStack" is a
-> **placeholder** until the final name (before Dec 9). The name shown to learners is set in ONE place,
-> `lib/brand.ts` (`PRODUCT_NAME`); the final rename is that one line.
+> **The name:** the product is called **Glimzu** (say "GLIM-zoo"; Itai, Dec 7). It replaced the
+> working names "AI Academy" and the placeholder before it. The name shown to learners is set in ONE place,
+> `lib/brand.ts` (`PRODUCT_NAME`); a rename is that one line.
 > **Kept on purpose:** the storage keys (`ai-academy:...`), the GitHub repo name and the
 > `ai-academy` Worker / workers.dev address. Renaming the keys would wipe every tester's progress.
 > **The logo mark** is also in one place: `public/brand/logo-mark.svg` (path in `lib/brand.ts`). It is

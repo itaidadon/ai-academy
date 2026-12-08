@@ -6,7 +6,7 @@ for _d in ("", "units", "locks", "polish", "vault"): _os.makedirs(_os.path.join(
 CHROME = _os.environ.get("CHROME", "/usr/bin/google-chrome")
 import os, re, sys
 from playwright.sync_api import sync_playwright
-B = os.environ.get("BASE", "http://localhost:8788"); NAME = "LoomaStack"
+B = os.environ.get("BASE", "http://localhost:8788"); NAME = "Glimzu"
 res = []
 def check(n, c): res.append(bool(c)); print(("PASS " if c else "FAIL ") + n)
 PAGES = ["/", "/lessons/01-rules-vs-learning", "/units/1", "/vault", "/privacy", "/lessons/13-meet-the-data"] + (["/badges"] if __import__("os").path.exists(REPO + "/app/badges") else [])
