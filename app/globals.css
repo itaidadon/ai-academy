@@ -205,3 +205,94 @@ html[data-motion="reduce"] .sort-lift { transform: none !important; translate: n
 .intro-fade { animation: intro-fade 200ms var(--ease-out); }
 .intro-dot { transition: width 200ms var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .intro-fade { animation: none; } .intro-dot { transition: none; } }
+
+/* ---------- First-visit intro v2 (Brief #27, design/onboarding-v2/handoff.md) ----------
+   Fit screens (5 to 8): exactly one viewport under the 61 px header. Only the picture box gives up
+   space; everything else keeps its size. If something still can't fit (big text, zoom) the intro
+   scrolls instead of cutting anything off. */
+.intro-fit { height: calc(100dvh - 61px); display: flex; flex-direction: column; min-height: 0; overflow-y: auto; container: fit / size; gap: 10px; padding: 8px var(--space-page) 16px; }
+.intro-fit > .intro-nav { flex: none; }
+.intro-fit-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.intro-fit-body > * { flex: none; }
+.intro-fit .intro-title { font-size: var(--text-xl); }
+.intro-fit .fit-lead { font-size: var(--text-base); line-height: 1.45; margin: 0; }
+.fit-btns { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+.fit-under { margin: 0; font-size: var(--text-sm); font-weight: 700; line-height: 1.35; color: var(--muted-foreground); text-align: center; }
+.lesson-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin: 0; font-size: var(--text-sm); font-weight: 600; line-height: 1.5; color: var(--muted-foreground); }
+@media (min-width: 768px) {
+  .intro-fit { padding: 24px var(--space-page) 28px; gap: 14px; }
+  .intro-fit-body { gap: 14px; }
+  .intro-fit .intro-title { font-size: 36px; }
+  .fit-under { text-align: left; }
+  .fit-btns { align-items: flex-start; }
+  .fit-btns > button { width: auto; min-width: 240px; }
+  .fit-btns .lesson-meta { justify-content: flex-start; }
+}
+
+/* Screenshot frame + fade, shared by the swipe cards and the screen 7 map. The fade is a mask on the
+   whole frame (border and fill too), so the cut edge melts into the page behind it in both themes. */
+.sc-device, .map-frame { border-radius: 24px; border: 1.5px solid var(--line-strong); background: var(--card); padding: 5px; overflow: hidden; }
+.sc-shot { position: relative; height: 100%; overflow: hidden; border-radius: 19px; }
+.sc-shot img { position: absolute; left: 0; width: 100%; max-width: none; height: auto; display: block; user-select: none; -webkit-user-drag: none; }
+.sc-shot img.a-top { top: 0; }
+.sc-shot img.a-bottom { bottom: 0; }
+.sc-shot img.a-center { top: 50%; transform: translateY(-50%); }
+.fade-bottom { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - min(72px, 32%)), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - min(72px, 32%)), transparent); }
+.fade-top { -webkit-mask-image: linear-gradient(to top, #000 calc(100% - min(72px, 32%)), transparent); mask-image: linear-gradient(to top, #000 calc(100% - min(72px, 32%)), transparent); }
+.fade-both { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 min(48px, 20%), #000 calc(100% - min(48px, 20%)), transparent); mask-image: linear-gradient(to bottom, transparent, #000 min(48px, 20%), #000 calc(100% - min(48px, 20%)), transparent); }
+
+/* Swipe cards. The card area never shrinks below its text and controls (default min-height: auto). */
+.intro-fit-body > .swipe { flex: 1 1 auto; }
+.swipe { display: flex; flex-direction: column; gap: 8px; touch-action: pan-y; }
+.sc-texts { display: grid; flex: none; }
+.sc-text { grid-area: 1 / 1; visibility: hidden; }
+.sc-text.on { visibility: visible; }
+.sc-title { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; line-height: 1.25; margin: 0; }
+.sc-line { margin: 2px 0 0; font-size: var(--text-base); line-height: 1.4; }
+.sc-viewport { flex: 1 1 auto; min-height: 96px; overflow: hidden; container-type: size; }
+.sc-track { display: flex; height: 100%; transition: transform 240ms var(--ease-out); }
+.sc-track.dragging { transition: none; }
+.sc-slide { flex: 0 0 100%; min-width: 0; height: 100%; display: flex; justify-content: center; align-items: flex-start; }
+/* As wide as the card (max 340 px); as tall as the space left, never taller than the whole image. */
+.sc-slide .sc-device { width: min(100cqw, 340px); height: min(100cqh, calc((min(100cqw, 340px) - 13px) * 880 / 750 + 13px)); }
+.sc-controls { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; max-width: 340px; margin: 0 auto; }
+.sc-mid { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.sc-arrow { flex: none; display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: var(--radius-pill); border: 1.5px solid var(--line-strong); background: var(--card); color: var(--foreground); cursor: pointer; }
+.sc-arrow:hover { background: var(--surface-raised); }
+.sc-arrow[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+.sc-dots { margin: 0; display: flex; }
+.sc-dotrow { display: flex; gap: 8px; align-items: center; height: 12px; }
+.sc-dot { display: block; width: 8px; height: 8px; border-radius: var(--radius-pill); border: 1.5px solid var(--line-strong); }
+.sc-dot.on { width: 24px; border-color: var(--primary); background: var(--primary); }
+.sc-hint { display: flex; gap: 6px; align-items: center; justify-content: center; margin: 0; font-size: var(--text-sm); line-height: 1.3; color: var(--muted-foreground); }
+.sc-hint.gone { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .sc-track { transition: none; } }
+@media (min-width: 768px) {
+  .swipe { display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 40px; row-gap: 12px; }
+  .sc-viewport { grid-column: 1; grid-row: 1 / 3; min-height: 0; }
+  .sc-texts { grid-column: 2; grid-row: 1; align-self: end; }
+  .sc-controls { grid-column: 2; grid-row: 2; justify-content: flex-start; margin: 0; max-width: none; }
+  .sc-mid { align-items: flex-start; }
+  .sc-title { font-size: var(--text-xl); }
+  .sc-slide .sc-device { width: 300px; height: min(100cqh, calc(287px * 880 / 750 + 13px)); }
+}
+
+/* Screen 7: the course map, shown whole, zoomed out. */
+.intro-fit-body > .intro-map { flex: 1 1 auto; min-height: 0; container: map / size; }
+.map-frame { margin: 0 auto; width: min(100cqw, calc((100cqh - 13px) * 750 / 722 + 13px), 340px); height: min(100cqh, calc((min(100cqw, 340px) - 13px) * 722 / 750 + 13px)); }
+@container map (max-height: 110px) { .map-frame { display: none; } }
+.plans { display: grid; gap: 8px; }
+.plan { display: flex; gap: 12px; align-items: flex-start; border-radius: var(--radius-md); border: 1.5px solid var(--line-strong); background: var(--card); padding: 10px 14px; }
+.plan p { margin: 0; line-height: 1.4; }
+.plan.prem { border-color: var(--gold); background: var(--progress-soft); }
+@media (min-width: 768px) { .plans { grid-template-columns: 1fr 1fr; gap: 12px; } }
+
+/* Short screens (the intro area 530 px tall or less): no pictures, so text, arrows and buttons fit. */
+@container fit (max-height: 530px) {
+  .intro-fit-body > .intro-map { display: none; }
+  .sc-viewport { display: none; }
+  .intro-fit-body > .swipe { flex: 0 0 auto; }
+}
+
+/* Privacy page "Back to the intro": a rule, 32 px above and 24 px below it (beats .prose-lesson spacing). */
+.prose-lesson > .intro-back, .intro-back { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); }

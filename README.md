@@ -669,12 +669,16 @@ https://developers.cloudflare.com/bots/additional-configurations/managed-robots-
 
 ## Age check and privacy (beta: no accounts)
 
-- **First visit (Brief #27):** a fresh device gets a 7-screen intro instead of the old landing page: Welcome,
+- **First visit (Brief #27, v2):** a fresh device gets an 8-screen intro instead of the old landing page: Welcome,
   age (Under 13 / 13 to 17 / 18 to 24 / 25 or older), nickname, avatar, how it works, XP/streaks/badges,
-  what's free. It ends on "Start lesson 1.1" or "Go to Home". Nothing is saved until the last screen;
-  then the age range (and the nickname and avatar, if picked) is saved in this browser only. So a saved age
-  answer means "intro done": reloading goes to the page, never the intro. "Replay intro" on Me runs it again.
-  Rules: `lib/onboarding.ts`; screens: `components/onboarding/onboarding.tsx`.
+  what's free, find your way around. Screens 5, 6 and 8 are swipe cards with real screenshots
+  (`public/intro/`, `components/onboarding/swipe-cards.tsx`); screens 5 to 8 fit one screen with no scrolling
+  (pictures hide when the intro area is 530 px tall or less). It ends on "Start lesson 1.1" or "Go to Home".
+  Nothing is saved until the last screen; then the age range (and the nickname and avatar, if picked) is
+  saved in this browser only. So a saved age answer means "intro done": reloading goes to the page, never
+  the intro. "Replay intro" on Me runs it again. Privacy opened from the age screen shows "Back to the
+  intro" (kept in memory only: never after a reload, the footer link or a direct visit).
+  Rules and card copy: `lib/onboarding.ts`; screens: `components/onboarding/onboarding.tsx`.
 - **Existing learners** (an age answer saved before) never see the intro. Old brackets: `13-15` and `16-17`
   become `13-17` (rewritten before paint); `18+` is kept and shows "Not set" on Me and in the footer, where
   "Change" lets the learner pick 18 to 24 or 25 or older. A device with saved progress but no age answer

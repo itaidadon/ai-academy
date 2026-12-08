@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ClearDeviceButton } from "@/components/age/clear-device-button";
+import { BackToIntro } from "@/components/onboarding/back-to-intro";
 import { PRODUCT_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = {
@@ -89,6 +90,7 @@ export default function PrivacyPage() {
         </a>
         .
       </p>
+      <BackToIntro />
     </article>
   );
 }

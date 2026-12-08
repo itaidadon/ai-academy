@@ -52,5 +52,6 @@ needed, rewards or tester work. Nothing needs to be set by hand, and nothing is 
 | done, nextword | a finished lesson reopens done (banner, answers shown, retake); next-word chains, 1.6 autoPick, chat answers |
 | room | lesson 1.8 night-light room: layers by time, lamp follows the line, event holds and cards, reduced motion |
 | me, theme, brand, open, polish, l12, l11_intro, lab, extras, qafix, fidelity, sweep | Me page, theme, branding, public pages, polish and QA fixes, Project Lab, every lesson's end sheet |
+| onboarding | first-visit intro (8 steps), swipe cards, Privacy "Back to the intro", Replay intro, age brackets, no-scroll / no-overlap check of screens 5-8 at 6 sizes |
 
 `homeline.py` is a helper the rewards and streak suites import.

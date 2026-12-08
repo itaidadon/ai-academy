@@ -1,7 +1,8 @@
 "use client";
-// Brief #27: the first-visit intro. Seven short screens, then lesson 1.1 or Home.
-// Copy: claude/onboarding/27-copy.md (word for word; "this app" -> PRODUCT_NAME).
-// Design: claude/design/27-onboarding-handoff.md. Logic and rules: lib/onboarding.ts.
+// Brief #27: the first-visit intro. Eight short screens, then lesson 1.1 or Home.
+// Copy: claude/onboarding/27-copy-v2.md v2.1 (word for word; "this app" -> PRODUCT_NAME).
+// Design: design/onboarding-v2/handoff.md (v2.1). Logic, card copy and rules: lib/onboarding.ts.
+// Screens 5 to 8 fit one viewport ("fit screens"); their styles are the "intro v2" block in app/globals.css.
 //
 // Nothing is saved until the last screen: Start lesson 1.1 / Go to Home saves the age range, and the
 // nickname and avatar if picked, on this device only. Back and forward keep what was typed and picked
@@ -10,22 +11,21 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BookOpen, Clock, Crown, Diamond, Heart, Info } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Clock, Crown, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AvatarIcon, AVATAR_NAMES } from "@/components/me/avatars";
 import { saveProfile } from "@/components/me/profile-client";
-import { Flame2 } from "@/components/rewards/flame";
-import { Medallion } from "@/components/rewards/medallion";
+import { SwipeCards } from "@/components/onboarding/swipe-cards";
 import { AGE_CHOICES, isAgeRange, readSavedAge, type AgeChoice } from "@/lib/age-gate";
 import { answerAge, endReplay, useReplaying } from "@/lib/age-client";
 import { AVATARS, PROFILE_KEY, readProfile, type Avatar } from "@/lib/profile";
-import { INTRO_STEPS, nicknameError, nicknameFromField } from "@/lib/onboarding";
+import { INTRO_CARDS, INTRO_MAP, INTRO_STEPS, nicknameError, nicknameFromField } from "@/lib/onboarding";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 export type FirstLesson = { href: string; title: string; minutes: number };
 
-type Step = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+type Step = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 type Draft = {
   step: Step;
   age: AgeChoice | null;
@@ -36,6 +36,12 @@ type Draft = {
   avatar?: Avatar;
   /** What was saved before a replay: Skip keeps it. */
   kept: { nickname?: string; avatar?: Avatar };
+  /** The card showing on each swipe-card screen (kept on Back / forward). */
+  cards5: number;
+  cards6: number;
+  cards8: number;
+  /** A card has been moved once in this visit: "Swipe to see more" stays hidden. */
+  hintSeen: boolean;
 };
 
 // In memory for this visit, so following the privacy link and coming back resumes where you were.
@@ -52,12 +58,43 @@ function freshDraft(): Draft {
   } catch {
     /* storage blocked */
   }
-  return { step: 1, age, nickField: saved.nickname ?? "", nickname: saved.nickname, avatar: saved.avatar, kept: saved };
+  return { step: 1, age, nickField: saved.nickname ?? "", nickname: saved.nickname, avatar: saved.avatar, kept: saved, cards5: 0, cards6: 0, cards8: 0, hintSeen: false };
 }
 
 /** Starts the intro from the first screen next time it shows (Replay intro, under 13, finished). */
 export function resetIntroDraft() {
   draft = null;
+}
+
+// Privacy "Back to the intro" (handoff section 6): where to come back to, in memory only. Set by the age
+// screen's Privacy link; cleared whenever the intro mounts or finishes. A reload forgets it.
+let introReturn: { path: string } | null = null;
+const returnListeners = new Set<() => void>();
+function setIntroReturn(v: { path: string } | null) {
+  if (introReturn === v) return;
+  introReturn = v;
+  returnListeners.forEach((l) => l());
+}
+
+/** Where "Back to the intro" goes (null: Privacy wasn't opened from the intro). Null on the server and first paint. */
+export function useIntroReturn(): { path: string } | null {
+  return React.useSyncExternalStore(
+    (l) => {
+      returnListeners.add(l);
+      return () => returnListeners.delete(l);
+    },
+    () => introReturn,
+    () => null
+  );
+}
+
+/** "Back to the intro": the age screen again (Step 2 of 8) with nothing picked. Nickname, avatar and a replay's saved age stay untouched. */
+export function backToIntro(): string | null {
+  const ret = introReturn;
+  if (!ret) return null;
+  draft = { ...(draft ?? freshDraft()), step: 2, age: null };
+  setIntroReturn(null);
+  return ret.path;
 }
 
 const title = "intro-title font-display text-[30px] font-extrabold leading-[1.1] md:text-[36px] focus:outline-none";
@@ -69,7 +106,11 @@ export function Onboarding({ firstLesson, onUnder13 }: { firstLesson: FirstLesso
   const router = useRouter();
   const [d, setD] = React.useState<Draft>(() => (draft ??= freshDraft()));
   const heading = React.useRef<HTMLHeadingElement>(null);
+  const root = React.useRef<HTMLDivElement>(null);
   const first = React.useRef(true);
+
+  // The intro is showing again: a "Back to the intro" left over from Privacy is spent.
+  React.useEffect(() => setIntroReturn(null), []);
 
   const update = (patch: Partial<Draft>) =>
     setD((cur) => {
@@ -81,7 +122,10 @@ export function Onboarding({ firstLesson, onUnder13 }: { firstLesson: FirstLesso
   // Focus the new title on every step (and on arrival), as the age question did.
   React.useEffect(() => {
     heading.current?.focus();
-    if (!first.current) window.scrollTo(0, 0);
+    if (!first.current) {
+      window.scrollTo(0, 0);
+      root.current?.scrollTo(0, 0);
+    }
     first.current = false;
   }, [d.step]);
 
@@ -103,16 +147,29 @@ export function Onboarding({ firstLesson, onUnder13 }: { firstLesson: FirstLesso
     if (!r.ok) return go(2);
     saveProfile({ nickname: d.nickname, avatar: d.avatar });
     resetIntroDraft();
+    setIntroReturn(null);
     endReplay();
     router.push(to);
     window.scrollTo(0, 0);
   }
 
-  const wide = d.step >= 5;
+  // Screens 5 to 8 fit one viewport (handoff section 2).
+  const fit = d.step >= 5;
+  const cards = (k: 5 | 6 | 8) => {
+    const key = `cards${k}` as const;
+    return { index: d[key], onIndex: (i: number) => update({ [key]: i, hintSeen: true } as Partial<Draft>), hintSeen: d.hintSeen };
+  };
   return (
-    <div className={cn("mx-auto w-full px-5 pb-20 pt-4 md:pt-10", wide ? "max-w-[480px] md:max-w-[760px]" : d.step === 1 || d.step === 4 ? "max-w-[480px] md:max-w-[528px]" : "max-w-[480px]")}>
+    <div
+      ref={root}
+      className={cn(
+        "mx-auto w-full",
+        fit ? "intro-fit max-w-[480px] md:max-w-[760px]" : "px-5 pb-20 pt-4 md:pt-10",
+        fit || (d.step === 1 || d.step === 4 ? "max-w-[480px] md:max-w-[528px]" : "max-w-[480px]")
+      )}
+    >
       <IntroNav step={d.step} showBack={d.step > 1 || replaying} onBack={back} />
-      <div key={d.step} className="intro-fade mt-4 flex flex-col gap-4">
+      <div key={d.step} className={cn("intro-fade", fit ? "intro-fit-body" : "mt-4 flex flex-col gap-4")}>
         {d.step === 1 && <Welcome heading={heading} onStart={next} />}
         {d.step === 2 && (
           <AgeStep
@@ -149,18 +206,19 @@ export function Onboarding({ firstLesson, onUnder13 }: { firstLesson: FirstLesso
             onSkip={() => update({ avatar: d.kept.avatar, step: 5 })}
           />
         )}
-        {d.step === 5 && <HowItWorks heading={heading} onContinue={next} />}
-        {d.step === 6 && <Rewards heading={heading} onContinue={next} />}
-        {d.step === 7 && <WhatsFree heading={heading} lesson={firstLesson} onLesson={() => finish(firstLesson.href)} onHome={() => finish("/")} />}
+        {d.step === 5 && <HowItWorks heading={heading} cards={cards(5)} onContinue={next} />}
+        {d.step === 6 && <Rewards heading={heading} cards={cards(6)} onContinue={next} />}
+        {d.step === 7 && <WhatsFree heading={heading} onContinue={next} />}
+        {d.step === 8 && <FindYourWay heading={heading} cards={cards(8)} lesson={firstLesson} onLesson={() => finish(firstLesson.href)} onHome={() => finish("/")} />}
       </div>
     </div>
   );
 }
 
-/** Back (screens 2 to 7, and screen 1 during a replay) on the left, progress dots on the right. The dots are read as "Step n of 7". */
+/** Back (screens 2 to 8, and screen 1 during a replay) on the left, progress dots on the right. The dots are read as "Step n of 8". */
 function IntroNav({ step, showBack, onBack }: { step: Step; showBack: boolean; onBack: () => void }) {
   return (
-    <div className="flex min-h-11 items-center justify-between">
+    <div className="intro-nav flex min-h-11 items-center justify-between">
       {showBack ? (
         <button
           type="button"
@@ -214,13 +272,13 @@ function Welcome({ heading, onStart }: H & { onStart: () => void }) {
         ))}
       </div>
       <Title heading={heading}>Learn how AI works</Title>
-      <p className={lead}>{PRODUCT_NAME} teaches how AI works, with short lessons you do, not watch. It&apos;s for anyone aged 13 and older.</p>
+      <p className={lead}>{PRODUCT_NAME} teaches how AI works, with short interactive lessons. It&apos;s for anyone aged 13 and older.</p>
       <div className="mt-1 flex flex-col gap-2.5">
         <Button className={mainBtn} onClick={onStart}>
           Start
         </Button>
       </div>
-      <p className={helper}>Takes about a minute. No account, no email, no ads.</p>
+      <p className={helper}>Takes about 2 minutes. No account, no email, no ads.</p>
     </>
   );
 }
@@ -233,7 +291,7 @@ function AgeStep({ heading, value, onPick, onContinue }: H & { value: AgeChoice 
   return (
     <>
       <Title heading={heading}>How old are you?</Title>
-      <p className={lead}>{PRODUCT_NAME} is for people aged 13 and older. Your answer stays on this device only.</p>
+      <p className={lead}>{PRODUCT_NAME} is for people aged 13 and older.</p>
       <form
         noValidate
         className="flex flex-col gap-3"
@@ -279,6 +337,8 @@ function AgeStep({ heading, value, onPick, onContinue }: H & { value: AgeChoice 
         </div>
         <Link
           href="/privacy"
+          // Privacy shows "Back to the intro" only when opened from here (memory only, handoff section 6).
+          onClick={() => setIntroReturn({ path: window.location.pathname + window.location.search })}
           className="inline-flex min-h-11 items-center self-start rounded-sm font-bold text-brand-ink underline underline-offset-4 hover:no-underline"
         >
           Privacy: what we save and why
@@ -419,34 +479,16 @@ function AvatarStep({
   );
 }
 
-const STEPS: [string, string][] = [
-  ["Units:", "each unit is one big topic, like How AI learns."],
-  ["Lessons:", "each lesson takes 5 to 8 minutes."],
-  ["Try it:", "sort, guess or train something yourself."],
-  ["Quiz:", "3 quick questions. Every answer is explained, and you can retry."],
-];
+type Cards = { index: number; onIndex: (i: number) => void; hintSeen: boolean };
 
-function HowItWorks({ heading, onContinue }: H & { onContinue: () => void }) {
+function HowItWorks({ heading, cards, onContinue }: H & { cards: Cards; onContinue: () => void }) {
   return (
     <>
       <Title heading={heading}>How it works</Title>
-      <p className={lead}>You learn by doing, a few minutes at a time. Lessons open in order: finish one to open the next.</p>
-      <ol className="grid gap-3 md:grid-cols-2">
-        {STEPS.map(([label, line], i) => (
-          <li key={label} className="flex items-start gap-3.5 rounded-lg border bg-card p-4 shadow-card">
-            <span
-              aria-hidden="true"
-              className="flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-brand-soft font-display text-[17px] font-extrabold text-brand-ink"
-            >
-              {i + 1}
-            </span>
-            <p>
-              <strong>{label}</strong> {line}
-            </p>
-          </li>
-        ))}
-      </ol>
-      <div className="mt-1 flex flex-col gap-2.5">
+      <p className="fit-lead">You learn by doing, a few minutes at a time.</p>
+      <SwipeCards label="How it works" cards={INTRO_CARDS[5]} {...cards} />
+      <p className="fit-under">Lessons open in order: finish one to open the next.</p>
+      <div className="fit-btns">
         <Button className={mainBtn} onClick={onContinue}>
           Continue
         </Button>
@@ -455,46 +497,13 @@ function HowItWorks({ heading, onContinue }: H & { onContinue: () => void }) {
   );
 }
 
-const chip = "inline-flex min-h-9 items-center gap-1.5 rounded-pill px-3.5 text-[15px] font-bold";
-
-function Rewards({ heading, onContinue }: H & { onContinue: () => void }) {
+function Rewards({ heading, cards, onContinue }: H & { cards: Cards; onContinue: () => void }) {
   return (
     <>
       <Title heading={heading}>XP, streaks and badges</Title>
-      <p className={lead}>You earn rewards for what you finish, not for speed. Your XP and badges are never taken away.</p>
-      <ul className="grid gap-3 md:grid-cols-3">
-        <li className="flex flex-col gap-2.5 rounded-lg border bg-card p-4 shadow-card">
-          {/* Sample chips: decoration only. */}
-          <div aria-hidden="true" className="flex min-h-16 items-center gap-2.5">
-            <span className={cn(chip, "bg-xp-soft text-xp shadow-glow-xp")}>
-              <Diamond className="size-[18px]" /> +10 XP
-            </span>
-          </div>
-          <p>
-            <strong>XP:</strong> +10 XP for each lesson you finish. +25 XP for a whole unit.
-          </p>
-        </li>
-        <li className="flex flex-col gap-2.5 rounded-lg border bg-card p-4 shadow-card">
-          <div aria-hidden="true" className="flex min-h-16 items-center gap-2.5">
-            <span className={cn(chip, "bg-streak-soft text-streak shadow-glow-streak")}>
-              <Flame2 size={20} /> 3
-            </span>
-          </div>
-          <p>
-            <strong>Day streak:</strong> finish a lesson on a day to count it. Missed a day? You get one free skip each week.
-          </p>
-        </li>
-        <li className="flex flex-col gap-2.5 rounded-lg border bg-card p-4 shadow-card">
-          <div aria-hidden="true" className="flex min-h-16 items-center gap-2.5">
-            <Medallion earned={false} size={56} />
-            <Medallion earned size={56} />
-          </div>
-          <p>
-            <strong>Badges:</strong> they start gray. They light up when you earn them.
-          </p>
-        </li>
-      </ul>
-      <div className="mt-1 flex flex-col gap-2.5">
+      <p className="fit-lead">You earn rewards for what you finish, not for speed. Your XP and badges are never taken away.</p>
+      <SwipeCards label="XP, streaks and badges" cards={INTRO_CARDS[6]} {...cards} />
+      <div className="fit-btns">
         <Button className={mainBtn} onClick={onContinue}>
           Continue
         </Button>
@@ -503,39 +512,57 @@ function Rewards({ heading, onContinue }: H & { onContinue: () => void }) {
   );
 }
 
-function WhatsFree({ heading, lesson, onLesson, onHome }: H & { lesson: FirstLesson; onLesson: () => void; onHome: () => void }) {
+function WhatsFree({ heading, onContinue }: H & { onContinue: () => void }) {
   return (
     <>
       <Title heading={heading}>What&apos;s free</Title>
-      <p className={lead}>The lessons are free: Units 1 to 4. Premium adds weekly hands-on projects, starting with Units 5 and 6.</p>
-      <div className="grid gap-3 md:grid-cols-2">
-        <section className="flex flex-col gap-2 rounded-lg border-[1.5px] border-line-strong bg-card p-4">
-          <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-brand-soft text-brand-ink">
+      {/* Decorative: the zoomed-out course map. Hidden on short screens (globals.css). */}
+      <div className="intro-map" aria-hidden="true">
+        <div className="map-frame fade-bottom">
+          <div className="sc-shot">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="a-top" src={INTRO_MAP.src} width={INTRO_MAP.width} height={INTRO_MAP.height} alt="" draggable={false} />
+          </div>
+        </div>
+      </div>
+      <div className="plans">
+        <section className="plan">
+          <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-ink">
             <BookOpen className="size-[18px]" />
           </span>
           <p>
-            <strong>Free:</strong> Units 1 to 4. Short lessons on how AI works.
+            <strong>Free:</strong> Units 1 to 4, completely free, plus parts of each new weekly project.
           </p>
         </section>
-        <section className="flex flex-col gap-2 rounded-lg border-[1.5px] border-gold bg-progress-soft p-4">
-          <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full border border-gold bg-progress-soft text-gold">
+        <section className="plan prem">
+          <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full border border-gold bg-progress-soft text-gold">
             <Crown className="size-[18px]" />
           </span>
           <p>
-            <strong>Premium · free in beta:</strong> Weekly hands-on projects, like Units 5 and 6. Physical AI projects, with a simulator or real
-            boards, are coming soon.
+            <strong>Premium · free in beta:</strong> A subscription that unlocks every new weekly hands-on project in full.
           </p>
         </section>
       </div>
-      <div role="note" className="flex items-start gap-3 rounded-md bg-xp-soft px-4 py-3.5 text-foreground">
-        <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-xp" />
-        <p>This is the beta, so everything you see is free right now. This will change after the beta, using your feedback.</p>
+      <div className="fit-btns">
+        <Button className={mainBtn} onClick={onContinue}>
+          Continue
+        </Button>
       </div>
-      <div className="mt-1 flex flex-col gap-2.5">
+    </>
+  );
+}
+
+function FindYourWay({ heading, cards, lesson, onLesson, onHome }: H & { cards: Cards; lesson: FirstLesson; onLesson: () => void; onHome: () => void }) {
+  return (
+    <>
+      <Title heading={heading}>Find your way around</Title>
+      <p className="fit-lead">These are the main places in the app.</p>
+      <SwipeCards label="Find your way around" cards={INTRO_CARDS[8]} {...cards} />
+      <div className="fit-btns">
         <Button className={mainBtn} onClick={onLesson}>
           Start lesson 1.1 <ArrowRight aria-hidden="true" />
         </Button>
-        <p className="flex flex-wrap items-center justify-center gap-1 text-sm font-semibold text-muted-foreground">
+        <p className="lesson-meta">
           {lesson.title} · <Clock aria-hidden="true" className="size-3.5" /> {lesson.minutes} min · +10 XP
         </p>
         <Button variant="outline" className={mainBtn} onClick={onHome}>

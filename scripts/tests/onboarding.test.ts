@@ -1,7 +1,8 @@
 // First-visit intro (Brief #27): who sees it, what's saved, old age brackets, existing learners.
 // Run: node --experimental-strip-types scripts/tests/onboarding.test.ts
 import { AGE_KEY, AGE_LABEL, ageHeadScript, ageLabel, forgetEverything, migrateSavedAge, readSavedAge, saveAge } from "../../lib/age-gate.ts";
-import { INTRO_STEPS, entryView, hasOtherAppData, nicknameError, nicknameFromField } from "../../lib/onboarding.ts";
+import { existsSync, readFileSync } from "node:fs";
+import { INTRO_CARDS, INTRO_MAP, INTRO_STEPS, cardLabel, entryView, hasOtherAppData, nicknameError, nicknameFromField, showBackToIntro, swipeTarget } from "../../lib/onboarding.ts";
 import { PROFILE_KEY, readProfile } from "../../lib/profile.ts";
 import { LESSONS_DONE_KEY } from "../../lib/progress.ts";
 import { REWARDS_KEY } from "../../lib/rewards.ts";
@@ -49,7 +50,60 @@ function finish(s: FakeStorage, age: string, profile: { nickname?: string; avata
   return d.ok;
 }
 
-eq("7 steps", INTRO_STEPS, 7);
+eq("8 steps", INTRO_STEPS, 8);
+
+// --- v2 swipe cards: copy v2.1 word for word, pictures and the edge that stays in view
+eq("screen 5 cards (copy v2.1)", INTRO_CARDS[5].map((c) => [c.title, c.line]), [
+  ["Units", "Each unit is one big topic, like How AI learns."],
+  ["Lessons", "Each lesson takes 6 to 8 minutes."],
+  ["Try it", "Each lesson has a Try it part where you sort, guess or train."],
+  ["Quick check", "Three quick questions, every answer explained, and you can retry."],
+]);
+eq("screen 6 cards (copy v2.1)", INTRO_CARDS[6].map((c) => [c.title, c.line]), [
+  ["XP", "Get +10 XP for each lesson you finish and +25 XP for a whole unit."],
+  ["Day streak", "Finish a lesson on a day to count it, with one free skip each week if you miss a day."],
+  ["Badges", "Badges start gray and light up when you earn them."],
+]);
+eq("screen 8 cards (copy v2.1)", INTRO_CARDS[8].map((c) => [c.title, c.line]), [
+  ["Home", "Your next lesson, your streak and this week's project, all in one place."],
+  ["Course map", "Tap Course to see every unit and lesson on one path."],
+  ["Word vault", "Tap Words to find every AI word you've unlocked."],
+  ["My builds", "Tap My builds to see what you've made, with your XP and streak."],
+  ["Badges", "Tap your XP or streak at the top to see every badge."],
+  ["Me", "Tap your avatar at the top to change your nickname, avatar or theme."],
+]);
+eq("card anchors match the design (shots-meta.json)", [5, 6, 8].map((k) => INTRO_CARDS[k as 5 | 6 | 8].map((c) => `${c.src.slice(7, -5)}:${c.anchor}`)), [
+  ["s5-1-units:top", "s5-2-lessons:top", "s5-3-tryit:bottom", "s5-4-quick:bottom"],
+  ["s6-1-xp:center", "s6-2-streak:top", "s6-3-badges:top"],
+  ["s8-1-home:bottom", "s8-2-course:bottom", "s8-3-vault:bottom", "s8-4-builds:bottom", "s8-5-badges:top", "s8-6-me:top"],
+]);
+{
+  // Every picture is in public/intro and is a 750 px wide WebP (VP8 / VP8L / VP8X header).
+  const webpWidth = (b: Buffer) => {
+    const kind = b.toString("ascii", 12, 16);
+    if (kind === "VP8X") return 1 + b.readUIntLE(24, 3);
+    if (kind === "VP8L") return 1 + (b.readUInt32LE(21) & 0x3fff);
+    return b.readUInt16LE(26) & 0x3fff;
+  };
+  const srcs = [...INTRO_CARDS[5], ...INTRO_CARDS[6], ...INTRO_CARDS[8]].map((c) => c.src).concat(INTRO_MAP.src);
+  const root = new URL("../../public", import.meta.url).pathname;
+  eq("14 intro pictures, all in public/intro, all WebP 750 px wide", srcs.map((x) => existsSync(root + x) && readFileSync(root + x).toString("ascii", 8, 12) === "WEBP" && webpWidth(readFileSync(root + x))), Array(14).fill(750));
+}
+eq("card label for screen readers", [cardLabel(0, 4), cardLabel(5, 6)], ["Card 1 of 4", "Card 6 of 6"]);
+eq("swipe: past 40 px moves one card, either way", [swipeTarget(1, 4, -41, 375), swipeTarget(1, 4, 41, 375)], [2, 0]);
+eq("swipe: 40 px or less stays", [swipeTarget(1, 4, -40, 375), swipeTarget(1, 4, 12, 375)], [1, 1]);
+eq("swipe: 20% of a narrow area is enough (150 px wide -> 30 px)", swipeTarget(0, 4, -31, 150), 1);
+eq("swipe: no looping at either end", [swipeTarget(0, 4, 200, 375), swipeTarget(3, 4, -200, 375)], [0, 3]);
+
+// --- Privacy "Back to the intro": only from the intro (memory), and only while the intro is due
+{
+  const ret = { path: "/" };
+  eq("back to intro: opened from the intro, no age yet -> shown", showBackToIntro(ret, "ask", false), true);
+  eq("back to intro: opened from a replay (age saved) -> shown", showBackToIntro(ret, "13-17", true), true);
+  eq("back to intro: footer link / direct visit / reload (nothing in memory) -> hidden", [showBackToIntro(null, "ask", false), showBackToIntro(null, "13-17", true)], [false, false]);
+  eq("back to intro: age saved, no replay -> hidden", showBackToIntro(ret, "25+", false), false);
+  eq("back to intro: server render / first paint -> hidden", showBackToIntro(ret, "unknown", false), false);
+}
 
 // --- First visit -> intro
 {

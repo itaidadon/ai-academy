@@ -5,7 +5,7 @@
 // - A saved age answer (any bracket, old or new): nothing, the page shows. Existing learners always
 //   have one (the age question was required), so they land where they were going, with XP, badges and
 //   streak untouched.
-// - No age answer on a fresh device: the intro (7 short screens).
+// - No age answer on a fresh device: the intro (8 short screens).
 // - No age answer, but the app saved other things here (progress, profile, theme...) or the learner
 //   pressed "Change": just the age question, as before. So an existing learner is never put through
 //   the intro by surprise.
@@ -18,7 +18,60 @@
 import { AGE_KEY, APP_PREFIX, isOpenPath, type SavedAge } from "./age-gate.ts";
 import { cleanNickname } from "./profile.ts";
 
-export const INTRO_STEPS = 7;
+export const INTRO_STEPS = 8;
+
+/** One swipe card: title and line (copy v2.1, word for word), its screenshot and which edge of it stays in view. */
+export type IntroCard = { title: string; line: string; src: string; anchor: "top" | "bottom" | "center" };
+
+const card = (title: string, line: string, name: string, anchor: IntroCard["anchor"]): IntroCard => ({ title, line, src: `/intro/${name}.webp`, anchor });
+
+/** Swipe cards on screens 5, 6 and 8 (claude/onboarding/27-copy-v2.md v2.1; anchors from the design's shots-meta.json). */
+export const INTRO_CARDS = {
+  5: [
+    card("Units", "Each unit is one big topic, like How AI learns.", "s5-1-units", "top"),
+    card("Lessons", "Each lesson takes 6 to 8 minutes.", "s5-2-lessons", "top"),
+    card("Try it", "Each lesson has a Try it part where you sort, guess or train.", "s5-3-tryit", "bottom"),
+    card("Quick check", "Three quick questions, every answer explained, and you can retry.", "s5-4-quick", "bottom"),
+  ],
+  6: [
+    card("XP", "Get +10 XP for each lesson you finish and +25 XP for a whole unit.", "s6-1-xp", "center"),
+    card("Day streak", "Finish a lesson on a day to count it, with one free skip each week if you miss a day.", "s6-2-streak", "top"),
+    card("Badges", "Badges start gray and light up when you earn them.", "s6-3-badges", "top"),
+  ],
+  8: [
+    card("Home", "Your next lesson, your streak and this week's project, all in one place.", "s8-1-home", "bottom"),
+    card("Course map", "Tap Course to see every unit and lesson on one path.", "s8-2-course", "bottom"),
+    card("Word vault", "Tap Words to find every AI word you've unlocked.", "s8-3-vault", "bottom"),
+    card("My builds", "Tap My builds to see what you've made, with your XP and streak.", "s8-4-builds", "bottom"),
+    card("Badges", "Tap your XP or streak at the top to see every badge.", "s8-5-badges", "top"),
+    card("Me", "Tap your avatar at the top to change your nickname, avatar or theme.", "s8-6-me", "top"),
+  ],
+} as const satisfies Record<5 | 6 | 8, readonly IntroCard[]>;
+
+/** The screen 7 picture (decorative, shown whole with a bottom fade). */
+export const INTRO_MAP = { src: "/intro/s7-course-map.webp", width: 750, height: 722 };
+
+/** Screen-reader label of a card (and of the live region when the card changes). */
+export const cardLabel = (i: number, n: number) => `Card ${i + 1} of ${n}`;
+
+/**
+ * Where a horizontal drag ends up: one card on if it went past 40 px (or 20% of the width, whichever is
+ * smaller), never past either end (no looping).
+ */
+export function swipeTarget(index: number, count: number, dx: number, width: number): number {
+  if (Math.abs(dx) <= Math.min(40, width * 0.2)) return index;
+  return Math.max(0, Math.min(count - 1, index + (dx < 0 ? 1 : -1)));
+}
+
+/**
+ * Privacy page "Back to the intro": only when Privacy was opened from the intro's age screen (kept in
+ * memory, so a reload, footer link or direct visit never shows it), and the intro is still due: no age
+ * saved yet, or a replay is running.
+ */
+export function showBackToIntro(ret: { path: string } | null, ageStatus: "unknown" | "ask" | string, replaying: boolean): boolean {
+  if (!ret || ageStatus === "unknown") return false;
+  return ageStatus === "ask" || replaying;
+}
 
 export type EntryView = "unknown" | "none" | "intro" | "age";
 
