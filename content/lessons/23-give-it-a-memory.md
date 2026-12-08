@@ -121,12 +121,12 @@ So whenever you add a memory, ask two questions: **Where is this saved? Who can 
 
 ### OPTIONAL stretch: shared totals (+25 min)
 
-**Needs a Supabase account.** Supabase says its service isn't meant for anyone under 13. Its terms are written for business use. So if you're under 18, don't make your own account: skip this step, or a parent creates and owns the account.
+**Needs a Supabase account.** Supabase says its service isn't meant for anyone under 13. Its terms are written for business use.
 
 **No account?** Skip this. Everything in the quiz is covered above.
 
-> **If you're under 18: pick one**
-> - **Skip this step.** If you built the poll above, it still works and saves votes in this browser. What you miss: one shared total across devices. The quiz never depends on this step. Everything in it is covered above.
+> **If you're under 18: don't make your own account. Pick one:**
+> - **Skip this step.** If you built the poll above, it still works and saves votes in this browser. What you miss: one shared total across devices.
 > - **Do it with a parent.** A parent or guardian creates the Supabase account with their own email and owns it. They keep the keys. You build the poll together.
 
 - Ask ChatGPT to save the votes in Supabase instead, so everyone sees one total.

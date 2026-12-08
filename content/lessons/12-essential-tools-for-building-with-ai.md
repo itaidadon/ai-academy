@@ -142,7 +142,7 @@ The free lessons need no sign-ups. Later premium build lessons use a GitHub acco
 
 - **No account needed:** open a public repository in your browser, for example GitHub's own sample, [octocat/Hello-World](https://github.com/octocat/Hello-World). Look at its files. Then click the commit history to see its save points. Viewing public repositories needs no sign-up.
 - **With a GitHub account** (13+, free): create your own repository with a README. Under 18? Ask a parent's permission first, or just explore without signing up, as above.
-- **Hosting and databases** are ideas only in this lesson, with no hands-on. You can look around Cloudflare, Supabase and Firebase on their websites without signing up. Each one has its own age rule:
+- **Hosting and databases** are ideas only in this lesson, with no hands-on. You can look around Cloudflare, Supabase and Firebase on their websites without signing up. Each service has its own age rules. Here are three:
   - Vercel says you must be at least 16 to use it.
   - Cloudflare says its services aren't meant for anyone under 18. If you're under 18, just look around, or ask an adult to own the account.
   - Supabase says its service isn't meant for anyone under 13. Its terms are written for business use. So if you're under 18, don't make your own account. A parent can make one and own it.
