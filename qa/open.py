@@ -56,7 +56,7 @@ with sync_playwright() as p:
     s = pg.request.get(B + "/sitemap.xml").text()
     locs = re.findall(r"<loc>([^<]+)</loc>", s)
     check(f"/sitemap.xml: public pages only {locs}", locs == ["https://glimzu.com", "https://glimzu.com/about", "https://glimzu.com/privacy"])
-    # Brief #32 (Itai, Dec 8): the old workers.dev address (and www) → 301 to https://glimzu.com, same path and query.
+    # Brief #32 (Itai, Dec 8): the old address ai-academy.itaidadon.workers.dev (and www) → 301 to https://glimzu.com, same path and query.
     # Sent to this server with a Host header; the live host and local hosts must not redirect.
     import http.client, urllib.parse
     _u = urllib.parse.urlsplit(B)
@@ -70,7 +70,8 @@ with sync_playwright() as p:
         ("www.glimzu.com", "/about", "https://glimzu.com/about"),
     ]:
         st, loc = head_as(host, path); check(f"redirect: {host}{path} -> 301 {loc}", st == 301 and loc == want)
-    for host in ["glimzu.com", _u.netloc, "localhost", "127.0.0.1"]:
+    # Cloudflare preview links (other *.workers.dev hosts) must stay viewable (QA fix, Dec 8).
+    for host in ["glimzu.com", _u.netloc, "localhost", "127.0.0.1", "a1b2c3d4-ai-academy.itaidadon.workers.dev", "brand-logo-ai-academy.itaidadon.workers.dev"]:
         st, loc = head_as(host, "/about"); check(f"no redirect for {host}/about ({st}, {loc})", st == 200 and loc is None)
     # Without JavaScript (like a simple fetcher), /about is fully readable
     ctx2 = b.new_context(java_script_enabled=False); p2 = ctx2.new_page(); p2.goto(B + "/about")
