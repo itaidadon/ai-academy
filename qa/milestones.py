@@ -41,6 +41,21 @@ def seed(pg, done, ids, wear=None, profile=None):
     pg.evaluate("([a,d,e,w,p]) => { localStorage.setItem(a[0],'13-17'); localStorage.setItem(a[1], JSON.stringify(d)); if (e) localStorage.setItem(a[2], JSON.stringify({earned: e})); if (w) localStorage.setItem(a[3], JSON.stringify(w)); if (p) localStorage.setItem(a[4], JSON.stringify(p)); }",
                 [[AGE, DONE, RW, WEAR, PK], done, {i: D for i in ids} if ids is not None else None, wear, profile])
 def toast(pg): return pg.locator("div.fixed [role=status]")
+# Every toast line is recorded the moment it shows (kind x = XP/badge line, u = unlock line, s = merged
+# unlock line), with its height and the live region's politeness. The toast lives 4 seconds, so under
+# load a check could otherwise start after it has gone.
+TOAST_LOG = """window.__toasts = [];
+new MutationObserver(() => {
+  const t = document.querySelector('div.fixed [role=status]'); if (!t) return;
+  t.querySelectorAll('p').forEach(p => {
+    const kind = p.dataset.unlock ? 'u:' + p.dataset.unlock : p.hasAttribute('data-unlock-summary') ? 's' : 'x';
+    const text = p.innerText.trim(), h = p.getBoundingClientRect().height;
+    if (!text || !h) return;
+    const old = window.__toasts.find(e => e.kind === kind && e.text === text);
+    if (old) old.h = Math.max(old.h, h); else window.__toasts.push({ kind, text, h, live: t.getAttribute('aria-live') });
+  });
+}).observe(document, { subtree: true, childList: true, characterData: true });"""
+def toasts(pg): return pg.evaluate("window.__toasts || []")
 def answer(pg, n):
     quiz = pg.locator("section[aria-labelledby=quiz-title]"); items = quiz.locator("ol > li")
     _rq = quiz.get_by_role("button", name="Try the quiz again"); _rq.count() and _rq.click()
@@ -72,7 +87,7 @@ with sync_playwright() as p:
     for scheme in ["dark", "light"]:
         for W, H in [(375, 812), (1280, 900)]:
             t = f"{scheme}@{W}"
-            ctx = b.new_context(viewport={"width": W, "height": H}, color_scheme=scheme); pg = ctx.new_page(); errs = []
+            ctx = b.new_context(viewport={"width": W, "height": H}, color_scheme=scheme); ctx.add_init_script(TOAST_LOG); pg = ctx.new_page(); errs = []
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)))
             # Pin the theme so both themes are really tested.
             def theme(): pg.evaluate(f"localStorage.setItem('ai-academy:theme:v1','{scheme}')")
@@ -106,10 +121,9 @@ with sync_playwright() as p:
             go(pg, f"/lessons/{L[5]['slug']}")
             check(f"{t} 48 XP: nothing unlocked yet", lambda: not any(k.startswith("milestone:") for k in earned(pg)) and chip(pg).inner_text().strip() == "48 XP")
             pg.locator("details", has=pg.locator("summary", has_text="Go deeper")).first.locator("summary").click(); pg.wait_for_timeout(400)
-            tl = toast(pg).locator("p")
-            def tlines(): return [tl.nth(i).inner_text().strip() for i in range(tl.count())]
-            check(f"{t} 50 XP: toast XP line first, then 'Unlocked: Sky ring · Data sorter'", lambda: len(tlines()) == 2 and tlines()[0].startswith("+2 XP") and tlines()[1] == "Unlocked: Sky ring · Data sorter")
-            check(f"{t} toast is polite and one line per message", lambda: toast(pg).get_attribute("aria-live") == "polite" and all(tl.nth(i).bounding_box()["height"] <= 30 for i in range(tl.count())))
+            def tl(): return [(e["kind"], e["text"]) for e in toasts(pg)]
+            check(f"{t} 50 XP: toast XP line first, then 'Unlocked: Sky ring · Data sorter'", lambda: [k for k, _ in tl()] == ["x", "u:sky"] and tl()[0][1].startswith("+2 XP") and tl()[1][1] == "Unlocked: Sky ring · Data sorter")
+            check(f"{t} toast is polite and one line per message", lambda: toasts(pg) and all(e["live"] == "polite" and e["h"] <= 30 for e in toasts(pg)))
             check(f"{t} 50 XP: milestone:sky and title:data-sorter stored", lambda: {"milestone:sky", "title:data-sorter"} <= earned(pg) and chip(pg).inner_text().strip() == "50 XP")
             if W == 375 or scheme == "light": pg.screenshot(path=f"{SHOT}/toast-50xp-{t}.png")
 
@@ -121,7 +135,7 @@ with sync_playwright() as p:
             row = sheet(pg).locator("[data-unlock=dots]")
             check(f"{t} 2.4 sheet: 'Unlocked: Dot grid and the title “Model tester”' + Wear it on Me", lambda: row.count() == 1 and "Unlocked: Dot grid and the title “Model tester”" in row.inner_text() and row.get_by_role("link", name="Wear it on Me").get_attribute("href") == "/me")
             check(f"{t} sheet streak pill has no countdown ('Streak: N day(s)' only)", lambda: re.search(r"^(Streak: \d+ days?|Day streak: start one today)$", sheet(pg).locator("p.rounded-pill").first.inner_text().strip()) is not None and "more for" not in sheet(pg).inner_text())
-            check(f"{t} 2.4: Dot grid not in the toast (the sheet says it)", lambda: toast(pg).locator("[data-unlock=dots]").count() == 0)
+            check(f"{t} 2.4: Dot grid not in the toast (the sheet says it)", lambda: not any(e["kind"] == "u:dots" for e in toasts(pg)))
             check(f"{t} 2.4: 170 XP, Dot grid + Model tester stored", lambda: {"milestone:dots", "title:model-tester"} <= earned(pg) and xp_of(earned(pg)) == 170)
             if W == 375 or scheme == "light": pg.screenshot(path=f"{SHOT}/sheet-2.4-{t}.png")
             pg.keyboard.press("Escape")
@@ -132,16 +146,16 @@ with sync_playwright() as p:
             go(pg, "/", 600)
             check(f"{t} load: 50 + 150 and both titles stored", lambda: {"milestone:sky", "milestone:dots", "title:data-sorter", "title:model-tester"} <= earned(pg) and "milestone:pin" not in earned(pg))
             got = earned(pg)
-            summ = toast(pg).locator("[data-unlock-summary]")
-            check(f"{t} load (QA L3): several unlocks merge into one calm line", lambda: summ.inner_text() == "New on Me: 2 extras, 2 titles." and toast(pg).locator("[data-unlock]").count() == 0)
-            check(f"{t} load: the merged line fits on one line", lambda: summ.bounding_box()["height"] <= 30)
+            def summ(): return [e for e in toasts(pg) if e["kind"] == "s"]
+            check(f"{t} load (QA L3): several unlocks merge into one calm line", lambda: [e["text"] for e in summ()] == ["New on Me: 2 extras, 2 titles."] and not any(e["kind"].startswith("u:") for e in toasts(pg)))
+            check(f"{t} load: the merged line fits on one line", lambda: summ() and summ()[0]["h"] <= 30)
             check(f"{t} load: XP unchanged (170)", lambda: chip(pg).inner_text().strip() == "170 XP")
             go(pg, "/", 600)
-            check(f"{t} reload: still stored, nothing new, no toast", lambda: earned(pg) == got and toast(pg).inner_text().strip() == "")
+            check(f"{t} reload: still stored, nothing new, no toast", lambda: earned(pg) == got and toasts(pg) == [] and toast(pg).inner_text().strip() == "")
             # A single unlock on load keeps its own line.
             seed(pg, [1, 2, 3, 4, 5], [f"lesson:{n}" for n in range(1, 6)] + ["badge:first-step"]); theme()
             go(pg, "/", 300)
-            check(f"{t} load with one unlock: its own line, no summary", lambda: toast(pg).locator("[data-unlock=sky]").inner_text() == "Unlocked: Sky ring · Data sorter" and toast(pg).locator("[data-unlock-summary]").count() == 0)
+            check(f"{t} load with one unlock: its own line, no summary", lambda: [(e["kind"], e["text"]) for e in toasts(pg)] == [("u:sky", "Unlocked: Sky ring · Data sorter")])
             seed(pg, U1 + U2, ids + ["milestone:sky", "milestone:dots", "title:data-sorter", "title:model-tester"], profile={"nickname": "Nova", "avatar": "robot"}); theme()
             go(pg, "/badges")
             check(f"{t} /badges 170: rows Unlocked, Unlocked, Next, Reach 300, Reach 500", lambda: [r.split("\n")[-1] for r in rows(pg)] == ["Unlocked", "Unlocked", "Next", "Reach 300 XP", "Reach 500 XP"])
