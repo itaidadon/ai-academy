@@ -148,6 +148,7 @@ with sync_playwright() as p:
             check(f"{t} /badges 170: Next line names extra and title", lambda: pg.locator("[data-next-line]").inner_text() == "Next at 200 XP: Check pin and the title “Prompt writer”.")
             check(f"{t} /badges 170: bar '2 of 5 reached'", lambda: pg.get_by_role("img", name="170 XP. Milestones from 0 to 500 XP: 2 of 5 reached.").count() == 1)
             check(f"{t} /badges: no countdown/loss/premium words {words_ok(pg, XPCARD)}", lambda: not words_ok(pg, XPCARD))
+            check(f"{t} /badges rings: 'Streak glow · 0 days', no '/7' countdown", lambda: "Streak glow · 0 days" in pg.locator("main").inner_text() and "/7" not in pg.locator("main").inner_text())
             check(f"{t} /badges: every control 44px+ {small_targets(pg)}", lambda: not small_targets(pg))
             check(f"{t} /badges: no sideways scroll", lambda: no_hscroll(pg))
             pg.screenshot(path=f"{SHOT}/badges-170xp-{t}.png", full_page=True)
@@ -250,8 +251,11 @@ with sync_playwright() as p:
             pg.evaluate("localStorage.clear()"); go(pg, "/", 400)
             ob = lambda n: pg.get_by_role("button", name=n, exact=True)
             ob("Start").click(); pg.wait_for_timeout(250); pg.get_by_label("13 to 17").check()
-            for _ in range(4): ob("Continue").click(); pg.wait_for_timeout(250)
-            check(f"{t} intro screen 6 says XP milestones unlock extras and titles", lambda: pg.get_by_role("heading", level=1).first.inner_text() == "XP, streaks and badges" and "XP milestones unlock avatar extras and titles." in pg.locator("body").inner_text())
+            # Brief #27 v2 (8 steps): press Continue until the "XP, streaks and badges" screen, not a fixed count.
+            for _ in range(10):
+                if pg.get_by_role("heading", level=1).first.inner_text().strip() == "XP, streaks and badges": break
+                ob("Continue").click(); pg.wait_for_timeout(300)
+            check(f"{t} intro XP card says XP milestones unlock extras and titles", lambda: pg.get_by_role("heading", level=1).first.inner_text().strip() == "XP, streaks and badges" and "Get +10 XP for each lesson you finish and +25 XP for a whole unit. XP milestones unlock avatar extras and titles." in pg.locator("body").inner_text())
             go(pg, "/privacy")
             check(f"{t} privacy lists the extras and title you wear", lambda: pg.get_by_text("The avatar extras and title you wear").count() == 1)
             check(f"{t} no console errors {errs}", lambda: not errs)

@@ -35,7 +35,7 @@ with sync_playwright() as p:
                 check(f"{t} chips: glow/shadow on streak and XP, two-tone flame", "rgb" in glow and "rgb" in xs.evaluate("e => getComputedStyle(e).boxShadow") and sc.locator("svg path").count() == 2)
                 pg.goto(B + "/badges"); pg.wait_for_timeout(700)
                 rings = pg.locator("#main ul").first
-                check(f"{t} badges: XP, Badge progress and 'Streak glow · 3/7' rings with words", all(x in rings.inner_text() for x in ["XP", "Badge progress", "Streak glow · 3/7", "1/"]) and rings.locator(".ring-fill").count() == 3)
+                check(f"{t} badges: XP, Badge progress and 'Streak glow · 3 days' rings with words", all(x in rings.inner_text() for x in ["XP", "Badge progress", "Streak glow · 3 days", "1/"]) and rings.locator(".ring-fill").count() == 3)
                 anim = pg.locator(".ring-fill").first.evaluate("e => getComputedStyle(e).animationName")
                 check(f"{t} rings: fill animates once, none with reduced motion ({anim})", (anim == "none") == (motion == "reduce"))
                 shelf = pg.locator("li", has=pg.locator(".sr-only", has_text="(earned)"))
