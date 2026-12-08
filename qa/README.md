@@ -51,7 +51,8 @@ needed, rewards or tester work. Nothing needs to be set by hand, and nothing is 
 | dnd, trainfix, slider14, photos | Try it drag and drop, Train & Test, the 1.4 slider, card photos and credits |
 | done, nextword | a finished lesson reopens done (banner, answers shown, retake); next-word chains, 1.6 autoPick, chat answers |
 | room | lesson 1.8 night-light room: layers by time, lamp follows the line, event holds and cards, reduced motion |
+| brand | Brief #29 rename to Glimzu: no old name on any page (HTML, titles, meta, robots, sitemap), text wordmark in the header, old saved progress still loads. Screenshots in `$QA_SHOTS/rename` (or `RENAME_SHOTS`) |
 | milestones | Brief #28 XP milestones: extras and titles, stored for good, Next line, toast and sheet, Me pickers, Clear and under-13 wipes |
-| me, theme, brand, open, polish, l12, l11_intro, lab, extras, qafix, fidelity, sweep | Me page, theme, branding, public pages, polish and QA fixes, Project Lab, every lesson's end sheet |
+| me, theme, open, polish, l12, l11_intro, lab, extras, qafix, fidelity, sweep | Me page, theme, branding, public pages, polish and QA fixes, Project Lab, every lesson's end sheet |
 
 `homeline.py` is a helper the rewards and streak suites import.

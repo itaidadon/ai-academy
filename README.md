@@ -1,13 +1,17 @@
-# LoomaStack (working name)
+# Glimzu
 
-> **The name:** the product isn't called "AI Academy" any more (Itai, Dec 1). "LoomaStack" is a
-> **placeholder** until the final name (before Dec 9). The name shown to learners is set in ONE place,
-> `lib/brand.ts` (`PRODUCT_NAME`); the final rename is that one line.
+Say it "GLIM-zoo". The name shown to learners is set in ONE place: `lib/brand.ts` (`PRODUCT_NAME`).
+
+> **Name history (for the team, not shown in the app):** the product was first called "AI Academy",
+> then "Model Makers Club", then "LoomaStack" (a placeholder). Glimzu is the final name (Itai, Dec 7).
 > **Kept on purpose:** the storage keys (`ai-academy:...`), the GitHub repo name and the
 > `ai-academy` Worker / workers.dev address. Renaming the keys would wipe every tester's progress.
-> **The logo mark** is also in one place: `public/brand/logo-mark.svg` (path in `lib/brand.ts`). It is
-> the site icon and the small mark beside the name in the header. To swap it, replace that file and run
-> `python3 tools/brand/make-icons.py` to remake the iPhone home-screen icon; a test fails if you forget.
+> The glimzu.com / glimzu.app domains are not connected yet; `SITE_URL` in `lib/brand.ts` still points
+> at the workers.dev address.
+> **The logo:** the header shows a plain text wordmark, `components/brand/brand-mark.tsx`, until a
+> Glimzu mark is supplied. The site icon is still the old placeholder mark, `public/brand/logo-mark.svg`
+> (path in `lib/brand.ts`). To swap it, replace that file and run `python3 tools/brand/make-icons.py`
+> to remake the iPhone home-screen icon; a test fails if you forget.
 
 A web app that teaches how AI works, for curious people aged 13 and up.
 Lessons are short and start with something to *do*, not a wall of text.

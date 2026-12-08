@@ -1,11 +1,11 @@
 ---
-title: "About LoomaStack"
+title: "About Glimzu"
 summary: "Short, hands-on lessons on how AI works, for ages 13 and up. Then you build with AI: a scam message detector and a small web app."
 ---
 
 ## What it is
 
-LoomaStack teaches how AI works through short, hands-on lessons. It's for ages 13 and up: teens, young adults and adults. First you learn how AI learns, tests and fails. Then you build things with AI yourself.
+Glimzu teaches how AI works through short, hands-on lessons. It's for ages 13 and up: teens, young adults and adults. First you learn how AI learns, tests and fails. Then you build things with AI yourself.
 
 ## The six units
 
