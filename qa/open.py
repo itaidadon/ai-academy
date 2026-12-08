@@ -56,6 +56,22 @@ with sync_playwright() as p:
     s = pg.request.get(B + "/sitemap.xml").text()
     locs = re.findall(r"<loc>([^<]+)</loc>", s)
     check(f"/sitemap.xml: public pages only {locs}", locs == ["https://glimzu.com", "https://glimzu.com/about", "https://glimzu.com/privacy"])
+    # Brief #32 (Itai, Dec 8): the old workers.dev address (and www) → 301 to https://glimzu.com, same path and query.
+    # Sent to this server with a Host header; the live host and local hosts must not redirect.
+    import http.client, urllib.parse
+    _u = urllib.parse.urlsplit(B)
+    def head_as(host, path):
+        c = http.client.HTTPConnection(_u.hostname, _u.port or 80, timeout=30); c.request("GET", path, headers={"Host": host}); r = c.getresponse(); r.read(); c.close()
+        return r.status, r.getheader("location")
+    for host, path, want in [
+        ("ai-academy.itaidadon.workers.dev", "/", "https://glimzu.com/"),
+        ("ai-academy.itaidadon.workers.dev", "/lessons/01-rules-vs-learning?x=1&y=2", "https://glimzu.com/lessons/01-rules-vs-learning?x=1&y=2"),
+        ("ai-academy.itaidadon.workers.dev", "/robots.txt", "https://glimzu.com/robots.txt"),
+        ("www.glimzu.com", "/about", "https://glimzu.com/about"),
+    ]:
+        st, loc = head_as(host, path); check(f"redirect: {host}{path} -> 301 {loc}", st == 301 and loc == want)
+    for host in ["glimzu.com", _u.netloc, "localhost", "127.0.0.1"]:
+        st, loc = head_as(host, "/about"); check(f"no redirect for {host}/about ({st}, {loc})", st == 200 and loc is None)
     # Without JavaScript (like a simple fetcher), /about is fully readable
     ctx2 = b.new_context(java_script_enabled=False); p2 = ctx2.new_page(); p2.goto(B + "/about")
     check("no-JS: /about readable", "The six units" in p2.locator("body").inner_text())
