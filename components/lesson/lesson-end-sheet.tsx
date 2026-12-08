@@ -12,6 +12,9 @@ import { EARNED_EVENT, LESSON_END_EVENT, LESSON_END_SHOWN, LESSON_END_START, use
 import { useDoneLessons } from "@/lib/progress-client";
 import { localIsoDate, pointsFor, totalPoints, type Badge } from "@/lib/rewards";
 import { EMPTY_STREAK, STEADY_WEEK, viewStreak } from "@/lib/streak";
+import { unlockSheetLine, unlocksIn } from "@/lib/milestones";
+import { AvatarWithExtras, oneExtra } from "@/components/me/avatar-extras";
+import { useProfile } from "@/components/me/profile-client";
 
 type Word = { term: string; short: string };
 export type LessonEndProps = {
@@ -40,6 +43,7 @@ export function LessonEndSheet({ lesson, words, wordLessons, unit, badges, next,
   const r = useRewards();
   const done = useDoneLessons();
   const now = useNow();
+  const avatar = useProfile()?.avatar;
 
   React.useEffect(() => {
     const mine = (ev: Event) => (ev as CustomEvent<{ lesson: number }>).detail.lesson === lesson.n;
@@ -77,6 +81,7 @@ export function LessonEndSheet({ lesson, words, wordLessons, unit, badges, next,
   const got = newly ?? [];
   const xp = got.reduce((n, id) => n + pointsFor(id), 0);
   const firstTime = got.includes(`lesson:${lesson.n}`);
+  const unlocks = unlocksIn(got);
   const newBadges = got.filter((id) => id.startsWith("badge:")).map((id) => badges.find((b) => b.id === id.slice(6))).filter((b): b is Badge => !!b);
   const v = r && now !== null ? viewStreak(r.streak ?? EMPTY_STREAK, localIsoDate(new Date(now)), now) : null;
   const days = v?.alive ? v.count : 0;
@@ -166,6 +171,19 @@ export function LessonEndSheet({ lesson, words, wordLessons, unit, badges, next,
             <Medallion earned size={48} />
             <strong>Badge earned: {b.name}</strong>
           </p>
+        ))}
+
+        {/* XP milestones (Brief #28): what this lesson end unlocked, right under the badge rows. */}
+        {unlocks.map((u) => (
+          <div key={u.m.key} data-unlock={u.m.key} className="flex items-center gap-3 rounded-md bg-xp-soft p-3">
+            <AvatarWithExtras avatar={avatar} worn={u.extra ? oneExtra(u.m.key) : {}} size={48} />
+            <p className="text-sm">
+              <strong className="block">{unlockSheetLine(u)}</strong>
+              <Link href="/me" className="inline-flex min-h-11 items-center font-bold text-brand-ink underline underline-offset-4 hover:no-underline">
+                Wear it on Me
+              </Link>
+            </p>
+          </div>
         ))}
 
         {firstTime && words.length > 0 && (

@@ -27,7 +27,7 @@ PROMISE = re.compile(r"stays on (this|your) device", re.I)  # no line in the int
 CARDS = {
     5: [("Units", "Each unit is one big topic, like How AI learns."), ("Lessons", "Each lesson takes 6 to 8 minutes."),
         ("Try it", "Each lesson has a Try it part where you sort, guess or train."), ("Quick check", "Three quick questions, every answer explained, and you can retry.")],
-    6: [("XP", "Get +10 XP for each lesson you finish and +25 XP for a whole unit."),
+    6: [("XP", "Get +10 XP for each lesson you finish and +25 XP for a whole unit. XP milestones unlock avatar extras and titles."),
         ("Day streak", "Finish a lesson on a day to count it, with one free skip each week if you miss a day."), ("Badges", "Badges start gray and light up when you earn them.")],
     8: [("Home", "Your next lesson, your streak and this week's project, all in one place."), ("Course map", "Tap Course to see every unit and lesson on one path."),
         ("Word vault", "Tap Words to find every AI word you've unlocked."), ("My builds", "Tap My builds to see what you've made, with your XP and streak."),

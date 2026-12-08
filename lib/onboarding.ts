@@ -34,7 +34,7 @@ export const INTRO_CARDS = {
     card("Quick check", "Three quick questions, every answer explained, and you can retry.", "s5-4-quick", "bottom"),
   ],
   6: [
-    card("XP", "Get +10 XP for each lesson you finish and +25 XP for a whole unit.", "s6-1-xp", "center"),
+    card("XP", "Get +10 XP for each lesson you finish and +25 XP for a whole unit. XP milestones unlock avatar extras and titles.", "s6-1-xp", "center"),
     card("Day streak", "Finish a lesson on a day to count it, with one free skip each week if you miss a day.", "s6-2-streak", "top"),
     card("Badges", "Badges start gray and light up when you earn them.", "s6-3-badges", "top"),
   ],

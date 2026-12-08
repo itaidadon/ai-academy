@@ -121,9 +121,11 @@ with sync_playwright() as p:
         ctx = b.new_context(viewport={"width": W, "height": H}); pg = ctx.new_page()
         go(pg, "/privacy"); pg.evaluate(f"localStorage.setItem('ai-academy:age-range:v1','25+')"); seed(pg, DONE, list(range(1, 10)))
         go(pg, "/")
-        expect(toast(pg)).to_have_text("Welcome back · +115 XP for lessons you finished")
-        lines = pg.evaluate("""() => { const e = document.querySelector('div.fixed [role=status]'); const s = getComputedStyle(e);
-          return Math.round((e.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom)) / parseFloat(s.lineHeight)); }""")
+        # Brief #28: 115 XP also passes the 50 XP milestone, so its unlock line follows on its own line.
+        expect(toast(pg).locator("p").first).to_have_text("Welcome back · +115 XP for lessons you finished")
+        expect(toast(pg).locator("[data-unlock]")).to_have_text("Unlocked: Sky ring · Data sorter")
+        lines = pg.evaluate("""() => { const e = document.querySelector('div.fixed [role=status] p'); const s = getComputedStyle(e);
+          return Math.round(e.clientHeight / parseFloat(s.lineHeight)); }""")
         check(f"{t} first-load credit: one calm toast, {lines} line(s) (2 or fewer)", lines <= 2)
         if W == 375: pg.screenshot(path=SHOTS_DIR + "/welcome-toast-375.png")
         check(f"{t} first load with 1.1-1.8 + 2.1 done before launch: 115 XP, 2 badges, no streak", total(pg) == 115 and line().inner_text().strip() == "115 XP · 2 badges")

@@ -2,8 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { BookOpen, RotateCcw, Trophy } from "lucide-react";
-import { AvatarIcon, AVATAR_NAMES } from "@/components/me/avatars";
+import { BookOpen, Check, Lock, RotateCcw, Trophy } from "lucide-react";
+import { AVATAR_NAMES } from "@/components/me/avatars";
+import { AvatarWithExtras, oneExtra } from "@/components/me/avatar-extras";
+import { readCurrentWear, saveWear, useWear } from "@/components/me/wear-client";
+import { MILESTONES, extraUnlocked, isWorn, shownWear, titleHint, titleName, titleState, toggleExtra } from "@/lib/milestones";
 import { saveProfile, setMotionReduced, useMotionReduced, useProfile } from "@/components/me/profile-client";
 import { ThemePicker } from "@/components/theme/theme-switch";
 import { ClearDeviceButton } from "@/components/age/clear-device-button";
@@ -26,20 +29,22 @@ const h2 = "font-display text-[21px] font-bold leading-7";
 export function MePage({ badgeIds, maxXp, vaultLessons }: { badgeIds: string[]; maxXp: number; vaultLessons: number[] }) {
   const profile = useProfile();
   const nickname = profile?.nickname;
+  const worn = shownWear(useWear() ?? {}, useRewards());
+  const title = titleName(worn.title);
   return (
     <div className="flex flex-col gap-5">
       <header className="flex items-center gap-3">
-        <span
-          className={cn(
-            "flex size-16 shrink-0 items-center justify-center rounded-full border-[3px]",
-            profile?.avatar ? "border-gold bg-progress-soft shadow-glow-gold" : "border-line-strong bg-surface-sunken"
-          )}
-        >
-          <AvatarIcon avatar={profile?.avatar} size={36} />
+        {/* Brief #28 §3: no automatic gold. No ring worn: the teal "Orbit" frame + shadow. A ring worn: exactly that. */}
+        <span data-me-avatar className={cn("inline-flex shrink-0 rounded-full", !worn.ring && "shadow-raised")}>
+          <AvatarWithExtras avatar={profile?.avatar} worn={worn} size={64} frame={!worn.ring} />
         </span>
         <div>
           <h1 className="text-[28px] font-extrabold leading-9">{nickname ? `Hi, ${nickname}` : "Me"}</h1>
-          <p className="text-muted-foreground">Your profile lives on this device.</p>
+          {title ? (
+            <p data-me-title className="text-[15px] font-bold text-brand-ink">{title}</p>
+          ) : (
+            <p className="text-muted-foreground">Your profile lives on this device.</p>
+          )}
         </div>
       </header>
 
@@ -49,6 +54,8 @@ export function MePage({ badgeIds, maxXp, vaultLessons }: { badgeIds: string[]; 
             <h2 id="me-you" className={h2}>You</h2>
             <NicknameField saved={nickname} ready={profile !== null} />
             <AvatarPicker />
+            <ExtrasPicker />
+            <TitlePicker />
             <ReplayIntro />
           </section>
 
@@ -86,6 +93,7 @@ export function MePage({ badgeIds, maxXp, vaultLessons }: { badgeIds: string[]; 
                 <li>Your scam detector work</li>
                 <li>Theme, motion and unit list choices</li>
                 <li>Your nickname and avatar</li>
+                <li>The avatar extras and title you wear</li>
               </ul>
               <p className="mt-1 text-sm text-muted-foreground">Nothing is sent to us. Another device starts fresh.</p>
             </div>
@@ -164,10 +172,11 @@ function AvatarPicker() {
             <label
               key={a}
               className={cn(
-                "relative flex size-14 cursor-pointer items-center justify-center justify-self-center rounded-full bg-surface-sunken",
-                // The two-tone ring marks the picked avatar, and the focused one while you move with the keys.
-                on || "has-[:focus-visible]:shadow-[var(--ring-focus)]",
-                on ? "border-[3px] border-primary shadow-[var(--ring-focus)]" : "border-[1.5px] border-line-strong"
+                "relative flex size-14 cursor-pointer items-center justify-center justify-self-center rounded-full",
+                // Picked: a 3px brand ring + a brand outline, never gold (Brief #28, QA L8). Keyboard focus
+                // keeps the standard two-tone focus ring, so focus and the pick look different.
+                on && "shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--brand)]",
+                "has-[:focus-visible]:shadow-[var(--ring-focus)]"
               )}
             >
               <input
@@ -180,11 +189,122 @@ function AvatarPicker() {
                 onChange={() => saveProfile({ ...readCurrent(), avatar: a })}
                 className="me-radio absolute size-px opacity-0"
               />
-              <AvatarIcon avatar={a} size={32} />
+              <AvatarWithExtras avatar={a} size={56} selected={on} />
             </label>
           );
         })}
       </div>
+    </fieldset>
+  );
+}
+
+/** Extras (Brief #28): one per XP milestone. Wear any you like, one ring at a time. Locked ones say how to get them. */
+function ExtrasPicker() {
+  const avatar = useProfile()?.avatar;
+  const r = useRewards();
+  const wear = useWear();
+  const ready = r !== null && wear !== null;
+  return (
+    <fieldset className="m-0 min-w-0 border-0 p-0">
+      <legend className="font-bold">Extras</legend>
+      <p id="me-extras-hint" className="mb-2.5 mt-0.5 text-[15px] text-muted-foreground">
+        You unlock one at each XP milestone. Wear any you like. One ring at a time.
+      </p>
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3">
+        {MILESTONES.map((m) => {
+          const got = extraUnlocked(r, m.key);
+          const on = got && !!wear && isWorn(wear, m.key);
+          if (!got)
+            return (
+              <button
+                key={m.key}
+                type="button"
+                data-extra-tile={m.key}
+                aria-disabled="true"
+                aria-label={`${m.extra}. Locked. Reach ${m.xp} XP.`}
+                className="flex min-h-[108px] cursor-default flex-col items-center gap-1 rounded-md border-[1.5px] border-dashed border-line-strong bg-surface-sunken px-0.5 pb-1.5 pt-2 text-center"
+              >
+                <AvatarWithExtras avatar={avatar} worn={oneExtra(m.key)} size={56} locked />
+                <span className="text-[13px] font-bold leading-tight text-ink-faint">{m.extra}</span>
+                <span className="text-[13px] leading-tight text-ink-faint">
+                  <Lock aria-hidden="true" className="mr-0.5 inline size-3.5 align-[-2px]" />
+                  Reach {m.xp} XP
+                </span>
+              </button>
+            );
+          return (
+            <button
+              key={m.key}
+              type="button"
+              data-extra-tile={m.key}
+              aria-pressed={on}
+              aria-label={m.extra}
+              disabled={!ready}
+              onClick={() => saveWear(toggleExtra(readCurrentWear(), m.key))}
+              className={cn(
+                "relative flex min-h-[108px] flex-col items-center gap-1 rounded-md px-0.5 pb-1.5 pt-2 text-center hover:bg-surface-raised",
+                on ? "border-2 border-primary bg-brand-soft hover:bg-brand-soft" : "border-[1.5px] border-line-strong"
+              )}
+            >
+              {on && (
+                <span aria-hidden="true" className="absolute right-1 top-1 flex size-[18px] items-center justify-center rounded-full bg-primary text-primary-foreground">
+                  <Check className="size-3" strokeWidth={3.5} />
+                </span>
+              )}
+              <AvatarWithExtras avatar={avatar} worn={oneExtra(m.key)} size={56} />
+              <span className="text-[13px] font-bold leading-tight">{m.extra}</span>
+              <span className="text-[13px] leading-tight text-muted-foreground">{on ? "On" : "Off"}</span>
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+/** Title (Brief #28): a skill name only the learner sees. Native radios; locked ones are disabled and say what to do. */
+function TitlePicker() {
+  const r = useRewards();
+  const wear = useWear();
+  const done = useDoneLessons();
+  const ready = r !== null && wear !== null && done !== null;
+  const current = shownWear(wear ?? {}, r).title;
+  const row = "flex min-h-11 items-start gap-3 border-t border-border px-1 py-2.5 leading-snug first-of-type:border-t-0";
+  const pick = (title: (typeof MILESTONES)[number]["titleKey"] | undefined) => {
+    const w = { ...readCurrentWear() };
+    if (title) w.title = title;
+    else delete w.title;
+    saveWear(w);
+  };
+  return (
+    <fieldset className="m-0 flex min-w-0 flex-col border-0 p-0">
+      <legend className="font-bold">Title</legend>
+      <p className="mb-1 mt-0.5 text-[15px] text-muted-foreground">Only you see it. Pick one, or none.</p>
+      <label className={cn(row, "cursor-pointer")}>
+        <input type="radio" name="me-title" value="" checked={!current} disabled={!ready} onChange={() => pick(undefined)} className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]" />
+        <span className="font-bold">No title</span>
+      </label>
+      {MILESTONES.map((m) => {
+        const st = ready ? titleState(m, r, done ?? []) : "needs-both";
+        const got = st === "unlocked";
+        return (
+          <label key={m.titleKey} data-title-row={m.titleKey} className={cn(row, got ? "cursor-pointer" : "cursor-default")}>
+            <input
+              type="radio"
+              name="me-title"
+              value={m.titleKey}
+              checked={current === m.titleKey}
+              disabled={!ready || !got}
+              onChange={() => pick(m.titleKey)}
+              className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]"
+            />
+            <span className="flex flex-col">
+              <span className={cn("font-bold", !got && "text-ink-faint")}>{m.title}</span>
+              <span className={cn("text-[15px]", got ? "text-muted-foreground" : "text-ink-faint")}>{ready ? titleHint(m, st) : `Reach ${m.xp} XP`}</span>
+            </span>
+          </label>
+        );
+      })}
     </fieldset>
   );
 }

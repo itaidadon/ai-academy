@@ -60,7 +60,7 @@ eq("screen 5 cards (copy v2.1)", INTRO_CARDS[5].map((c) => [c.title, c.line]), [
   ["Quick check", "Three quick questions, every answer explained, and you can retry."],
 ]);
 eq("screen 6 cards (copy v2.1)", INTRO_CARDS[6].map((c) => [c.title, c.line]), [
-  ["XP", "Get +10 XP for each lesson you finish and +25 XP for a whole unit."],
+  ["XP", "Get +10 XP for each lesson you finish and +25 XP for a whole unit. XP milestones unlock avatar extras and titles."],
   ["Day streak", "Finish a lesson on a day to count it, with one free skip each week if you miss a day."],
   ["Badges", "Badges start gray and light up when you earn them."],
 ]);

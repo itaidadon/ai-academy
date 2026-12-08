@@ -51,6 +51,7 @@ needed, rewards or tester work. Nothing needs to be set by hand, and nothing is 
 | dnd, trainfix, slider14, photos | Try it drag and drop, Train & Test, the 1.4 slider, card photos and credits |
 | done, nextword | a finished lesson reopens done (banner, answers shown, retake); next-word chains, 1.6 autoPick, chat answers |
 | room | lesson 1.8 night-light room: layers by time, lamp follows the line, event holds and cards, reduced motion |
+| milestones | Brief #28 XP milestones: extras and titles, stored for good, Next line, toast and sheet, Me pickers, Clear and under-13 wipes |
 | me, theme, brand, open, polish, l12, l11_intro, lab, extras, qafix, fidelity, sweep | Me page, theme, branding, public pages, polish and QA fixes, Project Lab, every lesson's end sheet |
 | onboarding | first-visit intro (8 steps), swipe cards, Privacy "Back to the intro", Replay intro, age brackets, no-scroll / no-overlap check of screens 5-8 at 6 sizes |
 
