@@ -31,7 +31,7 @@ export function StreakCard() {
     rest = `Finish a lesson today to make it 1. ${SKIP_LINE}`;
   } else if (todayDone) {
     lead = `${days} day streak.`;
-    rest = `Today counts. Come back tomorrow to make it ${days + 1}. ${skipUsed ? "This week's skip is used." : SKIP_LINE}`;
+    rest = `Today counts. ${skipUsed ? "This week's skip is used." : SKIP_LINE}`;
   } else {
     lead = `${days} day streak.`;
     rest = `Finish a lesson today to make it ${days + 1}. ${skipUsed ? "This week's skip is used." : SKIP_LINE}`;
