@@ -119,8 +119,9 @@ html[data-age="ask"] #site-content, html[data-age="ask"] .header-extras { displa
 .lesson-image { margin: 0.5rem 0 1.25rem; }
 .lesson-image img { display: block; max-width: 100%; height: auto; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--card); }
 
-/* Header logo: a light tile behind the mark in the dark theme, so its navy parts stay clear */
+/* Header logo: in dark, Itai's dark tile (#080F24) behind the fox and his teal glow on it; nothing in light (tokens: --logo-tile, --logo-glow) */
 .logo-tile { background: var(--logo-tile); }
+.logo-tile img { filter: var(--logo-glow); }
 
 /* About page: its markdown has section headings (lesson text doesn't) */
 .about-prose h2 { font-family: var(--font-display, inherit); font-size: 1.25rem; font-weight: 700; line-height: 1.3; margin: 2rem 0 0.5rem; }

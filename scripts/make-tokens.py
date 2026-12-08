@@ -51,8 +51,11 @@ def theme(m):
         "dg-glc": c("brand"), "dg-glo": ".55" if m == "dark" else ".30",
         # SVG glows (rings, the map path) as a blur size: none in light, per the design system.
         "svg-glow": "6px" if m == "dark" else "0px",
-        # Behind the header logo: light tile in dark so the mark's navy parts stay clear.
-        "logo-tile": "#F7F5F0" if m == "dark" else "transparent",
+        # Header logo (Brief #31, Itai's choice Dec 8): in dark, the fox sits on his dark tile colour (#080F24)
+        # with his teal glow (feDropShadow stdDeviation 5, #2DD4BF at 0.45 on a 256 tile), scaled to the
+        # 28 px header mark: CSS blur radius = 2 x 5 x 28/224 = 1.25px. In light: no tile, no glow.
+        "logo-tile": "#080F24" if m == "dark" else "transparent",
+        "logo-glow": "drop-shadow(0 0 1.25px rgb(45 212 191 / 0.45))" if m == "dark" else "none",
     }
 
 def block(sel, m, indent=""):

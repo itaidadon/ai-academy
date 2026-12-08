@@ -10,7 +10,7 @@ import { rewardUnits } from "@/lib/units";
 import { allBadges } from "@/lib/rewards";
 import { ageHeadScript } from "@/lib/age-gate";
 import { getAllLessons } from "@/lib/lessons";
-import { APPLE_TOUCH_ICON, LOGO_MARK, PRODUCT_NAME } from "@/lib/brand";
+import { APPLE_TOUCH_ICON, FAVICON_16, FAVICON_32, FAVICON_SVG, PRODUCT_NAME, SITE_DESCRIPTION } from "@/lib/brand";
 import { themeScript } from "@/lib/theme";
 import { courseNavScript } from "@/lib/course-nav";
 import { motionScript } from "@/lib/profile";
@@ -22,8 +22,17 @@ const ageScript = ageHeadScript();
 
 export const metadata: Metadata = {
   title: { default: PRODUCT_NAME, template: `%s · ${PRODUCT_NAME}` },
-  icons: { icon: [{ url: LOGO_MARK, type: "image/svg+xml" }], apple: [{ url: APPLE_TOUCH_ICON, sizes: "180x180" }] },
-  description: "Short, hands-on lessons that explain how AI works. For curious people 13+.",
+  // The tab icon is the fox on Itai's light tile (SVG), with PNG copies for browsers without SVG icons.
+  // The web manifest (app/manifest.ts) adds the home-screen and install icons.
+  icons: {
+    icon: [
+      { url: FAVICON_SVG, type: "image/svg+xml" },
+      { url: FAVICON_32, type: "image/png", sizes: "32x32" },
+      { url: FAVICON_16, type: "image/png", sizes: "16x16" },
+    ],
+    apple: [{ url: APPLE_TOUCH_ICON, sizes: "180x180" }],
+  },
+  description: SITE_DESCRIPTION,
 };
 
 export const viewport: Viewport = {

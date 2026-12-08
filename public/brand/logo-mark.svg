@@ -1,43 +1,67 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" fill="none">
-  <defs>
-    <linearGradient id="teal-ribbon-v" x1="60" y1="54" x2="88" y2="188" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#3CD6BA"/>
-      <stop offset="55%" stop-color="#22BFA9"/>
-      <stop offset="100%" stop-color="#119E86"/>
-    </linearGradient>
-    <linearGradient id="teal-ribbon-arch" x1="82" y1="140" x2="196" y2="178" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#119E86"/>
-      <stop offset="45%" stop-color="#22BFA9"/>
-      <stop offset="100%" stop-color="#3CD6BA"/>
-    </linearGradient>
-    <linearGradient id="navy-shade" x1="88" y1="60" x2="108" y2="165" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#22364A"/>
-      <stop offset="100%" stop-color="#415A78"/>
-    </linearGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="56 10 188 224" width="376" height="448" role="img" aria-label="Glimzu Fox Mascot Logo">
+  <title>Glimzu Fox Mascot</title>
+  <!-- Outer Silhouette Base -->
+  <path d="M 100 18 L 138 66 L 162 66 L 200 18 L 214 98 L 234 134 L 202 154 L 184 196 L 150 226 L 116 196 L 98 154 L 66 134 L 86 98 Z" fill="#0B132B"/>
 
-  <!-- 4-Point AI Sparkle Star above top tip of isometric cube -->
-  <path d="M158 20 C158 34 162 38 176 38 C162 38 158 42 158 56 C158 42 154 38 140 38 C154 38 158 34 158 20 Z" fill="#22BFA9"/>
+  <!-- Left Ear Outer & Inner -->
+  <polygon points="103,26 134,68 91,96" fill="#0D9488"/>
+  <polygon points="104,36 125,68 95,88" fill="#38BDF8"/>
+  <polygon points="104,36 112,68 95,88" fill="#7DD3FC"/>
 
-  <!-- Isometric Cube -->
-  <!-- Top Diamond Face -->
-  <polygon points="158,68 184,82 158,96 132,82" fill="#3CD6BA"/>
-  <!-- Left Face -->
-  <polygon points="132,82 158,96 158,124 132,110" fill="#22BFA9"/>
-  <!-- Right Face -->
-  <polygon points="184,82 158,96 158,124 184,110" fill="#415A78"/>
+  <!-- Right Ear Outer & Inner (with gold accent facet) -->
+  <polygon points="197,26 166,68 209,96" fill="#0F766E"/>
+  <polygon points="196,36 175,68 205,88" fill="#38BDF8"/>
+  <polygon points="196,36 188,68 175,68" fill="#FBBF24"/>
 
-  <!-- Interlocking Ribbon ("L" + Looping Base) -->
-  <!-- Inner Dark Navy Vertical Pillar -->
-  <path d="M84 54 C98 54 108 64 108 78 L108 164 L84 164 Z" fill="url(#navy-shade)"/>
+  <!-- Forehead Crown Facets -->
+  <polygon points="150,62 124,72 136,104 150,96" fill="#2DD4BF"/>
+  <polygon points="150,62 176,72 164,104 150,96" fill="#14B8A6"/>
+  <polygon points="124,72 91,96 116,112 136,104" fill="#34D399"/>
+  <polygon points="176,72 209,96 184,112 164,104" fill="#0D9488"/>
 
-  <!-- Lower Dark Navy Horizontal Base Return -->
-  <path d="M114 172 L176 172 C190 172 200 182 200 196 L114 196 Z" fill="#415A78"/>
+  <!-- Cheekbones & Gold Brow Facets -->
+  <polygon points="91,96 73,132 104,122 116,112" fill="#0F766E"/>
+  <polygon points="209,96 227,132 196,122 184,112" fill="#115E59"/>
 
-  <!-- Outer Teal Vertical Pillar & Top Fold -->
-  <path d="M60 78 C60 62 72 54 84 54 C74 54 84 64 84 78 L84 172 L60 172 Z" fill="url(#teal-ribbon-v)"/>
+  <!-- Left Gold Brow & Cheek -->
+  <polygon points="116,112 136,104 134,120 104,122" fill="#F59E0B"/>
+  <polygon points="73,132 104,122 126,136 102,148" fill="#FBBF24"/>
+  <polygon points="104,122 134,120 126,136" fill="#D97706"/>
 
-  <!-- Front Sweeping Teal Ribbon Loop -->
-  <path d="M60 168 C60 186 72 196 88 196 C100 196 110 190 120 180 L144 156 C152 148 160 144 170 144 C184 144 194 154 194 168 C194 182 184 196 168 196 L176 196 C194 196 206 182 206 162 C206 140 190 122 168 122 C152 122 138 128 126 140 L98 168 C90 176 84 174 84 164 L60 164 Z" fill="url(#teal-ribbon-arch)"/>
+  <!-- Right Gold Brow & Cheek -->
+  <polygon points="184,112 164,104 166,120 196,122" fill="#FBBF24"/>
+  <polygon points="227,132 196,122 174,136 198,148" fill="#F59E0B"/>
+  <polygon points="196,122 166,120 174,136" fill="#FDE047"/>
+
+  <!-- Eyes: Left Open Eye, Right Friendly Wink -->
+  <polygon points="108,125 130,123 125,133 111,132" fill="#0B132B"/>
+  <path d="M 169 128 Q 181 121 193 128" fill="none" stroke="#0B132B" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Lower Sky-Blue Cheek & Snout Bridge -->
+  <polygon points="73,132 102,148 124,162 103,150" fill="#38BDF8"/>
+  <polygon points="227,132 198,148 176,162 197,150" fill="#0284C7"/>
+  <polygon points="102,148 126,136 132,164 124,162" fill="#7DD3FC"/>
+  <polygon points="198,148 174,136 168,164 176,162" fill="#38BDF8"/>
+
+  <!-- Nose Bridge -->
+  <polygon points="136,104 150,96 150,158 134,158" fill="#2DD4BF"/>
+  <polygon points="164,104 150,96 150,158 166,158" fill="#14B8A6"/>
+
+  <!-- Muzzle & Hint of a Smile -->
+  <polygon points="134,158 166,158 171,176 150,185 129,176" fill="#BAE6FD"/>
+  <polygon points="150,158 166,158 171,176 150,185" fill="#7DD3FC"/>
+
+  <!-- Nose Tip -->
+  <polygon points="141,161 159,161 155,171 145,171" fill="#0B132B"/>
+
+  <!-- Subtle Smile Line -->
+  <path d="M 136 177 Q 150 185 164 177" fill="none" stroke="#0B132B" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Chin / Jawline Deep Navy Facets -->
+  <polygon points="103,150 124,162 120,192" fill="#0F172A"/>
+  <polygon points="197,150 176,162 180,192" fill="#0B132B"/>
+  <polygon points="124,162 129,176 150,218 120,192" fill="#1E293B"/>
+  <polygon points="176,162 171,176 150,218 180,192" fill="#0F172A"/>
+  <polygon points="129,176 150,185 150,218" fill="#164E63"/>
+  <polygon points="171,176 150,185 150,218" fill="#0E7490"/>
 </svg>

@@ -5,9 +5,11 @@
 > `lib/brand.ts` (`PRODUCT_NAME`); a rename is that one line.
 > **Kept on purpose:** the storage keys (`ai-academy:...`), the GitHub repo name and the
 > `ai-academy` Worker / workers.dev address. Renaming the keys would wipe every tester's progress.
-> **The logo mark** is also in one place: `public/brand/logo-mark.svg` (path in `lib/brand.ts`). It is
-> the site icon and the small mark beside the name in the header. To swap it, replace that file and run
-> `python3 tools/brand/make-icons.py` to remake the iPhone home-screen icon; a test fails if you forget.
+> **The logo** (Itai's fox) lives in `public/brand/` (paths in `lib/brand.ts`): `logo-mark.svg` beside the
+> name in the header, `favicon.svg` (the fox on his light tile) as the tab icon, and PNG icons for phones and
+> the web manifest (`/manifest.webmanifest`). The PNGs are drawn from `favicon.svg` and `tools/brand/src-*.svg`.
+> To swap any of them, replace the SVG (keep the name) and run `python3 tools/brand/render-icons.py`;
+> a test fails if you forget.
 
 A web app that teaches how AI works, for curious people aged 13 and up.
 Lessons are short and start with something to *do*, not a wall of text.

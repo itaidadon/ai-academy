@@ -73,7 +73,8 @@
   --dg-glc: #3CD6BA;
   --dg-glo: .55;
   --svg-glow: 6px;
-  --logo-tile: #F7F5F0;
+  --logo-tile: #080F24;
+  --logo-glow: drop-shadow(0 0 1.25px rgb(45 212 191 / 0.45));
 }
 
 @media (prefers-color-scheme: light) {
@@ -143,6 +144,7 @@
     --dg-glo: .30;
     --svg-glow: 0px;
     --logo-tile: transparent;
+    --logo-glow: none;
   }
 }
 
@@ -212,6 +214,7 @@
   --dg-glo: .30;
   --svg-glow: 0px;
   --logo-tile: transparent;
+  --logo-glow: none;
 }
 
 :root {
