@@ -200,8 +200,8 @@ function RingsRow({ got, total, maxXp }: { got: number; total: number; maxXp: nu
       <li className="flex flex-col items-center gap-1.5">
         <ProgressRing value={toward} max={STEADY_WEEK} tone="streak"><Flame2 size={22} /></ProgressRing>
         <span className="text-sm font-bold">
-          Streak glow · {toward}/{STEADY_WEEK}
-          <span className="sr-only"> days toward Steady week</span>
+          {/* No countdown (Itai, Dec 7): the days only; the ring still shows the progress. */}
+          Streak glow · {days} {days === 1 ? "day" : "days"}
         </span>
       </li>
     </ul>

@@ -377,7 +377,7 @@ with sync_playwright() as p:
     pg.get_by_role("link", name="Privacy: what we save and why").click(); pg.wait_for_url("**/privacy"); wait(pg, 500)
     btn(pg, "Back to the intro").click(); wait(pg, 600)
     check("Replay: Back to the intro -> Me, Step 2 of 8, nothing picked, saved age untouched", pg.url.endswith("/me") and h1(pg) == "How old are you?" and step_label(pg) == "Step 2 of 8"
-          and pg.locator("fieldset input:checked").count() == 0 and ls(pg, AK) == "18-24")
+          and pg.locator("fieldset", has_text="Under 13").locator("input:checked").count() == 0 and ls(pg, AK) == "18-24")  # the age question only (Me's Title picker below has "No title" checked)
     btn(pg, "Back").click(); wait(pg); btn(pg, "Back").click(); wait(pg, 600)
     check("Replay: Back on screen 1 leaves the replay, Me shows, nothing changed (QA fix 1)", pg.url.endswith("/me") and not hidden_page(pg) and h1(pg) == "Me" and ls(pg, AK) == "18-24" and app_keys(pg) == [AK])
     pg.goto(B + "/privacy"); wait(pg, 400)
