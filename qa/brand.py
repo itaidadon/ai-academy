@@ -37,14 +37,35 @@ with sync_playwright() as p:
         if W == 375: pg.screenshot(path=SHOTS_DIR + "/brand-375.png")
         icon = pg.evaluate("[...document.querySelectorAll('link[rel~=icon]')].map(l => l.getAttribute('href'))")
         apple = pg.evaluate("[...document.querySelectorAll('link[rel=apple-touch-icon]')].map(l => l.getAttribute('href'))")
-        check(f"@{W} site icon is the logo mark {icon}, apple-touch PNG {apple}", any(h.startswith("/brand/logo-mark.svg") for h in icon) and any(h.startswith("/brand/apple-touch-icon.png") for h in apple))
-        for path in ["/brand/logo-mark.svg", "/brand/apple-touch-icon.png"]:
-            r = pg.request.get(B + path); check(f"@{W} {path} is served ({r.status})", r.status == 200)
+        # Brief #31: tab icon = Itai's fox on his light tile (SVG) + 32/16 PNG fallbacks; apple-touch PNG; a web manifest.
+        check(f"@{W} site icon is favicon.svg + 32/16 PNGs {icon}, apple-touch PNG {apple}", any(h.startswith("/brand/favicon.svg") for h in icon) and any(h.startswith("/brand/favicon-32.png") for h in icon) and any(h.startswith("/brand/favicon-16.png") for h in icon) and any(h.startswith("/brand/apple-touch-icon.png") for h in apple))
+        man = pg.evaluate("[...document.querySelectorAll('link[rel=manifest]')].map(l => l.getAttribute('href'))")
+        check(f"@{W} page links the web manifest {man}", any(h.startswith("/manifest.webmanifest") for h in man))
+        for path in ["/brand/logo-mark.svg", "/brand/favicon.svg", "/brand/favicon-32.png", "/brand/favicon-16.png", "/brand/apple-touch-icon.png", "/brand/icon-192.png", "/brand/icon-512.png", "/brand/maskable-512.png"]:
+            r = pg.request.get(B + path); check(f"@{W} {path} is served ({r.status}, {r.headers.get('content-type')})", r.status == 200 and r.headers.get("content-type", "").startswith("image/svg+xml" if path.endswith(".svg") else "image/png"))
         img = pg.locator("header").first.locator("img")
-        box = pg.locator("header").first.locator(".logo-tile").bounding_box()
-        check(f"@{W} header mark: decorative (alt=''), loaded, 24-32 px tile (design: 32) ({round(box['width'])})", img.get_attribute("alt") == "" and img.evaluate("i => i.complete && i.naturalWidth > 0") and 24 <= box["width"] <= 32)
+        box = pg.locator("header").first.locator(".logo-tile").bounding_box(); ib = img.bounding_box()
+        check(f"@{W} header mark: decorative (alt=''), loaded, 32 px tile ({round(box['width'])})", img.get_attribute("alt") == "" and img.evaluate("i => i.complete && i.naturalWidth > 0") and round(box["width"]) == 32 and round(box["height"]) == 32)
+        check(f"@{W} header fox 28 px tall, about 23.5 wide, centred in the tile ({ib['width']:.1f}x{ib['height']:.1f})", abs(ib["height"] - 28) < 0.6 and abs(ib["width"] - 23.5) < 0.6 and abs((ib["x"] + ib["width"] / 2) - (box["x"] + 16)) < 0.6 and abs((ib["y"] + 14) - (box["y"] + 16)) < 0.6)
+        check(f"@{W} header img has width/height attributes 24x28 (box right before load)", [img.get_attribute("width"), img.get_attribute("height")] == ["24", "28"])
         check(f"@{W} saved keys still ai-academy:", pg.evaluate("Object.keys(localStorage)") == ["ai-academy:age-range:v1"])
         check(f"@{W} no console errors {errs[:2]}", not errs)
         ctx.close()
+    # Brief #31 (Itai, Dec 8): dark theme = his dark tile #080F24 + teal glow behind the fox; light = no tile, no glow.
+    for scheme, tile, glow in [("dark", "rgb(8, 15, 36)", "drop-shadow"), ("light", "rgba(0, 0, 0, 0)", "none")]:
+        ctx = b.new_context(viewport={"width": 1280, "height": 900}, color_scheme=scheme); pg = ctx.new_page()
+        pg.goto(B + "/privacy"); pg.evaluate("localStorage.setItem('ai-academy:age-range:v1','13-17')"); pg.goto(B + "/"); pg.wait_for_load_state("networkidle")
+        st = pg.locator("header .logo-tile").first.evaluate("t => [getComputedStyle(t).backgroundColor, getComputedStyle(t).borderTopLeftRadius, getComputedStyle(t.querySelector('img')).filter]")
+        check(f"{scheme}: logo tile {st[0]}, radius {st[1]}, glow {st[2][:60]}", st[0] == tile and st[1] == "6px" and (st[2].startswith(glow) if glow == "drop-shadow" else st[2] == "none") and ("rgba(45, 212, 191, 0.45)" in st[2] or glow == "none"))
+        ctx.close()
+    # The web manifest: name from the app (PRODUCT_NAME), standalone, start "/", a maskable icon that is served.
+    ctx = b.new_context(); pg = ctx.new_page()
+    r = pg.request.get(B + "/manifest.webmanifest"); m = r.json() if r.status == 200 else {}
+    check(f"/manifest.webmanifest served ({r.status}, {r.headers.get('content-type')})", r.status == 200 and "manifest" in r.headers.get("content-type", ""))
+    check(f"manifest: name + short_name '{NAME}', start_url /, standalone, theme/background colours", m.get("name") == NAME and m.get("short_name") == NAME and m.get("start_url") == "/" and m.get("display") == "standalone" and m.get("theme_color") and m.get("background_color"))
+    icons = m.get("icons", [])
+    check(f"manifest: 192 + 512 icons and a maskable 512 {[(i['src'], i.get('purpose')) for i in icons]}", any(i["sizes"] == "192x192" for i in icons) and any(i["sizes"] == "512x512" and i.get("purpose") == "maskable" for i in icons))
+    check("manifest icons are all served", all(pg.request.get(B + i["src"]).status == 200 for i in icons))
+    ctx.close()
     b.close()
 print(f"\n{sum(res)}/{len(res)} passed"); sys.exit(0 if all(res) else 1)
