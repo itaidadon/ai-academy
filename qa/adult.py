@@ -23,7 +23,7 @@ CSS_ONLY = """() => { const c = (a) => [...document.querySelectorAll(`[data-audi
   return { teen: c('teen'), adult: c('adult'), total: document.querySelectorAll('[data-audience]').length } }"""
 
 GROUPS = [("13-17", "teen"), ("18-24", "adult"), ("25+", "adult"), ("18+", "adult")]
-PAGES = [(9, "2.1"), (7, "1.7"), (19, "5.6"), (31, "4.2")]
+PAGES = [(9, "2.1"), (7, "1.7"), (19, "5.7"), (31, "4.2")]
 
 def seed(ctx, age, done):
     ctx.add_init_script(f"""(() => {{ if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded','1');
