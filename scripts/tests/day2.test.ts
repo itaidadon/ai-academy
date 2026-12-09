@@ -1,7 +1,7 @@
 // Brief #35 "day-2 return": Up next lines, the premium rule, the home-screen tip and the calendar file.
 // Run: node --experimental-strip-types scripts/tests/day2.test.ts (after the lesson build)
 import fs from "node:fs";
-import { HOME_TIP_KEY, PREMIUM_OPEN_IN_BETA, buildIcs, calendarText, currentAccess, shouldShowTip, showUpNext, tipCopy, tipPlatform, tomorrowSameTime, upNextFor } from "../../lib/day2.ts";
+import { HOME_TIP_KEY, PREMIUM_OPEN_IN_BETA, buildIcs, esc, calendarText, currentAccess, shouldShowTip, showUpNext, tipCopy, tipPlatform, tomorrowSameTime, upNextFor } from "../../lib/day2.ts";
 import { PRODUCT_NAME, SITE_URL } from "../../lib/brand.ts";
 
 let fails = 0;
@@ -86,7 +86,11 @@ eq("ics: UID on the live host", field("UID"), `test-uid@${new URL(SITE_URL).host
 eq("ics: no line over 75 octets (folded)", ics.split("\r\n").every((l) => new TextEncoder().encode(l).length <= 75), true);
 eq("ics: file name", calendarText(PRODUCT_NAME, SITE_URL).fileName, `${PRODUCT_NAME.toLowerCase()}-10-minutes.ics`);
 const special = buildIcs(now, "A, B; C", SITE_URL, "x").replace(/\r\n /g, "");
-eq("ics: commas and semicolons in text are escaped", special.includes("SUMMARY:A\\, B\; C: 10 minutes"), true);
+eq("ics escape: backslash, semicolon, comma, newline", esc("a\\b;c,d\ne"), "a\\\\b\\;c\\,d\\ne");
+eq("ics: a ';' and ',' in the title are escaped", special.includes("SUMMARY:A\\, B\\; C: 10 minutes"), true);
+const semi = buildIcs(now, PRODUCT_NAME, "https://glimzu.com/a;b", "x").replace(/\r\n /g, "");
+eq("ics: a ';' in the description is escaped", semi.split("\r\n").find((l) => l.startsWith("DESCRIPTION:"))!.includes("Open https://glimzu.com/a\\;b\\n"), true);
+eq("ics: no unescaped ';' left in SUMMARY or DESCRIPTION", [special, semi].flatMap((t) => t.split("\r\n").filter((l) => /^(SUMMARY|DESCRIPTION):/.test(l))).every((l) => !/[^\\];/.test(l.slice(l.indexOf(":") + 1))), true);
 
 console.log(fails ? `\n${fails} failed` : "\nAll day-2 return tests passed");
 process.exit(fails ? 1 : 0);
