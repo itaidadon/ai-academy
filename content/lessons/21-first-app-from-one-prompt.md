@@ -6,6 +6,8 @@ unit: 4
 premium: true
 requires: [9, 12]
 summary: "Turn an app idea into a clear prompt. See why \"Make a fun app\" gets you something you didn't want."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "What happens if you ask for four changes in one prompt?"
 
 tryIt:
   prompt: "You want ChatGPT to build a one-question \"Would you rather\" poll. Sort each prompt: clear enough to build, or too vague?"

@@ -6,6 +6,7 @@ import { TabBar } from "@/components/nav/tab-bar";
 import { AgeGate } from "@/components/age/age-gate";
 import { FooterAge } from "@/components/age/footer-age";
 import { RewardsHost } from "@/components/rewards/rewards-host";
+import { HomeScreenTip } from "@/components/day2/home-screen-tip";
 import { rewardUnits } from "@/lib/units";
 import { allBadges } from "@/lib/rewards";
 import { ageHeadScript } from "@/lib/age-gate";
@@ -81,6 +82,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteHeader />
         <AgeGate firstLesson={firstLesson} />
         <RewardsHost units={units} badges={allBadges(units)} />
+        <HomeScreenTip firstLesson={l1.order} />
         <div id="site-content">
           <main id="main" className="mx-auto max-w-5xl px-[var(--space-page)] pb-16 pt-6 sm:px-8 sm:pt-10">
             {children}

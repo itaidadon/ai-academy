@@ -4,6 +4,8 @@ minutes: 6
 order: 6
 requires: []
 summary: "A chatbot writes one likely word at a time. Play the guessing game, then catch it picking a likely word that's wrong."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "Did Einstein win the World Cup? A chatbot might say yes, and sound sure."
 
 # Next-Word Picker widget (Builder's schema, scripts/widgets.mjs).
 # All numbers are stored here. There is no live AI.

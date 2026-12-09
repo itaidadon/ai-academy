@@ -6,6 +6,8 @@ unit: 3
 premium: true
 requires: [16]
 summary: "Test your rules once on 20 messages they've never seen. See why the score drops, and why you shouldn't keep re-running it."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "Rules vs. a model that learns: same score, very different mistakes?"
 
 scamTester:
   panel: rules

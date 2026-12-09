@@ -6,6 +6,8 @@ unit: 3
 premium: true
 requires: [14]
 summary: "Find the AI-written rules that block normal messages, and fix them. Then see what the fix costs."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "Show the AI the scams it missed. What bad rule might it sneak in?"
 
 scamTester:
   panel: rules

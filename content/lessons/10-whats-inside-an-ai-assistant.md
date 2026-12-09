@@ -4,6 +4,8 @@ minutes: 7
 order: 10
 requires: [6]
 summary: "AI assistants run on large language models. Find out how one is built, why it may not know last weekend's news, and what \"open-weight\" means."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "How can an AI ace a test and still not understand the topic?"
 
 # Sort that opens the lesson: 3 bins.
 tryIt:

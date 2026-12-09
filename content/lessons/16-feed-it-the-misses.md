@@ -6,6 +6,8 @@ unit: 3
 premium: true
 requires: [15]
 summary: "Give the AI the scams it missed and ask for better rules. Then catch the bad rule it sneaks in."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "Why should you run a final exam only once?"
 
 scamTester:
   panel: rules

@@ -4,6 +4,8 @@ minutes: 8
 order: 31
 requires: [8, 9, 12]
 summary: "A chatbot answers. An agent takes steps: it plans, uses tools, checks its work and repeats. That power is why it needs a human to say yes."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "Could one AI ever be good at almost everything? Experts disagree."
 
 # Unit 4 "AI in the world" (free). Label 4.2. Sets up the premium agents unit (outline only).
 # Icons: none of the existing icons fit; Designer's next batch.

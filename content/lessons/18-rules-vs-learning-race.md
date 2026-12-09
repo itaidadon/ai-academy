@@ -6,6 +6,8 @@ unit: 3
 premium: true
 requires: [17]
 summary: "Race your AI-written rules against a detector that learns from examples. Same score, very different mistakes."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "Can one sneaky spelling fool both of your detectors?"
 
 scamTester:
   panel: learn

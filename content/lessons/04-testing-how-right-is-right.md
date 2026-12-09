@@ -4,6 +4,8 @@ minutes: 7
 order: 4
 requires: []
 summary: "A high score can hide a bad model. Tune a spam filter and see which mistakes it makes."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "A smart pet door learned from lots of big dogs. Who gets locked out?"
 
 # Threshold Slider widget (Builder's schema). A message is blocked when its
 # score is at or above the line. The first block is the hook; the second is the

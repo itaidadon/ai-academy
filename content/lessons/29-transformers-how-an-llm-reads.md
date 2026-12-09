@@ -4,6 +4,8 @@ minutes: 7
 order: 29
 requires: [9, 10]
 summary: "The \"T\" in ChatGPT stands for transformer. Its trick is attention: each word looks back at the words before it to work out what it all means."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "AI can fake a real person's voice. What habits help you not get fooled?"
 
 # Unit 3 "Inside modern AI" (free). Label 3.3. Builds on 3.1 (neurons) and 3.2 (all at once),
 # but "requires" lists only units 1-2 (brief). Icon "bat" exists but shows one kind of bat,

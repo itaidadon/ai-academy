@@ -4,6 +4,8 @@ minutes: 7
 order: 1
 requires: []
 summary: "Some jobs need a fixed rule. Others are easier to learn from examples. Find out which is which."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "A model trained only on red apples meets a green one. What will it guess?"
 
 # Hands-on sort that opens the lesson (existing "tryIt" widget).
 tryIt:

@@ -14,6 +14,7 @@ import { getUnit, getUnits, rewardUnits } from "@/lib/units";
 import { LessonTester } from "@/components/lesson/lesson-tester";
 import { GoDeeper } from "@/components/rewards/go-deeper";
 import { LessonEndSheet } from "@/components/lesson/lesson-end-sheet";
+import { upNextFor } from "@/lib/day2";
 import { getVaultWords } from "@/lib/glossary";
 import { allBadges, maxPoints } from "@/lib/rewards";
 
@@ -101,6 +102,7 @@ export default async function LessonPage({ params }: Props) {
       next={next ? { href: next.href, label: next.label } : null}
       maxXp={maxXp}
       deeper={!!lesson.goDeeper}
+      upNext={upNextFor(lesson.order, getAllLessons())}
     />
   );
 

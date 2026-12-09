@@ -6,6 +6,8 @@ unit: 3
 premium: true
 requires: [9, 13]
 summary: "Get scam-spotting rules from an AI and run them. They look sensible. The scorecard says otherwise."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "Some AI-written rules block normal messages. Can you find them?"
 
 scamTester:
   panel: rules

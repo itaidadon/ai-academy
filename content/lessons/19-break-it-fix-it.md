@@ -6,6 +6,8 @@ unit: 3
 premium: true
 requires: [18]
 summary: "Fool both detectors with one sneaky spelling. Then fix them with AI-made examples, and catch the bad example hiding in the list."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "Your fix caught the sneaky message. Did it break anything else?"
 
 scamTester:
   panel: try

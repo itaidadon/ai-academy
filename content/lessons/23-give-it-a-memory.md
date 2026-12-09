@@ -6,6 +6,8 @@ unit: 4
 premium: true
 requires: [12, 22]
 summary: "Make your poll remember votes. Then find out why they vanish on another device, and who can see them."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "ChatGPT says \"Fixed!\" How do you know it really is?"
 
 tryIt:
   prompt: "Two ways to save votes: only in this browser, or in a database that everyone shares. Sort each sentence by the one it describes."

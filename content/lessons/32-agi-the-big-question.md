@@ -4,6 +4,8 @@ minutes: 7
 order: 32
 requires: [11]
 summary: "AGI means an AI that could do most thinking jobs about as well as people. Experts disagree on what exactly that means, whether it will happen, and when."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "How can a self-driving car practise a million times and crash safely?"
 
 # Unit 4 "AI in the world" (free). Label 4.3. Neutral by design: no predictions of our own,
 # no named companies or people in the body. Every "why" stays neutral.

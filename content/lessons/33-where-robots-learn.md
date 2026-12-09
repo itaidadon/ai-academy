@@ -4,6 +4,8 @@ minutes: 8
 order: 33
 requires: [8, 27]
 summary: "Self-driving cars and robots learn from real-world recordings and from practice in virtual worlds. Sort the data, then see where practice and reality don't match."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "Next unit: a scam detector, no code. First, one with no rules at all."
 
 # Unit 4 "AI in the world" (free). Label 4.4. Itai, Dec 3 ~1pm: write now, aim for the Dec 9 beta if QA passes by Dec 6.
 # Facts: /home/claude/research/physical-ai-training.md. Only facts with 2 sources; "use with care" items only as attributed, dated claims; nothing from its items 9-10.

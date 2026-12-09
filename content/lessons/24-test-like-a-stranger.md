@@ -6,6 +6,8 @@ unit: 4
 premium: true
 requires: [4, 7, 23]
 summary: "Test your poll the way a stranger would use it. Find the bugs, describe them clearly, and don't trust \"Fixed!\" until you've checked."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "Can one person vote 50 times in your poll? Probably. What would stop them?"
 
 breaksSort:
   title: "Which test finds a bug?"

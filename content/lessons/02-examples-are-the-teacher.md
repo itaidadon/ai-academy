@@ -4,6 +4,8 @@ minutes: 7
 order: 2
 requires: []
 summary: "A model only knows what its examples showed it. Train one on fruit and watch what it misses."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "Can a model get the right answer for a totally wrong reason?"
 
 # Train & Test widget (Builder's schema, scripts/widgets.mjs).
 # expect / expectAfterFix are QA notes only: what the model should guess.

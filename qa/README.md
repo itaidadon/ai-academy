@@ -55,6 +55,7 @@ needed, rewards or tester work. Nothing needs to be set by hand, and nothing is 
 | me, theme, brand, open, polish, l12, l11_intro, lab, extras, qafix, fidelity, sweep | Me page, theme, branding, public pages, polish and QA fixes, Project Lab, every lesson's end sheet |
 | prebeta | Brief #33 (audit Dec 8): unit summary wording at 0 / some / all done, a new lesson opens at its top after "Next", header links on one line from 640 to 1280 px, intro screens have a main landmark and pass axe |
 | adult | Brief #34: audience text per age group (13-17, 18-24, 25+, old 18+, no age), first paint before app code, "Change" on Me, units 3-4 open for adults with "Suggested first", teens keep locks |
+| day2 | Brief #35: "Up next" on the lesson-end sheet (both themes), the home-screen tip on iPhone and Android emulation (once, after 1.1's sheet, never on desktop or in an installed app, reduced motion), the calendar .ics download (no request, one event tomorrow, no repeat) |
 | onboarding | first-visit intro (8 steps), swipe cards, Privacy "Back to the intro", Replay intro, age brackets, no-scroll / no-overlap check of screens 5-8 at 6 sizes |
 
 `homeline.py` is a helper the rewards and streak suites import.
