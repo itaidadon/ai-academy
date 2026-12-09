@@ -125,5 +125,5 @@ Before you start:
 
 ## Go deeper
 
-- **Adults:** OpenAI also has **Codex**. On the free plan, Codex is Mac/Windows only: it runs in a desktop app, not on a Chromebook or phone. You don't need it for this unit.
+- **Adults:** OpenAI also has **Codex**. The free plan includes it. It runs on a computer (Mac, Windows or Linux): as a desktop app, in a code editor, or in the terminal. You don't need it for this unit.
 - Canvas edits one code file at a time. That's fine for a one-page poll.
