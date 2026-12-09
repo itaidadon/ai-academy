@@ -1,6 +1,6 @@
 "use client";
 
-// Brief #35: "Open Glimzu in one tap". Shown once on this device, on an iPhone or Android phone, after lesson 1.1
+// Brief #35: the "Open <name> in one tap" tip. Shown once on this device, on an iPhone or Android phone, after lesson 1.1
 // is done, once no lesson-end sheet or intro is showing (so it comes "after lesson 1's sheet"). Never on a
 // desktop or inside an installed web app. "Got it" / "Not now" hide it; it is never shown again either way.
 // Rules and wording: lib/day2.ts.
