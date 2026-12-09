@@ -114,6 +114,8 @@
 
 /* First-visit age check: hide the page until it's answered (see app/layout.tsx). */
 html[data-age="ask"] #site-content, html[data-age="ask"] .header-extras { display: none; }
+/* One "Skip to content" link at a time: to the intro / age question while they show, else to the page. */
+html[data-age="ask"] .skip-page, html:not([data-age="ask"]) .skip-gate { display: none; }
 
 /* Pictures in lessons (<!-- image: ... --> lines) */
 .lesson-image { margin: 0.5rem 0 1.25rem; }

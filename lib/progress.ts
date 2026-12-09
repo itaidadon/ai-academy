@@ -115,3 +115,15 @@ export type CourseLesson = { n: number; label: string; title: string; slug: stri
 export function nextUp(course: CourseLesson[], done: readonly number[]): CourseLesson | null {
   return course.find((l) => !done.includes(l.n) && missingLessons(l.chain, done).length === 0) ?? null;
 }
+
+// --- Unit summary page wording (audit Dec 8): it only says "the end of the unit" once every lesson is done.
+/** "done" once every lesson of the unit is done on this device; "todo" before that, and before progress is known. */
+export function unitStage(lessons: readonly number[], done: readonly number[] | null): "todo" | "done" {
+  return done !== null && lessons.length > 0 && lessons.every((n) => done.includes(n)) ? "done" : "todo";
+}
+export function unitIntroText(position: number, stage: "todo" | "done"): string {
+  return stage === "done" ? `You've reached the end of unit ${position}.` : `Here's what's in unit ${position}.`;
+}
+export function learnedHeadingText(stage: "todo" | "done"): string {
+  return stage === "done" ? "What you learned" : "What you'll learn in this unit";
+}

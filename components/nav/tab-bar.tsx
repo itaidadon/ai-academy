@@ -55,11 +55,13 @@ export function TopLinks() {
                 href={t.href}
                 aria-current={on ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 text-sm font-bold",
+                  // One line always (audit Dec 8: "My builds" wrapped at 768). Tablets (640-1023 px) drop the icons and
+                  // use less padding so the header fits; desktops get them back.
+                  "inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-sm font-bold lg:px-3",
                   on ? "bg-brand-soft text-brand-ink" : "text-muted-foreground hover:bg-surface-raised hover:text-foreground"
                 )}
               >
-                <t.icon aria-hidden="true" className="size-4" />
+                <t.icon aria-hidden="true" className="hidden size-4 lg:block" />
                 {t.label}
               </Link>
             </li>

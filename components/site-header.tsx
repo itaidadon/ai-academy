@@ -16,8 +16,9 @@ export function SiteHeader() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={LOGO_MARK} alt="" width={24} height={28} className="h-7 w-auto" />
           </span>
-          {/* Phones drop the wordmark so the chips and the Me button fit at 375px; it stays as the link's name. */}
-          <span className="sr-only sm:not-sr-only">{PRODUCT_NAME}</span>
+          {/* Phones and small tablets (under 768 px) drop the wordmark so the links, chips and Me button fit;
+              it stays as the link's name. */}
+          <span className="sr-only md:not-sr-only">{PRODUCT_NAME}</span>
         </Link>
         <span className="header-extras flex flex-1 items-center justify-end gap-2 sm:gap-4">
           <span className="hidden flex-1 sm:block"><TopLinks /></span>

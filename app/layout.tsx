@@ -53,7 +53,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   const l1 = getAllLessons().find((l) => l.label === "1.1") ?? getAllLessons().find((l) => l.seq === 1)!;
   const firstLesson = { href: `/lessons/${l1.slug}`, title: l1.title, minutes: l1.minutes };
   return (
-    <html lang="en" suppressHydrationWarning>
+    // data-scroll-behavior: the page scrolls smoothly for in-page jumps (globals.css), but Next switches that off
+    // while it changes pages, so a new lesson opens at its top instead of gliding up from the old scroll spot
+    // (audit Dec 8: after "Next" on a phone the title ended under the header).
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: courseNavScript }} />
@@ -61,9 +64,17 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: ageScript }} />
       </head>
       <body className="min-h-dvh antialiased">
+        {/* Two skip links, one shown at a time (globals.css): to the page, or to the intro / age question
+            while those show instead of the page. */}
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+          className="skip-page sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+        >
+          Skip to content
+        </a>
+        <a
+          href="#gate-main"
+          className="skip-gate sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
         >
           Skip to content
         </a>

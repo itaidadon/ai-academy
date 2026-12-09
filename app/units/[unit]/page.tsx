@@ -10,6 +10,7 @@ import { NextNav, UnitProgress } from "@/components/progress/lock";
 import { BuiltText } from "@/components/unit/built-text";
 import { UnitWords } from "@/components/unit/unit-words";
 import { UnitLessons } from "@/components/unit/unit-lessons";
+import { LearnedHeading, UnitIntro } from "@/components/unit/unit-stage";
 import { getVaultWords } from "@/lib/glossary";
 import { Badge } from "@/components/ui/badge";
 
@@ -58,7 +59,7 @@ export default async function UnitSummaryPage({ params }: Props) {
           )}
         </div>
         <h1 className="text-[26px] font-extrabold leading-8 sm:text-3xl">{u.title}</h1>
-        <p>You&apos;ve reached the end of unit {u.position}.</p>
+        <UnitIntro position={u.position} lessons={u.lessons} />
         <UnitProgress lessons={u.lessons} />
         </div>
       </header>
@@ -77,7 +78,7 @@ export default async function UnitSummaryPage({ params }: Props) {
       {u.learned && (
         <section aria-labelledby="learned-title" className="max-w-[calc(var(--measure)+3rem)] rounded-lg border bg-card p-4 shadow-card sm:p-6">
           <h2 id="learned-title" className="flex items-center gap-2 text-[21px] font-bold leading-7">
-            <Lightbulb aria-hidden="true" className="size-5 text-primary" /> What you learned
+            <Lightbulb aria-hidden="true" className="size-5 text-primary" /> <LearnedHeading lessons={u.lessons} />
           </h2>
           <div className="mt-3">
             <Markdown html={u.learned} />

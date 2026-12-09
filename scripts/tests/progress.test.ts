@@ -1,7 +1,7 @@
 // Lesson progress and lesson locks.
 // Run: node --experimental-strip-types scripts/tests/progress.test.ts (after the lesson and project builds)
 import fs from "node:fs";
-import { LESSONS_DONE_KEY, P1_KEY, projectStatus, fullChain, markDone, missingLessons, needsLabel, readDone, thenList, type RequiresMap } from "../../lib/progress.ts";
+import { LESSONS_DONE_KEY, P1_KEY, learnedHeadingText, projectStatus, unitIntroText, unitStage, fullChain, markDone, missingLessons, needsLabel, readDone, thenList, type RequiresMap } from "../../lib/progress.ts";
 import { APP_PREFIX, AGE_KEY, clearAppData, forgetEverything, saveAge } from "../../lib/age-gate.ts";
 // @ts-expect-error plain JS build helper
 import { readRequires } from "../requires.mjs";
@@ -143,6 +143,19 @@ eq("every requires points at an earlier (course order), published lesson", publi
   eq("requires: not a list -> problem", run(3).problems, 1);
   eq("requires: words -> problem", run(["two"]).problems, 1);
   eq("requires: repeat -> problem", run([2, 2]).problems, 1);
+}
+
+// Unit summary wording (audit Dec 8): "end of unit" only once all its lessons are done
+{
+  const u = [1, 2, 3, 4];
+  eq("unit stage: progress not read yet -> todo", unitStage(u, null), "todo");
+  eq("unit stage: 0 done -> todo", unitStage(u, []), "todo");
+  eq("unit stage: 2 of 4 done -> todo", unitStage(u, [1, 3]), "todo");
+  eq("unit stage: other units' lessons don't count", unitStage(u, [5, 6, 7, 8]), "todo");
+  eq("unit stage: all 4 done -> done", unitStage(u, [1, 2, 3, 4, 9]), "done");
+  eq("unit stage: empty unit never 'done'", unitStage([], [1]), "todo");
+  eq("todo wording", [unitIntroText(4, "todo"), learnedHeadingText("todo")], ["Here's what's in unit 4.", "What you'll learn in this unit"]);
+  eq("done wording (as before)", [unitIntroText(4, "done"), learnedHeadingText("done")], ["You've reached the end of unit 4.", "What you learned"]);
 }
 
 console.log(fails ? `\n${fails} failed` : "\nAll passed");

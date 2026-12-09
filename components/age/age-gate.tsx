@@ -31,11 +31,21 @@ export function AgeGate({ firstLesson }: { firstLesson: FirstLesson }) {
   }, [showing, view]);
 
   if (!showing) return null;
-  if (stoppedAt === pathname) return <StopScreen />;
   const stop = () => setStoppedAt(pathname);
-  // Keyed by page, so each page starts on its own title.
-  if (view === "intro") return <Onboarding key={pathname} firstLesson={firstLesson} onUnder13={stop} />;
-  return <GateBody key={pathname} onUnder13={stop} />;
+  // The intro, the age question and the stop screen are the page's main content while they show (the page's own
+  // <main> is hidden then), so they sit in a <main> landmark of their own; the layout's second skip link points here
+  // (audit Dec 8: axe landmark-one-main). Keyed by page, so each page starts on its own title.
+  return (
+    <main id="gate-main" tabIndex={-1} className="outline-none">
+      {stoppedAt === pathname ? (
+        <StopScreen />
+      ) : view === "intro" ? (
+        <Onboarding key={pathname} firstLesson={firstLesson} onUnder13={stop} />
+      ) : (
+        <GateBody key={pathname} onUnder13={stop} />
+      )}
+    </main>
+  );
 }
 
 function GateBody({ onUnder13 }: { onUnder13: () => void }) {
