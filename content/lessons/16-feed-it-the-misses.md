@@ -82,7 +82,11 @@ Want to go again? Repeat this step once more. Then move on. Rules that are perfe
 
 ### OPTIONAL: use your own AI (+8 min)
 
-Needs an AI account, with a parent's permission if under 18. **No account?** Skip this. The sample reply did the same job, so carry on to the quiz.
+Needs an AI account. **No account?** Skip this. The sample reply did the same job, so carry on to the quiz.
+
+<!-- audience: teen -->
+Under 18? You need a parent's permission for the account.
+<!-- /audience -->
 
 1. Tap **Copy missed scams**.
 2. Tap **Copy follow-up prompt**, paste it into the **same chat** as before, and replace `[paste the missed scams here]` with the missed scams.

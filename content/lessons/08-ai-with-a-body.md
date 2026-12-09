@@ -114,6 +114,11 @@ Take the robot vacuum. Its bump sensor feels a chair leg (sense). It picks a new
 
 Gamers know this loop too. A motion-sensing game controller senses how you tilt it. The game decides what that means. Your character moves.
 
+<!-- audience: adult -->
+At work: a warehouse robot that slows down or stops when its sensor detects a person in its path runs the same loop.
+<!-- /audience -->
+
+
 Here's the weak spot. The decide step only knows what the sensors tell it. And **real sensors are messy.** A speck of dust, a shadow or a flash of light can give a wrong reading. A good decision made from a bad reading is still a bad decision.
 
 ## How it breaks

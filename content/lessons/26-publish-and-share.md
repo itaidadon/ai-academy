@@ -123,7 +123,11 @@ GitHub changes its screens often. If yours look different, check GitHub's curren
 
 ### OPTIONAL: publish it for real (+20 min)
 
-**Needs a GitHub account (13+),** with a parent's permission if under 18. **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
+**Needs a GitHub account (13+).** **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
+
+<!-- audience: teen -->
+Under 18? You need a parent's permission for the account.
+<!-- /audience -->
 
 1. Save a working copy of your poll (lesson 6.2), and run your test list from lesson 6.4.
 2. Check it once more: no comment box, no names, no secret keys (lesson 6.5).

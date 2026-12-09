@@ -122,7 +122,15 @@ Think of a restaurant:
 
 There's one more rule. **Secrets** never go in your code, in a repository or in a chat. Secrets are things like passwords and **API keys** (a key that lets a program use a paid service). In the restaurant, the safe's combination never gets written in the recipe book.
 
-Teens: think of three friends editing the same class project. Without a repository, someone always overwrites someone else's work. Adults: picture a small business website or a club sign-up form. Many of these services have free tiers, but free tiers have limits and can change.
+<!-- audience: teen -->
+Think of three friends editing the same class project. Without a repository, someone always overwrites someone else's work.
+<!-- /audience -->
+
+<!-- audience: adult -->
+At work: think of two people updating the same company website. Without a repository, one person's changes can wipe out the other's, and nobody can see who changed what. A repository keeps every version.
+<!-- /audience -->
+
+Many of these services have free tiers, but free tiers have limits and can change.
 
 ## How it breaks
 
@@ -138,16 +146,24 @@ The fix: keep keys in the hosting service's secret settings, never in your code 
 
 ### Try it yourself (optional)
 
-The free lessons need no sign-ups. Later premium build lessons use a GitHub account (13+, a parent's permission if under 18). We'll tell you when.
+The free lessons need no sign-ups. Later premium build lessons use a GitHub account (13+). We'll tell you when.
+
+<!-- audience: teen -->
+Under 18? You'll need a parent's permission for that account.
+<!-- /audience -->
 
 - **No account needed:** open a public repository in your browser, for example GitHub's own sample, [octocat/Hello-World](https://github.com/octocat/Hello-World). Look at its files. Then click the commit history to see its save points. Viewing public repositories needs no sign-up.
-- **With a GitHub account** (13+, free): create your own repository with a README. Under 18? Ask a parent's permission first, or just explore without signing up, as above.
+- **With a GitHub account** (13+, free): create your own repository with a README.
 - **Hosting and databases** are ideas only in this lesson, with no hands-on. You can look around Cloudflare, Supabase and Firebase on their websites without signing up. Each service has its own age rules. Here are three:
   - Vercel says you must be at least 16 to use it.
-  - Cloudflare says its services aren't meant for anyone under 18. If you're under 18, just look around, or ask an adult to own the account.
-  - Supabase says its service isn't meant for anyone under 13. Its terms are written for business use. So if you're under 18, don't make your own account. A parent can make one and own it.
+  - Cloudflare says its services aren't meant for anyone under 18.
+  - Supabase says its service isn't meant for anyone under 13. Its terms are written for business use.
 
   Each service also has its own free-tier limits. Check them before you sign up.
+
+<!-- audience: teen -->
+**Under 18?** For Cloudflare and Supabase, don't make your own account: just look around, or a parent can make one and own it. For GitHub, you can also just explore without signing up, as above.
+<!-- /audience -->
 
 ### More to know
 

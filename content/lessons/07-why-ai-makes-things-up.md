@@ -116,7 +116,13 @@ Two habits help:
 1. **Ask: "How would it know this?"** Could it really know today's bus times, or what you ate, or a page number in a book?
 2. **Check a trusted source** for anything that matters: health, money, school work, news.
 
+<!-- audience: teen -->
 For school: "the AI said so" is not a source. If you use a fact from a chatbot, find where it really comes from.
+<!-- /audience -->
+
+<!-- audience: adult -->
+At work or college: before a chatbot's fact goes into a report, an essay, a client email or a slide, find where it really comes from. Go deeper has a real case of lawyers fined over court cases ChatGPT made up.
+<!-- /audience -->
 
 ## How it breaks
 

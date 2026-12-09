@@ -87,6 +87,11 @@ You see this every day:
 - When you set up face unlock, your phone scans your face from a few angles. It's a loose comparison, but the idea is similar: it can only match what it was shown.
 - A photo app that sorts pictures of food has only learned the dishes in its examples. Show it something new, and it has to guess.
 
+<!-- audience: adult -->
+At work: a tool that reads invoices has only learned the layouts in its examples. When a new supplier sends a different layout, it has to guess, and may put the total in the wrong box.
+<!-- /audience -->
+
+
 ## How it breaks
 
 You just saw it. Your training cards had 4 apples, and **all of them were red**. So when a green apple showed up, the model compared it with everything it knew. It was round, like an apple or an orange, but its color matched nothing. The model picked the closest thing it had, and said it wasn't sure.

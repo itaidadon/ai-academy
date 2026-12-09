@@ -71,7 +71,11 @@ Also notice: `win = 3` never fired at all. Whole-word matching means it doesn't 
 
 ### OPTIONAL: ask your AI to explain its rules (+5 min)
 
-Needs an AI account, with a parent's permission if under 18. **No account?** Skip this and carry on to the quiz.
+Needs an AI account. **No account?** Skip this and carry on to the quiz.
+
+<!-- audience: teen -->
+Under 18? You need a parent's permission for the account.
+<!-- /audience -->
 
 In the same chat as your rules, ask for one line per rule saying why it's scammy. Are the reasons good? Which reasons are wrong?
 

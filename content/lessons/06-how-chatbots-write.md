@@ -76,6 +76,11 @@ quiz:
 
 You've used a tiny version of this already. When you type a text message, your phone's keyboard suggests the next word. Type "See you" and it offers "soon" or "tomorrow".
 
+<!-- audience: adult -->
+Email apps that suggest how to finish your sentence, or offer short replies like "Sounds good!", work in a similar way.
+<!-- /audience -->
+
+
 A chatbot does the same thing, much bigger. It has learned from a huge amount of text. For any start of a sentence, it scores which word is likely to come next. Then it:
 
 1. picks a word,

@@ -109,6 +109,11 @@ Two more ideas:
 
 Why would a company pick one or the other? An open-weight model can run on the company's own computers, so its data stays in-house. A proprietary model means no hardware to set up or look after.
 
+<!-- audience: adult -->
+At work, the cutoff matters too. Ask a chatbot about this year's tax rules or a competitor's current prices, and it may give an older answer with full confidence.
+<!-- /audience -->
+
+
 ## How it breaks
 
 The first bot answered with total confidence. But its training data stops more than a year ago. It had no way to know last weekend's result, so it described an older match as if it were new.

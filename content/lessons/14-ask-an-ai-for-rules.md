@@ -89,12 +89,18 @@ And 5 normal messages got blocked. The rules look sensible. In lesson 5.3 you'll
 
 ### OPTIONAL: use your own AI (+10 min)
 
-Needs an AI account, with a parent's permission if under 18. **No account?** Skip this. The sample reply did the same job, so carry on to the quiz.
+Needs an AI account. **No account?** Skip this. The sample reply did the same job, so carry on to the quiz.
+
+<!-- audience: teen -->
+**Under 18?** You need a parent's permission. Use ChatGPT or Gemini, or have a parent or guardian run the prompts with you.
+<!-- /audience -->
+
+<!-- audience: adult -->
+Any assistant works, for example ChatGPT, Gemini, Microsoft Copilot, Claude or Grok.
+<!-- /audience -->
 
 Open your AI assistant in another browser tab.
 
-- **Under 18:** use ChatGPT or Gemini with a parent's permission. Or have a parent or guardian run the prompts with you.
-- **18 and over:** any assistant works, for example ChatGPT, Gemini, Microsoft Copilot, Claude (18+) or Grok (18+ in this course).
 - **No AI account?** No problem. Every step where you'd ask an AI has a **Use a sample AI reply** button. You can finish the whole unit, and every checklist item, with those.
 
 **Do:**

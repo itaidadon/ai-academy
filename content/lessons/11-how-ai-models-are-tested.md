@@ -132,6 +132,11 @@ So when you see an ad that says "#1 on [some test]", ask three questions: **Whic
 
 The best check is your own. Try a model on your actual task, and test it the way lesson 1.4 taught you: look at which mistakes it makes.
 
+<!-- audience: adult -->
+At work: before your team picks an AI tool, try it on 10 real tasks from your job, with names and private details taken out, in a tool your employer allows. Count which mistakes it makes, not just how many.
+<!-- /audience -->
+
+
 ## How it breaks
 
 Remember the wolf-and-dog model from lesson 1.3, the one that learned "snow = wolf"? Every wolf in its training cards stood in snow and every dog stood on grass, so it learned the background instead of the animal. Below are the same cards. Train the model, then watch what each test says about it.

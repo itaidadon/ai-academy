@@ -112,7 +112,11 @@ So whenever you add a memory, ask two questions: **Where is this saved? Who can 
 
 ### OPTIONAL: build it for real (+20 min)
 
-**Needs a ChatGPT account,** with a parent's permission if under 18. **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
+**Needs a ChatGPT account.** **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
+
+<!-- audience: teen -->
+Under 18? You need a parent's permission for the account.
+<!-- /audience -->
 
 1. Save a working copy of your poll first (lesson 6.2).
 2. Ask ChatGPT: "Save the votes in this browser, so they're still there after I reload the page. Show the total for each answer."
@@ -125,9 +129,11 @@ So whenever you add a memory, ask two questions: **Where is this saved? Who can 
 
 **No account?** Skip this. Everything in the quiz is covered above.
 
+<!-- audience: teen -->
 > **If you're under 18: don't make your own account. Pick one:**
 > - **Skip this step.** If you built the poll above, it still works and saves votes in this browser. What you miss: one shared total across devices.
 > - **Do it with a parent.** A parent or guardian creates the Supabase account with their own email and owns it. They keep the keys. You build the poll together.
+<!-- /audience -->
 
 - Ask ChatGPT to save the votes in Supabase instead, so everyone sees one total.
 - Supabase will give you keys. Never paste a **secret key** into ChatGPT or into your code (lesson 2.4). Lesson 6.5 covers which key can go in a page.

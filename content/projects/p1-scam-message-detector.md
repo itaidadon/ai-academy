@@ -324,10 +324,16 @@ You'll build this without writing code. You ask an AI assistant to write the rul
 
 ## Step 1 — Before you start (5 min)
 
-**Do:** Open your AI assistant in another browser tab. This needs an account. Under 18? Ask a parent first.
+**Do:** Open your AI assistant in another browser tab. This needs an account.
 
-- **Under 18:** use ChatGPT or Gemini with a parent's permission. Or have a parent or guardian run the prompts with you.
-- **18 and over:** any assistant works, for example ChatGPT, Gemini, Microsoft Copilot, Claude (18+) or Grok (18+ in this course).
+<!-- audience: teen -->
+**Under 18?** Ask a parent first. Use ChatGPT or Gemini with a parent's permission, or have a parent or guardian run the prompts with you.
+<!-- /audience -->
+
+<!-- audience: adult -->
+Any assistant works, for example ChatGPT, Gemini, Microsoft Copilot, Claude or Grok.
+<!-- /audience -->
+
 - **No AI account?** No problem. Every step where you'd ask an AI has a **Use a sample AI reply** button. You can finish the whole project, and every checklist item, with those.
 
 This is the only account you need. No downloads, no other sign-ups.
@@ -609,8 +615,15 @@ Use the **Use a sample AI reply** button in steps 3, 5 and 9. You can complete e
 - **Never share passwords or personal details** with an AI: full name, address, school, phone number.
 - **Don't send the scam examples to anyone,** even as a joke. They're for training your filter only.
 - **Check before you trust.** AI rules and AI examples can be wrong. You saw it happen in steps 5 and 9.
-- **Under 18:** use your AI assistant with a parent's permission, or with a parent or guardian.
-- **If you get a real message that looks like a scam:** don't click links, don't reply and don't send money or codes. Show a parent or another adult you trust.
+- **If you get a real message that looks like a scam:** don't click links, don't reply and don't send money or codes.
+
+<!-- audience: teen -->
+**Under 18:** use your AI assistant with a parent's permission, or with a parent or guardian. If you get a real scam message, show it to a parent or another adult you trust.
+<!-- /audience -->
+
+<!-- audience: adult -->
+If a scam message says it's from your bank or a company, contact them with a phone number or app you already trust, not the one in the message.
+<!-- /audience -->
 
 ## Extension ideas
 
