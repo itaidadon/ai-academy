@@ -93,7 +93,8 @@ export function tomorrowSameTime(now: Date): Date {
 }
 
 const utc = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); // 20261209T170500Z
-const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+/** RFC 5545 TEXT: backslash, semicolon, comma and newlines are escaped. */
+export const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 /** RFC 5545: lines over 75 octets fold with CRLF + one space. */
 function fold(line: string): string {
   const bytes = new TextEncoder().encode(line);
