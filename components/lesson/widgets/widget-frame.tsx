@@ -2,6 +2,7 @@ import * as React from "react";
 import { RotateCcw, Sparkles, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { AudienceText } from "@/components/audience/audience-text";
 
 /**
  * Shared box around every lesson widget: title, prompt and an always-available
@@ -41,7 +42,7 @@ export function WidgetFrame({
           <RotateCcw aria-hidden="true" /> Start over
         </Button>
       </div>
-      {prompt && <p className="mt-2 max-w-[var(--measure)]">{prompt}</p>}
+      {prompt && <p className="mt-2 max-w-[var(--measure)]"><AudienceText text={prompt} /></p>}
       <div className="mt-4">{children}</div>
     </section>
   );

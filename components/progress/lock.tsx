@@ -4,8 +4,10 @@ import { cn } from "@/lib/utils";
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Lock } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Info, Lock } from "lucide-react";
 import { useDoneLessons } from "@/lib/progress-client";
+import { useLockView } from "@/lib/audience-client";
+import { suggestedFirstNote } from "@/lib/audience";
 import { Progress } from "@/components/ui/progress";
 import { missingLessons, needsLabel, thenList } from "@/lib/progress";
 import type { ChainLesson, Needed } from "@/lib/locks";
@@ -16,12 +18,13 @@ import type { ChainLesson, Needed } from "@/lib/locks";
  * Otherwise a friendly screen lists what to finish first, in order, with links.
  * Nothing that needs no lessons is ever wrapped in this.
  */
-export function LockGate({ chain, kind, children }: { chain: ChainLesson[]; kind: "lesson" | "project"; children: React.ReactNode }) {
-  const done = useDoneLessons();
-  const missing = done ? missingLessons(chain.map((c) => c.n), done) : null;
+export function LockGate({ chain, kind, lesson, children }: { chain: ChainLesson[]; kind: "lesson" | "project"; lesson?: number; children: React.ReactNode }) {
+  const view = useLockView();
+  // Adults open units 3 and 4 early (Brief #34): their chain is empty there.
+  const missing = view ? missingLessons(view.chainOf(lesson, chain).map((c) => c.n), view.done) : null;
 
   if (missing === null) {
-    // Server render and first paint: we don't know yet what's done on this device.
+    // Server render and first paint: we don't know yet what's done on this device, or who's reading.
     return (
       <p role="status" className="text-muted-foreground">
         Checking your progress…
@@ -70,9 +73,26 @@ export function LockGate({ chain, kind, children }: { chain: ChainLesson[]; kind
 }
 
 /** Renders its children only once every lesson in the chain is done (nothing while locked or unknown). */
-export function OnlyWhenOpen({ chain, children }: { chain: number[]; children: React.ReactNode }) {
-  const done = useDoneLessons();
-  return done && missingLessons(chain, done).length === 0 ? <>{children}</> : null;
+export function OnlyWhenOpen({ chain, lesson, children }: { chain: number[]; lesson?: number; children: React.ReactNode }) {
+  const view = useLockView();
+  return view && missingLessons(view.chainOf(lesson, chain), view.done).length === 0 ? <>{children}</> : null;
+}
+
+/**
+ * Top of a lesson that adults can open early (units 3 and 4, Brief #34): "Suggested first: lessons 1.6
+ * and 2.1." It lists the lesson's own needed lessons that aren't done yet. Nothing for teens (they see
+ * the lock instead), and nothing when those lessons are done.
+ */
+export function SuggestedFirst({ lesson, direct, className }: { lesson: number; direct: Needed[]; className?: string }) {
+  const view = useLockView();
+  const note = view && view.soft(lesson) ? suggestedFirstNote(direct, view.done) : "";
+  if (!note) return null;
+  return (
+    <p data-suggested-first className={cn("flex items-start gap-2 rounded-md border-[1.5px] border-line-strong bg-surface-sunken px-3 py-2 text-sm font-semibold", className)}>
+      <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
+      <span>{note}</span>
+    </p>
+  );
 }
 
 /** "Done" mark next to a lesson title, shown once the lesson's quiz is all right. */
@@ -111,9 +131,14 @@ function missingLabels(chain: Needed[], done: readonly number[] | null): string[
   return chain.filter((c) => m.includes(c.n)).map((c) => c.label);
 }
 
+/** Same, for this reader: none for adults in units 3 and 4 (Brief #34), none until age and progress are known. */
+function useMissingLabels(lesson: number | undefined, chain: Needed[]): { done: number[] | null; missing: string[] } {
+  const view = useLockView();
+  return { done: view?.done ?? null, missing: view ? missingLabels(view.chainOf(lesson, chain), view.done) : [] };
+}
+
 export function CardStatus({ lesson, chain, cta, doneCta }: { lesson?: number; chain: Needed[]; cta: string; doneCta?: string }) {
-  const done = useDoneLessons();
-  const missing = missingLabels(chain, done);
+  const { done, missing } = useMissingLabels(lesson, chain);
   if (missing.length > 0) {
     return (
       <span className="mt-4 flex items-center gap-1 font-semibold text-muted-foreground">
@@ -163,9 +188,8 @@ export function UnitProgress({ lessons, pill = false }: { lessons: number[]; pil
  * the first project), plus a small "Course map" link. If the next one is locked, the button still
  * shows, with a short note under it; the link opens the usual lock screen.
  */
-export function NextNav({ href, label, chain }: { href: string; label: string; chain: Needed[] }) {
-  const done = useDoneLessons();
-  const missing = missingLabels(chain, done);
+export function NextNav({ href, label, chain, lesson }: { href: string; label: string; chain: Needed[]; lesson?: number }) {
+  const { missing } = useMissingLabels(lesson, chain);
   const noteId = React.useId();
   return (
     <nav aria-label="Next" className="max-w-[calc(var(--measure)+3rem)] border-t pt-6">

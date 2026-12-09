@@ -7,7 +7,8 @@ import { getUnit, getUnits, p1Redirect, unitHref } from "./units";
 /** A lesson needed first: running number (for progress) and the label learners see ("1.2"). */
 export type Needed = { n: number; label: string };
 export type ChainLesson = Needed & { slug: string; title: string };
-export type NextLink = { href: string; label: string; chain: Needed[] };
+/** lesson: the running number of the lesson it links to (adults open units 3 and 4 early, Brief #34). */
+export type NextLink = { href: string; label: string; chain: Needed[]; lesson?: number };
 
 /** Every lesson needed first (direct and indirect), in order, with what the lock screen links to. */
 export function chainFor(requires: number[]): ChainLesson[] {
@@ -21,8 +22,9 @@ export function chainFor(requires: number[]): ChainLesson[] {
 /** Same, without titles (home cards, Next notes). */
 export const neededFor = (requires: number[]): Needed[] => chainFor(requires).map(({ n, label }) => ({ n, label }));
 
-const lessonLink = (l: { slug: string; label: string; title: string; requires: number[] }): NextLink => ({
+const lessonLink = (l: { slug: string; label: string; title: string; requires: number[]; order: number }): NextLink => ({
   href: `/lessons/${l.slug}`,
+  lesson: l.order,
   label: `Next: Lesson ${l.label} · ${l.title}`,
   chain: neededFor(l.requires),
 });

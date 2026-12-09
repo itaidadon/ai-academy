@@ -7,6 +7,7 @@ import matter from "gray-matter";
 import { marked } from "marked";
 import { lessonNumbers, readRequires } from "./requires.mjs";
 import { readTester } from "./tester.mjs";
+import { audienceHtml } from "./audience.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const dir = path.join(root, "content", "projects");
@@ -58,6 +59,9 @@ for (const file of files) {
     if (s.sample && t) need(t.prompts[s.sample] && t.sampleReplies[s.sample], file, `step ${i + 1} has sample "${s.sample}" but no matching prompt and sample reply`);
   });
 
+  // Audience markers (Brief #34): <!-- audience: teen --> ... <!-- /audience --> (scripts/audience.mjs).
+  // A block can't cross a "## " heading: each section is checked on its own.
+  const md = (text, title) => audienceHtml(text, `${file} (## ${title || "top"})`, need, (m) => marked.parse(m));
   const secs = sections(content).filter((s) => !HIDDEN.has(s.title.toLowerCase()));
   const stepSecs = [];
   const before = [];
@@ -67,10 +71,10 @@ for (const file of files) {
     if (m) {
       const n = Number(m[1]);
       need(steps[n - 1], file, `"## ${s.title}" has no matching entry under "steps"`);
-      stepSecs.push({ n, title: s.title, html: marked.parse(s.md.trim()), ...(steps[n - 1] ?? {}) });
+      stepSecs.push({ n, title: s.title, html: md(s.md, s.title), ...(steps[n - 1] ?? {}) });
     } else if (/^done checklist$/i.test(s.title)) {
       continue; // shown as the interactive checklist from "done"
-    } else (stepSecs.length ? after : before).push({ title: s.title, html: marked.parse(s.md.trim()) });
+    } else (stepSecs.length ? after : before).push({ title: s.title, html: md(s.md, s.title) });
   }
   need(stepSecs.length === steps.length, file, `has ${steps.length} steps in "steps" but ${stepSecs.length} "## Step N" sections`);
 

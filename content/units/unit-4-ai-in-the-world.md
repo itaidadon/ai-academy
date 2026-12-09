@@ -8,6 +8,8 @@ position: 4
 slug: ai-in-the-world
 badge: "Big picture"   # confirmed by Itai, Dec 2 1:39pm
 title: "AI in the world"
+# Brief #34 (Itai, Dec 8 4:33pm): adults can open these lessons early; they see "Suggested first" instead of a lock.
+openForAdults: true
 lessons: [30, 33]
 blurb: "AI that makes things, AI that takes actions, the big question of AGI, and how robots learn from real roads and virtual worlds. Learn to ask: what do they mean, and what's the evidence?"
 words:

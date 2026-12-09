@@ -17,6 +17,8 @@ export type Unit = {
   /** Release date (YYYY-MM-DD, Pacific time) if the unit has one. Unreleased units aren't built at all. */
   releaseOn: string | null;
   premium: boolean;
+  /** Adults (18+) can open this unit's lessons before the lessons they need (Brief #34). */
+  openForAdults: boolean;
   blurb: string;
   /** Units shown as "Suggested first" (nothing is locked by this). */
   suggestedFirst: number[];

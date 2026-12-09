@@ -4,6 +4,7 @@
 // Brackets (Itai, Dec 7, Brief #27): Under 13 / 13 to 17 / 18 to 24 / 25 or older.
 // Older saves: "13-15" and "16-17" become "13-17"; "18+" is kept (the learner is 13 or older, so
 // they're never asked again by surprise) but shows "Not set" on Me, where they can pick 18-24 or 25+.
+import { ADULT_SAVES } from "./audience.ts";
 
 export type AgeChoice = "under-13" | "13-17" | "18-24" | "25+";
 export type AgeRange = Exclude<AgeChoice, "under-13">;
@@ -36,10 +37,12 @@ export const AGE_KEY = "ai-academy:age-range:v1";
  * Runs in <head> before the page shows (app/layout.tsx): maps an old saved bracket to the new one,
  * then, if this device hasn't answered the age question, hides the content so it doesn't flash before
  * the intro or the question appears. /about and /privacy can always be read.
+ * Brief #34: an adult answer (18-24, 25+ or the old "18+") also sets data-reader="adult", so the CSS
+ * shows adult text and hides teen text before the first paint (lib/audience.ts).
  */
 export function ageHeadScript(): string {
   const ok = [...ALLOWED, LEGACY_ADULT];
-  return `try{var k=${JSON.stringify(AGE_KEY)},m=${JSON.stringify(LEGACY_AGE_MAP)},a=localStorage.getItem(k),p=location.pathname,o=${JSON.stringify(OPEN_PATHS)};if(a&&Object.prototype.hasOwnProperty.call(m,a)){a=m[a];localStorage.setItem(k,a)}if(${JSON.stringify(ok)}.indexOf(a)<0&&!o.some(function(x){return p===x||p.indexOf(x+"/")===0}))document.documentElement.dataset.age="ask"}catch(e){}`;
+  return `try{var k=${JSON.stringify(AGE_KEY)},m=${JSON.stringify(LEGACY_AGE_MAP)},a=localStorage.getItem(k),p=location.pathname,o=${JSON.stringify(OPEN_PATHS)};if(a&&Object.prototype.hasOwnProperty.call(m,a)){a=m[a];localStorage.setItem(k,a)}if(${JSON.stringify(ADULT_SAVES)}.indexOf(a)>=0)document.documentElement.dataset.reader="adult";if(${JSON.stringify(ok)}.indexOf(a)<0&&!o.some(function(x){return p===x||p.indexOf(x+"/")===0}))document.documentElement.dataset.age="ask"}catch(e){}`;
 }
 
 /**

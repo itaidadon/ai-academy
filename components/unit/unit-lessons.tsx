@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Check, Lock } from "lucide-react";
-import { useDoneLessons } from "@/lib/progress-client";
+import { useLockView } from "@/lib/audience-client";
 import type { Needed } from "@/lib/locks";
 import { cn } from "@/lib/utils";
 
@@ -10,12 +10,14 @@ export type UnitLesson = { n: number; label: string; title: string; slug: string
 
 /** Unit summary: the unit's lessons, each a 44px+ link, with a check on the ones done on this device. */
 export function UnitLessons({ lessons }: { lessons: UnitLesson[] }) {
-  const done = useDoneLessons();
+  // Adults open units 3 and 4 early (Brief #34), so those lessons show no lock for them.
+  const view = useLockView();
+  const done = view?.done ?? null;
   return (
     <ol className="mt-2 grid gap-1">
       {lessons.map((l) => {
         const isDone = !!done?.includes(l.n);
-        const locked = !!done && !isDone && l.chain.some((c) => !done.includes(c.n));
+        const locked = !!view && !isDone && view.chainOf(l.n, l.chain).some((c) => !view.done.includes(c.n));
         return (
           <li key={l.n}>
             <Link href={`/lessons/${l.slug}`} className="group flex min-h-11 items-center gap-3 rounded-md px-1 py-1 hover:bg-surface-raised">

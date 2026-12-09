@@ -111,6 +111,14 @@
 .prose-lesson th, .prose-lesson td { border-bottom: 1px solid var(--border); padding: 0.35em 0.75em 0.35em 0; text-align: left; vertical-align: top; }
 .prose-lesson blockquote { border-left: 4px solid var(--progress); padding-left: 1em; }
 .prose-lesson h3 { font-size: var(--text-lg); font-weight: 700; }
+/* Audience text (Brief #34, lib/audience.ts). <html data-reader="adult"> is set in <head> before the first
+   paint for 18-24, 25+ and the old "18+"; without it (13-17, no age, unknown) teen text shows. */
+html[data-reader="adult"] [data-audience="teen"],
+html:not([data-reader="adult"]) [data-audience="adult"] { display: none !important; }
+.prose-lesson [data-audience] > * + * { margin-top: 1em; }
+/* A hidden block at the top of a section leaves no gap above the first text that shows. */
+html[data-reader="adult"] .prose-lesson > [data-audience="teen"]:first-child + *,
+html:not([data-reader="adult"]) .prose-lesson > [data-audience="adult"]:first-child + * { margin-top: 0; }
 
 /* First-visit age check: hide the page until it's answered (see app/layout.tsx). */
 html[data-age="ask"] #site-content, html[data-age="ask"] .header-extras { display: none; }

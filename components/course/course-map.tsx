@@ -4,7 +4,7 @@ import { prefersLessMotion } from "@/lib/motion";
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Clock, Crown, Lock } from "lucide-react";
-import { useDoneLessons } from "@/lib/progress-client";
+import { useLockView } from "@/lib/audience-client";
 import { needsLabel, nextUp } from "@/lib/progress";
 import type { Needed } from "@/lib/locks";
 import { labelSide, linkPath, nodeState, nodeX, solidLink, unitInView, type NodeState } from "@/lib/course-path";
@@ -32,8 +32,17 @@ export type MapUnit = {
 const LINK_H = 36; // px between one node row and the next
 
 /** /course: every unit's lessons on one winding path. Done, you are here, open, locked. */
-export function CourseMap({ units, children }: { units: MapUnit[]; children?: React.ReactNode }) {
-  const done = useDoneLessons();
+export function CourseMap({ units: given, children }: { units: MapUnit[]; children?: React.ReactNode }) {
+  // Same lock rule as the lessons: adults open units 3 and 4 early (Brief #34), so those lessons carry
+  // no chain for them. Nothing is decided until both progress and age are known.
+  const view = useLockView();
+  const done = view?.done ?? null;
+  const units = React.useMemo(
+    () => (view ? given.map((u) => ({ ...u, lessons: u.lessons.map((l) => ({ ...l, chain: view.chainOf(l.n, l.chain) })) })) : given),
+    // view is a fresh object each render; its inputs are what matter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [given, view?.done, view?.audience]
+  );
   const all = units.flatMap((u) => u.lessons);
   const current = done ? nextUp(all.map((l) => ({ ...l, chain: l.chain.map((c) => c.n) })), done)?.n ?? null : null;
   const stateOf = (l: MapLesson): NodeState =>
