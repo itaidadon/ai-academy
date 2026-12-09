@@ -1,5 +1,6 @@
-# Brief #33 part 1 (audit Dec 8): unit summary wording, scroll after "Next", header links on one line,
-# and a main landmark on the intro screens (axe). Both widths that matter for each.
+# Brief #33 (audit Dec 8). Part 1: unit summary wording, scroll after "Next", header links on one line, and a main
+# landmark on the intro screens (axe). Part 2: copy fixes (1.1 and 5.2 hook order, no promises in 1.8 / 4.2,
+# Home line) and the 6.1 Codex line.
 import os as _os  # paths: the repo this file sits in (REPO), screenshots in QA_SHOTS, Chrome in CHROME
 REPO = _os.environ.get("REPO", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 SHOTS_DIR = _os.environ.get("QA_SHOTS", "/tmp/qa-shots")
@@ -97,5 +98,50 @@ with sync_playwright() as p:
         skips = pg.evaluate("[...document.querySelectorAll('a[href^=\"#\"]')].filter(a => a.textContent.trim() === 'Skip to content' && getComputedStyle(a).display !== 'none').map(a => a.getAttribute('href'))")
         check(f"@{W} home after the age answer: main {mains}, skip link -> {skips}", mains == ["main"] and skips == ["#main"])
         ctx.close()
+    # Part 2 (copy): hook order in 1.1 and 5.2, no promises of units that don't exist, Home line, 6.1 Codex line
+    WORDS_BEFORE = """() => {
+      const art = document.querySelector('main article') || document.querySelector('main');
+      const ctl = [...art.querySelectorAll('button, input, textarea, select, [role=tab], [role=slider], [draggable=true]')].find(e => e.getClientRects().length);
+      const w = document.createTreeWalker(art, NodeFilter.SHOW_TEXT); let words = 0, n;
+      while ((n = w.nextNode())) {
+        if (ctl && (ctl.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING || ctl.contains(n))) break;
+        const el = n.parentElement; if (!el || !el.getClientRects().length || el.closest('.sr-only')) continue;
+        words += n.textContent.split(/\\s+/).filter(Boolean).length;
+      }
+      return [words, ctl ? (ctl.innerText || ctl.getAttribute('aria-label') || ctl.tagName).trim().slice(0, 40) : null];
+    }"""
+    for W, H in [(375, 812), (1280, 900)]:
+        ctx = b.new_context(viewport={"width": W, "height": H}); pg = ctx.new_page()
+        seed(pg, list(range(1, 14)) + [27, 28, 29])
+        pg.goto(B + f"/lessons/{L[1]['slug']}"); pg.wait_for_load_state("networkidle")
+        order = pg.evaluate("""() => { const p = [...document.querySelectorAll('main p')], a = p.find(x => x.textContent.startsWith('Every card below has wings')), z = p.find(x => x.textContent.startsWith('Found the cards that broke it?'));
+          const sort = [...document.querySelectorAll('main h2, main h3')].find(h => h.textContent.trim() === 'Test the rule');  // the sort's own heading
+          if (!a || !z || !sort) return [!!a, !!z, !!sort];
+          return [!!(a.compareDocumentPosition(sort) & Node.DOCUMENT_POSITION_FOLLOWING), !!(sort.compareDocumentPosition(z) & Node.DOCUMENT_POSITION_FOLLOWING)]; }""")
+        check(f"@{W} 1.1: the wings sort sits between 'Every card below…' and 'Found the cards that broke it?' {order}", order == [True, True])
+        sec = pg.get_by_text("Test the rule", exact=True).first
+        if sec.count(): sec.scroll_into_view_if_needed(); pg.wait_for_timeout(300); pg.screenshot(path=f"{SHOTS_DIR}/lesson-1.1-breaks-{W}.png")
+        pg.goto(B + f"/lessons/{L[14]['slug']}"); pg.wait_for_load_state("networkidle"); pg.wait_for_timeout(400)
+        pos = pg.evaluate("""() => { const t = document.querySelector('main').innerText, safety = t.indexOf('Safety box: read this once'), copy = [...document.querySelectorAll('main button')].find(b => /Copy prompt starter/.test(b.textContent)), tester = document.getElementById('scam-tester') || document.querySelector('[aria-labelledby=tester-title]');
+          const box = [...document.querySelectorAll('main blockquote')].find(b => /Safety box/.test(b.textContent));
+          const after = el => !!(el && box && (box.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
+          return [after(tester), after(copy), t.indexOf('How did the tester read those rules?') > t.indexOf('Run on training messages'), t.indexOf("Here's the prompt starter") > t.indexOf('How did the tester read those rules?')]; }""")
+        wb = pg.evaluate(WORDS_BEFORE)
+        print(f"INFO @{W} 5.2 words before the first control: {wb[0]} (first control: {wb[1]!r}; the audit counted 368 on a phone)")
+        check(f"@{W} 5.2: safety box before the tester and its Copy button; format, then prompt starter, after the Do steps {pos}", pos == [True, True, True, True])
+        check(f"@{W} 5.2: far fewer words before the first control ({wb[0]})", wb[0] < 150)
+        pg.screenshot(path=f"{SHOTS_DIR}/lesson-5.2-top-{W}.png")
+        ctx.close()
+    ctx = b.new_context(viewport={"width": 1280, "height": 900}); pg = ctx.new_page(); seed(pg, list(range(1, 34)))
+    txt = {}
+    for n in (8, 31, 21):
+        pg.goto(B + f"/lessons/{L[n]['slug']}"); pg.wait_for_load_state("networkidle")
+        pg.locator("details").evaluate_all("ds => ds.forEach(d => d.open = true)"); txt[n] = pg.locator("main").inner_text()
+    check("1.8: no promise of Unit 7 / Unit 8", "Unit 7" not in txt[8] and "Unit 8" not in txt[8] and "coming up" not in txt[8].lower() and "Same idea as the spam filter." in txt[8])
+    check("4.2: no 'Coming up' homework-planner bullet", "homework-planner" not in txt[31] and "Coming up" not in txt[31])
+    check("6.1: corrected Codex line", "The free plan includes it. It runs on a computer (Mac, Windows or Linux): as a desktop app, in a code editor, or in the terminal. You don't need it for this unit." in txt[21] and "Mac/Windows only" not in txt[21])
+    pg.goto(B + "/"); pg.wait_for_load_state("networkidle")
+    check("Home: progress-per-browser line", pg.get_by_text("Your progress is saved in this browser. Use the same browser on the same device to keep it.", exact=True).is_visible())
+    ctx.close()
     b.close()
 print(f"\n{sum(res)}/{len(res)} passed"); sys.exit(0 if all(res) else 1)
