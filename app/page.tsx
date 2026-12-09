@@ -48,6 +48,9 @@ export default function HomePage() {
           <p className="mt-3 text-lg text-muted-foreground">
             Short lessons that start with something to do, not a wall of text. {minMinutes} to {maxMinutes} minutes each.
           </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Your progress is saved in this browser. Use the same browser on the same device to keep it.
+          </p>
         </section>
         <UpNext course={upNext} mapHref="/course" />
         <StreakCard />

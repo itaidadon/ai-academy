@@ -133,8 +133,6 @@ If you tried every line, you saw that none gets every hour right.
 
 One sensor plus one line can't tell a shadow from nightfall. Good physical AI uses more than that. It might wait for several readings in a row, use more than one sensor, or learn from lots of examples of what "really dark" looks like.
 
-That last idea is coming up. In Unit 7, Light eye, you'll write your own rule for a light sensor. Then in Unit 8, Camera eye, you'll teach an on-screen robot to learn from examples, using your camera.
-
 **Same idea as the spam filter.** In lesson 1.4, one number (a spam score) met one line, and a rule decided. The night-light works the same way, and so will the "block at" number in the Scam message detector unit. What's different: the number comes from a sensor reading the real world, the light acts right away, and no person checks each decision. So when it's wrong, you see it and feel it: a light on at lunchtime, or a dark room at night.
 
 ## Go deeper

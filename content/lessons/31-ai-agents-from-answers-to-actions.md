@@ -124,4 +124,3 @@ To an agent, anything it reads can look like an instruction. That's one more rea
 - **A top risk.** OWASP, a group that tracks software security risks, lists prompt injection as the top risk for apps built on LLMs. ([OWASP](https://genai.owasp.org/llmrisk/llm01-prompt-injection/))
 - **Agents that use a computer.** Some AI tools can now control a web browser or a whole computer for you: clicking, typing and filling in forms. ([IEEE Spectrum](https://spectrum.ieee.org/ai-agents-computer-use))
 - **Why smallest access?** An agent that can only read your calendar can't send emails, even if a web page tricks it into trying.
-- **Coming up.** In a later unit, you'll design a homework-planner agent of your own.

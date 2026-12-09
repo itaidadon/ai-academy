@@ -46,9 +46,9 @@ tryIt:
       why: "One formula, always the same answer."
 
 
-# Second sort for "How it breaks". The current build reads only one tryIt,
-# so this sits under its own key until the Builder adds a sort at place: breaks.
-# Same shape as tryIt. Every card has wings; the rule says they all fly.
+# Second sort, in "How it breaks": it shows at the <!-- widget: breaksSort --> marker there, so the learner
+# sorts the cards before reading why the rule fails (Brief #33). Same shape as tryIt. Every card has wings;
+# the rule says they all fly.
 breaksSort:
   place: breaks
   title: "Test the rule"
@@ -142,7 +142,9 @@ Let's try writing a rule for a fuzzy job. Here's the rule:
 
 Every card below has wings, so the rule says they all fly. Sort each one by what's really true. Watch for the cards where the rule goes wrong.
 
-You could patch the rule: *"...unless it's a penguin, or an ostrich, or an emu..."* But the list never ends. **The real world has too many exceptions for simple rules.** That's why learning from examples exists.
+<!-- widget: breaksSort -->
+
+Found the cards that broke it? You could patch the rule: *"...unless it's a penguin, or an ostrich, or an emu..."* But the list never ends. **The real world has too many exceptions for simple rules.** That's why learning from examples exists.
 
 ## Go deeper
 

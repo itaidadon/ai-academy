@@ -45,16 +45,23 @@ quiz:
 
 Writing scam rules by hand is slow. So ask an AI assistant to write them. Then test them.
 
-The tester reads rules in one simple format: one rule per line, `phrase = points`.
-
-- Points go from **-5 to 5**. Higher means "more scammy". **Negative** points mean "this looks normal".
-- The tester adds up the points of every rule that matches a message. If the total reaches the **block at** number, the message is marked SCAM.
-- Matching ignores capital letters and looks for whole words. So `win` matches "WIN!" but not "winner".
-
 > **Safety box: read this once**
 > - Only paste **our made-up messages** into the AI. Never paste real messages you got from someone, or anyone's personal details.
 > - Never type your full name, address, school, phone number or passwords into the AI.
 > - **AI rules can be wrong.** That's the point of this unit: you'll test them before you trust them.
+
+<!-- widget: scamTester -->
+
+**Do:**
+
+1. Tap **Use a sample AI reply**. It's a real-looking reply to our prompt starter, which you'll see below. (You can try your own AI in the optional step further down.)
+2. Press **Run on training messages**.
+
+How did the tester read those rules? It uses one simple format: one rule per line, `phrase = points`.
+
+- Points go from **-5 to 5**. Higher means "more scammy". **Negative** points mean "this looks normal".
+- The tester adds up the points of every rule that matches a message. If the total reaches the **block at** number, the message is marked SCAM.
+- Matching ignores capital letters and looks for whole words. So `win` matches "WIN!" but not "winner".
 
 Here's the prompt starter the sample reply answered. It uses the four parts of a clear prompt from lesson 2.1: task, context, format, example. Notice the three blanks (`___`). You'll fill them in if you try the optional own-AI step below.
 
@@ -71,13 +78,6 @@ Example:
 gift card = 4
 see you at practice = -3
 ```
-
-<!-- widget: scamTester -->
-
-**Do:**
-
-1. Tap **Use a sample AI reply**. It's a real-looking reply to our prompt starter. (You can try your own AI in the optional step below.)
-2. Press **Run on training messages**.
 
 ## How it breaks
 
