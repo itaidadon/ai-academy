@@ -77,6 +77,11 @@ Think of a student who notices that the answer on every quiz is always "C". They
 
 A model can do exactly the same thing.
 
+<!-- audience: adult -->
+At work: a model that ranks job applicants could learn an easy clue, like which schools past hires went to, instead of what made them good at the job. That's a shortcut too.
+<!-- /audience -->
+
+
 ## How it breaks
 
 You just caught one. In your training cards, **every wolf stood in snow** and **every dog stood on grass**. Look at the cards from the model's side: the background is big, bright and different every time. It is the easiest clue there is.

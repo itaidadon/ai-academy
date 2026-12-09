@@ -96,6 +96,11 @@ Nobody planned that. Nobody wrote "keep small dogs out". It came from which exam
 
 You can hear this in real life too. Tests have found that some voice assistants understand some accents better than others.
 
+<!-- audience: adult -->
+At work: a resume screener trained mostly on one kind of past hire can mark down people who don't fit that pattern. Go deeper has a real case.
+<!-- /audience -->
+
+
 ## How it breaks
 
 Look at the "Right for..." lines in the widget. Before the fix, the door most likely did well on big dogs and raccoons. Small pets were a different story.

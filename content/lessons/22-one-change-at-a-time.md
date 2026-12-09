@@ -110,7 +110,11 @@ The fix: go back to your saved working copy, start again from there, and ask for
 
 ### OPTIONAL: build it for real (+15 min)
 
-**Needs a ChatGPT account,** with a parent's permission if under 18. **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
+**Needs a ChatGPT account.** **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
+
+<!-- audience: teen -->
+Under 18? You need a parent's permission for the account.
+<!-- /audience -->
 
 1. Open your poll from lesson 6.1. Copy its code into a notes file. Write "v1: one question works".
 2. Add 3 more questions, **one prompt each**. After each one, tap every button.

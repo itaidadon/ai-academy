@@ -115,6 +115,11 @@ Here's your habit. Treat AGI claims like the benchmark ads in lesson 2.3. Ask:
 2. What's the evidence?
 3. Who's saying it, and what do they gain?
 
+<!-- audience: adult -->
+At work, you'll meet AGI claims in sales pitches and in news about jobs. The same three questions apply. The third one matters most when someone is selling you a product.
+<!-- /audience -->
+
+
 ## How it breaks
 
 Being great at one test isn't the same as being general. Chess, an exam and an essay each show one skill. Only the imagined example, learning a brand-new job with no special training, fits what most definitions mean.

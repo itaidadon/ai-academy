@@ -72,9 +72,17 @@ quiz:
 
 Scammers really do swap numbers for letters to get past filters. Try it on your detectors.
 
+<!-- audience: teen -->
 > **Safety first**
 > - **Don't send the scam examples to anyone,** even as a joke. They're for training your filter only.
 > - **If you get a real message that looks like a scam:** don't click links, don't reply and don't send money or codes. Show a parent or another adult you trust.
+<!-- /audience -->
+
+<!-- audience: adult -->
+> **Safety first**
+> - **Don't send the scam examples to anyone,** even as a joke. They're for training your filter only.
+> - **If you get a real message that looks like a scam:** don't click links, don't reply and don't send money or codes. If it says it's from your bank or a company, contact them with a phone number or app you already trust, not the one in the message.
+<!-- /audience -->
 
 <!-- widget: scamTester -->
 
@@ -95,7 +103,11 @@ But did the fix help the whole detector, or just this one message? Fixes can hav
 
 ### OPTIONAL: use your own AI (+10 min)
 
-Needs an AI account, with a parent's permission if under 18. **No account?** Skip this. The sample reply did the same job, so carry on to the quiz.
+Needs an AI account. **No account?** Skip this. The sample reply did the same job, so carry on to the quiz.
+
+<!-- audience: teen -->
+Under 18? You need a parent's permission for the account.
+<!-- /audience -->
 
 1. Copy this prompt into your AI, in the same chat or a new one:
 

@@ -104,7 +104,11 @@ When you find a bug, describe it in three parts: **what you did, what you expect
 
 ### OPTIONAL: build it for real (+20 min)
 
-**Needs a ChatGPT account,** with a parent's permission if under 18. **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
+**Needs a ChatGPT account.** **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
+
+<!-- audience: teen -->
+Under 18? You need a parent's permission for the account.
+<!-- /audience -->
 
 1. Save a working copy of your poll first (lesson 6.2).
 2. Write a 5-step test list for your poll. Include one "stranger" step, like voting with no answer picked.

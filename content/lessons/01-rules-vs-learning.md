@@ -134,6 +134,11 @@ So which one should you use?
 - **Exact jobs** (adding a bill, converting km to miles): use a rule. It's simpler and always right.
 - **Fuzzy jobs** (spotting a cat, reading handwriting, guessing a song you'll like): learning from examples works much better.
 
+<!-- audience: adult -->
+At work: adding up an invoice or converting currency is an exact job, so a rule fits. Sorting support emails by topic, or flagging an odd expense claim, is fuzzy, so learning from examples usually works better.
+<!-- /audience -->
+
+
 ## How it breaks
 
 Let's try writing a rule for a fuzzy job. Here's the rule:

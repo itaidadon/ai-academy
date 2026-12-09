@@ -278,4 +278,12 @@ Final test runs: {finalRuns}.
 
 ## What's next
 
-If you get a real message that looks like a scam: don't click links, don't reply and don't send money or codes. Show a parent or another adult you trust.
+If you get a real message that looks like a scam: don't click links, don't reply and don't send money or codes.
+
+<!-- audience: teen -->
+Show it to a parent or another adult you trust.
+<!-- /audience -->
+
+<!-- audience: adult -->
+If it says it's from your bank or a company, contact them with a phone number or app you already trust, not the one in the message.
+<!-- /audience -->

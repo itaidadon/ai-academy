@@ -91,6 +91,11 @@ Think of a smoke alarm. Too sensitive, and it beeps at toast. Not sensitive enou
 
 Banks face the same trade-off. Too strict, and a fraud alert blocks your real card payment. Too relaxed, and a thief's payment goes through.
 
+<!-- audience: adult -->
+At work: a filter that blocks a client's real invoice email is a false alarm. One that lets through a fake "we've changed our bank details" email is a miss, and that one can cost real money.
+<!-- /audience -->
+
+
 ## How it breaks
 
 Below is the **Lazy filter**. Its line is stuck at the top, so it never blocks anything. Its inbox has 100 messages: 99 real, 1 scam. Check the banner, then find the scam.

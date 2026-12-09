@@ -129,7 +129,13 @@ Then **read the answer, check it, and ask a follow-up** if it's not right. AI ca
 
 In English, a token is often about three-quarters of a word. Other languages, and emoji, can split differently. Every assistant can only hold a limited number of tokens at once. So in a very long chat, it can lose track of early details. Keep prompts to what's needed, and start a fresh chat for each new task.
 
-Ideas to try: teens might ask for study quiz questions or a plan for a game night. Adults might ask for a draft email or a weekly meal plan. Leave out personal details either way.
+<!-- audience: teen -->
+Ideas to try: ask for study quiz questions, or a plan for a game night. Leave out personal details.
+<!-- /audience -->
+
+<!-- audience: adult -->
+Ideas to try: a first draft of an email to a client, a short summary of your meeting notes, or a weekly meal plan. Leave out personal and confidential details.
+<!-- /audience -->
 
 ## How it breaks
 
@@ -155,13 +161,23 @@ If you'd like to try a real assistant, here are some examples. Age rules come fr
 - Claude: 18+.
 - Grok: xAI lets people 13 and up use Grok, but 13- to 17-year-olds need a parent's permission. In this course, we only suggest Grok for learners 18 and over.
 
-Most have a free version with limits. We don't recommend one over another. Each one needs an account. Under 18? Ask a parent first.
+Most have a free version with limits. We don't recommend one over another. Each one needs an account.
 
-- **Under 18:** use ChatGPT or Gemini with a parent's permission, or have a parent or guardian set it up and use it with you.
+<!-- audience: teen -->
+**Under 18?** Ask a parent first. Use ChatGPT or Gemini with a parent's permission, or have a parent or guardian set it up and use it with you.
+<!-- /audience -->
+
 - **Age rules can change.** Check the tool's own sign-up page.
 - **Training settings:** look in the tool's settings to see whether your chats are used to train its models. Choose what you're comfortable with.
 - **Never paste** your full name, address, school, phone number, passwords, or other people's real messages or photos.
-- **School:** check your school's rules on using AI for homework. Use it to explain things, not to hand in its work as yours.
+
+<!-- audience: teen -->
+**School:** check your school's rules on using AI for homework. Use it to explain things, not to hand in its work as yours.
+<!-- /audience -->
+
+<!-- audience: adult -->
+**Work:** check your employer's rules before you use an AI tool for work. Don't paste in client details, private company documents or anything covered by a confidentiality agreement.
+<!-- /audience -->
 
 ### More about prompts
 

@@ -111,7 +111,11 @@ The fix isn't a longer prompt. It's a clearer one: what to build, for who, and w
 
 ### OPTIONAL: build it for real (+15 min)
 
-**Needs a ChatGPT account,** with a parent's permission if under 18. **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
+**Needs a ChatGPT account.** **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
+
+<!-- audience: teen -->
+Under 18? You need a parent's permission for the account.
+<!-- /audience -->
 
 1. Open ChatGPT on the website or the desktop app. Canvas may not work in the mobile app.
 2. Send your clear prompt from the sort, or write your own. Ask ChatGPT to build it in Canvas.
@@ -119,9 +123,12 @@ The fix isn't a longer prompt. It's a clearer one: what to build, for who, and w
 
 Before you start:
 
-- By default, OpenAI may use your chats to train its models. You can turn this off in **Settings → Data Controls**, or use a Temporary Chat. A linked parent may also be able to turn it off.
-- If a parent has set quiet hours, ChatGPT may stop working partway through. Save what you have.
+- By default, OpenAI may use your chats to train its models. You can turn this off in **Settings → Data Controls**, or use a Temporary Chat.
 - Never put your name, school or other personal details in the poll.
+
+<!-- audience: teen -->
+If a parent has linked their account to yours, they may also be able to turn off training. And if they've set quiet hours, ChatGPT may stop working partway through. Save what you have.
+<!-- /audience -->
 
 ## Go deeper
 

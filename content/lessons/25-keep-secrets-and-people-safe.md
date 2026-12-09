@@ -101,12 +101,20 @@ Before anyone else sees your poll, check two things: what's hidden in the page, 
 
 ### OPTIONAL: build it for real (+15 min)
 
-**Needs a ChatGPT account,** with a parent's permission if under 18. **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
+**Needs a ChatGPT account.** **No account?** Skip this. You've done the main exercise above, so carry on to the quiz.
+
+<!-- audience: teen -->
+Under 18? You need a parent's permission for the account.
+<!-- /audience -->
 
 1. Save a working copy of your poll first (lesson 6.2).
 2. If your poll has any free-text box, ask ChatGPT to remove it. Test that voting still works.
-3. Only if you did the Supabase stretch in lesson 6.3 (skipped it? skip this too): look through your code for keys. Only the public key should be there. If you find a secret key, remove it. Then the account owner cancels it and makes a new one in Supabase. Under 18, that's the parent who owns the account.
+3. Only if you did the Supabase stretch in lesson 6.3 (skipped it? skip this too): look through your code for keys. Only the public key should be there. If you find a secret key, remove it. Then the account owner cancels it and makes a new one in Supabase.
 4. Ask ChatGPT to add an "already voted on this browser" check. Test it: vote, then try to vote again.
+
+<!-- audience: teen -->
+Under 18? The account owner is the parent who made the Supabase account.
+<!-- /audience -->
 
 ## Go deeper
 
