@@ -4,6 +4,8 @@ minutes: 7
 order: 7
 requires: [6]
 summary: "Sounding sure is not the same as being right. Ask a chatbot a trick question and learn two habits for checking its answers."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "A dog naps in front of a night-light's sensor. What does the light do?"
 
 # Sort that opens the lesson: 3 bins, as in the spec.
 tryIt:

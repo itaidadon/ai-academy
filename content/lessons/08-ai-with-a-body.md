@@ -4,6 +4,8 @@ minutes: 8
 order: 8
 requires: []
 summary: "Physical AI senses the world, decides, then acts. Take apart a robot vacuum, then try to stop a night-light from being fooled."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "Ask an AI about Mercury. Planet or metal? Your prompt decides."
 
 # Sort that opens the lesson: 3 bins, as in the spec.
 tryIt:

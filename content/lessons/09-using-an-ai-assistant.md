@@ -4,6 +4,8 @@ minutes: 8
 order: 9
 requires: [6]
 summary: "Your prompt is all the AI gets. Learn the four parts of a clear prompt, see how the AI reads text as tokens, and set up an assistant safely."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "Why might an AI assistant not know last weekend's news?"
 
 # NOT YET BUILT: Next-Word Picker "Compare" mode. Data shape is documented in
 # the Writer's report. Two modes are used here:

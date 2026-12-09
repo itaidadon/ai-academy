@@ -6,6 +6,8 @@ unit: 3
 premium: true
 requires: [19]
 summary: "Your fix caught the sneaky message. Now test the whole detector, and find the side effect the fix caused."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "Next unit: build a small poll app by prompting ChatGPT. No code."
 
 tryIt:
   prompt: "You've built two detectors. Sort each sentence: is it about your AI rules, or the learned model?"

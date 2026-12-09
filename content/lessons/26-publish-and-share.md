@@ -6,6 +6,8 @@ unit: 4
 premium: true
 requires: [12, 25]
 summary: "Put your poll online with GitHub Pages, share it with one trusted person, and know how to take it down."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "You've finished the course. Come back any time to try a lesson again."
 
 tryIt:
   prompt: "Your poll is online. You send the link to one friend. Who can open it?"

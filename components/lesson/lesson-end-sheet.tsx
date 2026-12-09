@@ -14,6 +14,7 @@ import { localIsoDate, pointsFor, totalPoints, type Badge } from "@/lib/rewards"
 import { EMPTY_STREAK, STEADY_WEEK, viewStreak } from "@/lib/streak";
 import { unlockSheetLine, unlocksIn } from "@/lib/milestones";
 import { AvatarWithExtras, oneExtra } from "@/components/me/avatar-extras";
+import { currentAccess, showUpNext } from "@/lib/day2";
 import { useProfile } from "@/components/me/profile-client";
 
 type Word = { term: string; short: string };
@@ -27,6 +28,8 @@ export type LessonEndProps = {
   maxXp: number;
   /** The lesson has a Go deeper: offer "Go deeper first" (Itai, Dec 3). */
   deeper?: boolean;
+  /** Brief #35: one line about the next lesson in course order, and whether that lesson is premium. */
+  upNext?: { text: string; targetPremium: boolean } | null;
 };
 
 /**
@@ -34,7 +37,7 @@ export type LessonEndProps = {
  * progress) and the next step. Opens when the lesson's quiz is all right; a native <dialog>, so focus
  * stays inside, Escape closes it, and the page behind can't be used until it's closed.
  */
-export function LessonEndSheet({ lesson, words, wordLessons, unit, badges, next, maxXp, deeper = false }: LessonEndProps) {
+export function LessonEndSheet({ lesson, words, wordLessons, unit, badges, next, maxXp, deeper = false, upNext = null }: LessonEndProps) {
   const ref = React.useRef<HTMLDialogElement>(null);
   // What this lesson end earned: only events between the quiz's "start" and "end" signals count.
   const collecting = React.useRef<string[] | null>(null);
@@ -207,6 +210,14 @@ export function LessonEndSheet({ lesson, words, wordLessons, unit, badges, next,
       </div>
         {/* The next step stays in view; the content above scrolls if the screen is short. */}
         <div className="grid gap-2 border-t border-border p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+          {/* Brief #35: what's next, as a question (no pressure). Hidden after the beta if it points into a
+              premium unit the learner can't open (lib/day2.ts). */}
+          {upNext && showUpNext(upNext.targetPremium, currentAccess()) && (
+            <div data-up-next className="mb-1 rounded-md bg-brand-soft px-4 py-2.5">
+              <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-brand-ink">Up next</p>
+              <p className="mt-0.5">{upNext.text}</p>
+            </div>
+          )}
           {deeper && (
             // Placeholder wording (the Writer may adjust).
             <button

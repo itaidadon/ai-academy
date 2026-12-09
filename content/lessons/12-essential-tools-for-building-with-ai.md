@@ -4,6 +4,8 @@ minutes: 7
 order: 12
 requires: []
 summary: "An AI can write code, but an online app needs three more things: a repository, hosting and a database. Plus one rule about secrets."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "Be one tiny part of a neural network. It just adds up clues."
 
 # Sort that opens the lesson: 3 bins.
 tryIt:

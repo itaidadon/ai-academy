@@ -4,6 +4,8 @@ minutes: 7
 order: 28
 requires: [10]
 summary: "A neural network is billions of tiny sums. A GPU does thousands of them at the same time. That's why AI runs on chips first made for video games."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "What does the \"T\" in ChatGPT stand for?"
 
 # Unit 3 "Inside modern AI" (free). Label 3.2. Lesson 3.1 comes first in the unit, but
 # "requires" lists only units 1-2 (brief). Icons: only shopping-bill exists; the rest

@@ -4,6 +4,8 @@ minutes: 7
 order: 30
 requires: [6, 7]
 summary: "Some AI sorts things. Generative AI makes new text, pictures, sound and video. It's useful, and it can be used to fool people."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "A web page gives an AI agent an order. Should it obey?"
 
 # Unit 4 "AI in the world" (free). Label 4.1. Points back to 3.3 ("the G in GPT"),
 # but "requires" lists only units 1-2 (brief). Every example is harmless: no real people.

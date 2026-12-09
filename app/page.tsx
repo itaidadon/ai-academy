@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import type { CourseLesson } from "@/lib/progress";
 import { UpNext, type UpNextLesson } from "@/components/home/up-next";
 import { StreakCard } from "@/components/home/streak-card";
+import { CalendarReminder } from "@/components/day2/calendar-reminder";
 import { HomeGreeting } from "@/components/me/me-button";
 import { HomeTiles } from "@/components/home/home-tiles";
 import { LabCardAction } from "@/components/home/lab-card-action";
@@ -51,6 +52,7 @@ export default function HomePage() {
         </section>
         <UpNext course={upNext} mapHref="/course" />
         <StreakCard />
+        <CalendarReminder />
         <NewThisWeekBanner units={units.map((u) => ({ unit: u.position, title: u.title, releaseOn: u.releaseOn, href: `/course#unit-${u.unit}-title` }))} />
         {lab && labFirst && (
           <section aria-labelledby="lab-title" className="rounded-lg border-2 border-gold bg-card p-4 shadow-card sm:p-6">

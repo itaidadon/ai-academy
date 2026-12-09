@@ -4,6 +4,8 @@ minutes: 7
 order: 11
 requires: [4]
 summary: "Benchmarks, leaderboards and human votes compare AI models. Vote like a rater, then see how a perfect score can mean very little."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "Which one line, in the wrong place, can let strangers run up your bill?"
 
 # NOT YET BUILT: Next-Word Picker "Compare" mode, "vote" setting. Data shape is
 # documented in the Writer's report. Model A / Model B are made up (no brands).

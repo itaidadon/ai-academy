@@ -4,6 +4,8 @@ minutes: 7
 order: 3
 requires: [2]
 summary: "A model picks its own clues, and sometimes it picks the wrong one. Train a wolf-or-dog sorter and catch it cheating."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "A spam filter that blocks nothing can score 99%. How?"
 
 # Train & Test widget (Builder's schema). The background is a big, bright part
 # of each picture, so it gets a higher weight: an easy clue for the model to grab.

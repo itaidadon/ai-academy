@@ -4,6 +4,8 @@ minutes: 7
 order: 5
 requires: []
 summary: "If some groups are missing from the data, AI works worse for them. Train a pet door and see who gets locked out."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "Ask a chatbot for Australia's capital. Why might it say Sydney?"
 
 # Train & Test widget (Builder's schema, scripts/widgets.mjs).
 # 12 training cards: 8 big dogs, 1 small dog, 1 cat, 2 raccoons.

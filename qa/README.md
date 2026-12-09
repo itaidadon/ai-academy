@@ -53,6 +53,7 @@ needed, rewards or tester work. Nothing needs to be set by hand, and nothing is 
 | room | lesson 1.8 night-light room: layers by time, lamp follows the line, event holds and cards, reduced motion |
 | milestones | Brief #28 XP milestones: extras and titles, stored for good, Next line, toast and sheet, Me pickers, Clear and under-13 wipes |
 | me, theme, brand, open, polish, l12, l11_intro, lab, extras, qafix, fidelity, sweep | Me page, theme, branding, public pages, polish and QA fixes, Project Lab, every lesson's end sheet |
+| day2 | Brief #35: "Up next" on the lesson-end sheet (both themes), the home-screen tip on iPhone and Android emulation (once, after 1.1's sheet, never on desktop or in an installed app, reduced motion), the calendar .ics download (no request, one event tomorrow, no repeat) |
 | onboarding | first-visit intro (8 steps), swipe cards, Privacy "Back to the intro", Replay intro, age brackets, no-scroll / no-overlap check of screens 5-8 at 6 sizes |
 
 `homeline.py` is a helper the rewards and streak suites import.

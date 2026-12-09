@@ -6,6 +6,8 @@ unit: 4
 premium: true
 requires: [21]
 summary: "Grow your poll with small changes, check each one, and keep a working copy. See what one big prompt does."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "12 votes on your laptop, 0 on your phone. Where did they go?"
 
 tryIt:
   prompt: "Your one-question poll works. Sort each request: one small change, or too much at once?"

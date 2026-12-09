@@ -399,7 +399,7 @@ export function readWidgets(data, file, need) {
 // build stops and names it. Aliases accepted above are allowed here too.
 const L = (s) => new Set(s.split(/\s+/).filter(Boolean));
 const ALLOWED = {
-  lesson: L("title minutes order summary draft requires unit premium scamTester tryIt breaksSort quiz afterQuiz labSteps trainTest thresholdSlider nextWord nextWordCompare trainAndTest threshold nextWordPicker compare"),
+  lesson: L("title minutes order summary upNext draft requires unit premium scamTester tryIt breaksSort quiz afterQuiz labSteps trainTest thresholdSlider nextWord nextWordCompare trainAndTest threshold nextWordPicker compare"),
   sort: L("place title prompt bins items"),
   scamTester: L("place panel steps checklist catchUp"),
   catchUp: L("rules examples blockAt runTraining finalRuns learned checklist"),

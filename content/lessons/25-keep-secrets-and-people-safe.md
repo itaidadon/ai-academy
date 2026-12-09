@@ -6,6 +6,8 @@ unit: 4
 premium: true
 requires: [12, 24]
 summary: "Tell a public key from a secret key, and keep personal data out of your poll. See why one person can still vote 50 times."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "Put your poll online, and learn how to take it down again."
 
 tryIt:
   prompt: "You're about to share your poll. Sort each thing: safe to have in the page, or never?"

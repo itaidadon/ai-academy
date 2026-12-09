@@ -6,6 +6,8 @@ unit: 3
 premium: true
 requires: [1, 4]
 summary: "Sort a few made-up messages, then run a scam detector with no rules. Its score looks fine. It isn't."
+# The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
+upNext: "An AI writes your scam rules. They look sensible. Do they work?"
 
 tryIt:
   prompt: "Five made-up text messages. Sort each one: scam or normal?"
