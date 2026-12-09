@@ -7,9 +7,10 @@ import { marked } from "marked";
 import { contentFiles, root } from "./content-dirs.mjs";
 import { readQuiz } from "./quiz.mjs";
 import { readTester } from "./tester.mjs";
+import { audienceHtml } from "./audience.mjs";
 import { isReleased, pacificToday, readReleaseOn } from "./release.mjs";
 
-const UNIT_KEYS = new Set("unit position slug badge title lessons premium draft releaseOn blurb suggestedFirst words recap scamRuleTester done".split(" "));
+const UNIT_KEYS = new Set("unit position slug badge title lessons premium draft releaseOn blurb suggestedFirst words recap scamRuleTester done openForAdults".split(" "));
 const UNIT_SECTIONS = { "what you learned": "learned", "what you built": "built", "what's next": "next", "what’s next": "next" };
 /** Words the summary page fills in from the learner's device. */
 export const BUILT_WORDS = "lessonsDone lessonsTotal rulesRight rulesTotal rulesMissed rulesBlocked learnedRight learnedMissed learnedBlocked finalRuns".split(" ");
@@ -28,6 +29,9 @@ function readUnitFile(full, file, need) {
   need(typeof data.title === "string" && data.title, file, 'needs a "title"');
   need(data.premium === undefined || typeof data.premium === "boolean", file, '"premium" must be true or false');
   need(data.draft === undefined || typeof data.draft === "boolean", file, '"draft" must be true or false');
+  // openForAdults: true (Brief #34): adults (18+) can open this unit's lessons before the lessons they
+  // need; they see "Suggested first: ..." instead of a lock. Teens and unknown age keep the lock.
+  need(data.openForAdults === undefined || typeof data.openForAdults === "boolean", file, '"openForAdults" must be true or false');
   const releaseOn = readReleaseOn(data.releaseOn);
   need(releaseOn !== undefined, file, '"releaseOn" must be a date like 2026-12-08 (year-month-day, Pacific time)');
   const range = data.lessons;
@@ -56,7 +60,8 @@ function readUnitFile(full, file, need) {
     else need(!line.trim(), file, `text before the first "## " heading isn't shown: "${line.trim().slice(0, 40)}"`);
   }
   for (const w of md.built.matchAll(/\{(\w+)\}/g)) need(BUILT_WORDS.includes(w[1]), file, `"{${w[1]}}" isn't a number the app knows. Use one of: ${BUILT_WORDS.map((x) => `{${x}}`).join(" ")}`);
-  const html = (s) => (s.trim() ? marked.parse(s.trim()) : "");
+  // Audience markers (Brief #34) work here too: <!-- audience: teen --> ... <!-- /audience -->.
+  const html = (s) => audienceHtml(s, file, need, (m) => marked.parse(m));
   return {
     unit: data.unit,
     position,
@@ -66,6 +71,7 @@ function readUnitFile(full, file, need) {
     premium: data.premium === true,
     // draft: true hides the unit and its lessons from the home page and Next; addresses still work (QA).
     draft: data.draft === true,
+    openForAdults: data.openForAdults === true,
     // releaseOn: the unit stays out of the build until this date (Pacific time). See release.mjs.
     releaseOn: releaseOn ?? null,
     blurb: String(data.blurb ?? ""),
@@ -199,6 +205,7 @@ export function buildUnits(lessons, need) {
         title: u.title,
         releaseOn: u.releaseOn,
         premium: u.premium,
+        openForAdults: u.openForAdults,
         blurb: u.blurb,
         suggestedFirst: u.suggestedFirst,
         lessons: mine.map((l) => l.order),

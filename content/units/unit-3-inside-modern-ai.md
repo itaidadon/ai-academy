@@ -7,6 +7,8 @@ position: 3
 slug: inside-modern-ai
 badge: "AI insider"   # confirmed by Itai, Dec 2 1:39pm
 title: "Inside modern AI"
+# Brief #34 (Itai, Dec 8 4:33pm): adults can open these lessons early; they see "Suggested first" instead of a lock.
+openForAdults: true
 lessons: [27, 29]
 blurb: "What's inside today's AI: neural networks, the chips they run on, and the transformer that lets an LLM read."
 words:

@@ -14,6 +14,7 @@ import { loadDiagram, loadSvg } from "./svg.mjs";
 import { buildUnits, draftUnitNumbers, hiddenLessons, unreleased } from "./units.mjs";
 import { buildGlossary } from "./glossary.mjs";
 import { buildAbout } from "./about.mjs";
+import { audienceHtml, audienceLine, checkFrontmatter, liftListItems } from "./audience.mjs";
 import { contentFiles, root, useFixtures } from "./content-dirs.mjs";
 
 const outFile = path.join(root, "lib", "lessons.generated.json");
@@ -89,11 +90,24 @@ function splitSections(body, file, ids) {
   const out = { intro: "", coreIdea: "", howItBreaks: "", afterQuiz: "", goDeeper: "" };
   const placed = {};
   let current = "intro";
+  // Audience blocks (Brief #34, scripts/audience.mjs): one block can't cross a "## " heading or hold a widget.
+  const aud = { open: null, line: "" };
   for (const line of body.split("\n")) {
     const m = line.match(/^##\s+(.+?)\s*$/);
-    if (m && SECTIONS[m[1].toLowerCase()]) { current = SECTIONS[m[1].toLowerCase()]; continue; }
+    if (m && SECTIONS[m[1].toLowerCase()]) {
+      need(!aud.open, file, `"${aud.line}" isn't closed before "## ${m[1]}". Add a <!-- /audience --> line before the heading`);
+      aud.open = null;
+      current = SECTIONS[m[1].toLowerCase()];
+      continue;
+    }
+    const a = audienceLine(line, aud, file, need);
+    if (a.kind !== "line") {
+      out[current] += a.html;
+      continue;
+    }
     const w = line.match(MARKER);
     if (w) {
+      need(!aud.open, file, `"${line.trim()}" is inside an audience block ("${aud.line}"). Put widgets outside audience blocks`);
       const id = SORT_IDS[w[1]] ?? `${w[1]}-${w[2] ?? 1}`;
       if (need(ids.has(id), file, `"${line.trim()}" doesn't match any widget in this lesson (it has: ${[...ids].map(markerName).join(", ") || "none"})`)) {
         need(!placed[id], file, `"${line.trim()}" is used twice`);
@@ -112,12 +126,13 @@ function splitSections(body, file, ids) {
       continue;
     }
     if (/<!--\s*widget/i.test(line)) need(false, file, `"${line.trim()}" looks like a widget marker but isn't written right. Use <!-- widget: thresholdSlider --> (on its own line)`);
-    out[current] += line + "\n";
+    out[current] += a.html + "\n";
   }
+  need(!aud.open, file, `"${aud.line}" is never closed. Add a <!-- /audience --> line after the text`);
   for (const k of Object.keys(out)) {
     const parts = out[k].split(/\u0000([^\u0000]+)\u0000/);
     // parts alternate: markdown, id, markdown, id, ...
-    out[k] = parts.map((p, i) => (i % 2 ? placedTag(p) : p.trim() ? marked.parse(p.trim()) : "")).join("");
+    out[k] = parts.map((p, i) => (i % 2 ? placedTag(p) : p.trim() ? liftListItems(marked.parse(p.trim())) : "")).join("");
   }
   return { sections: out, placed };
 }
@@ -129,6 +144,7 @@ for (const { file, full } of contentFiles("lessons")) {
   const { data, content } = matter(fs.readFileSync(full, "utf8"));
   const slug = file.replace(/\.md$/, "");
   checkUnknownKeys(data, file, need);
+  checkFrontmatter(data, file, need);
   need(typeof data.title === "string" && data.title, file, 'needs a "title"');
   need(Number.isFinite(data.minutes), file, 'needs "minutes" (a number)');
   need(Number.isFinite(data.order), file, 'needs "order" (a number)');
@@ -206,7 +222,7 @@ for (const { file, full } of contentFiles("lessons")) {
   const ids = new Set([...widgets.map((w) => w.id), ...(tryIt ? ["sort-try"] : []), ...(breaksSort ? ["sort-breaks"] : [])]);
   const { sections, placed } = splitSections(content, file, ids);
   placeDiagrams(data.order, sections, file);
-  const afterQuizParts = [data.afterQuiz ? marked.parse(String(data.afterQuiz).trim()) : "", sections.afterQuiz].filter(Boolean);
+  const afterQuizParts = [data.afterQuiz ? audienceHtml(data.afterQuiz, `${file} (afterQuiz)`, need, (m) => marked.parse(m)) : "", sections.afterQuiz].filter(Boolean);
   sections.afterQuiz = afterQuizParts.join("\n");
 
   // requires: [lesson numbers] this lesson needs first. Checked against the other lessons below.
@@ -293,6 +309,9 @@ if (problems.length) {
 lessons.sort((a, b) => (a.seq ?? Infinity) - (b.seq ?? Infinity) || a.order - b.order);
 fs.writeFileSync(outFile, JSON.stringify(lessons, null, 2));
 fs.writeFileSync(unitsFile, JSON.stringify(units, null, 2));
+// Lessons adults can open before the lessons they need (units with "openForAdults: true"), for the
+// browser's lock checks. Small on purpose: the lock components load it on every page (lib/adult-open.ts).
+fs.writeFileSync(path.join(root, "lib", "adult-open.generated.json"), JSON.stringify({ lessons: units.filter((u) => u.openForAdults).flatMap((u) => u.lessons) }, null, 2));
 fs.writeFileSync(glossaryFile, JSON.stringify(glossary, null, 2));
 // Test builds only (content-fixtures on): lets the app show test-only placeholders, e.g. the feedback form link.
 fs.writeFileSync(path.join(root, "lib", "build-info.generated.json"), JSON.stringify({ fixtures: useFixtures }, null, 2));

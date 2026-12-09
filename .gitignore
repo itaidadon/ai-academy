@@ -35,3 +35,4 @@ lib/projects.generated.json
 content-fixtures/
 lib/build-info.generated.json
 __pycache__/
+lib/adult-open.generated.json

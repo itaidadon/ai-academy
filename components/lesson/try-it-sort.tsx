@@ -9,6 +9,7 @@ import { prefersLessMotion } from "@/lib/motion";
 import { shuffledNotInOrder } from "@/lib/quiz";
 import { useClientOnce } from "@/lib/use-client-once";
 import { cn } from "@/lib/utils";
+import { AudienceText } from "@/components/audience/audience-text";
 
 /**
  * "Try it" / "Break it" sorting game (Brief #22): illustrated cards and buckets.
@@ -240,7 +241,7 @@ export function TryItSort({ tryIt, place = "try" }: { tryIt: TryIt; place?: "try
         <HeadIcon aria-hidden="true" className={cn("size-5", place === "try" ? "text-primary" : "text-retry")} />
         <h2 id={titleId} className="text-[21px] font-bold leading-7">{title}</h2>
       </div>
-      <p className="mt-2 max-w-[var(--measure)]">{tryIt.prompt}</p>
+      <p className="mt-2 max-w-[var(--measure)]"><AudienceText text={tryIt.prompt} /></p>
 
       <div className="mt-4 flex items-center gap-3">
         <Progress value={(sorted / total) * 100} label="Cards sorted" />

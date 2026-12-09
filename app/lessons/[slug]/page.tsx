@@ -8,7 +8,7 @@ import { TryItSort } from "@/components/lesson/try-it-sort";
 import { Quiz } from "@/components/lesson/quiz";
 import { LessonWidget } from "@/components/lesson/widgets/lesson-widget";
 import { Badge } from "@/components/ui/badge";
-import { DoneBanner, LockGate, NextNav, OnlyWhenOpen } from "@/components/progress/lock";
+import { DoneBanner, LockGate, NextNav, OnlyWhenOpen, SuggestedFirst } from "@/components/progress/lock";
 import { chainFor, nextAfter } from "@/lib/locks";
 import { getUnit, getUnits, rewardUnits } from "@/lib/units";
 import { LessonTester } from "@/components/lesson/lesson-tester";
@@ -80,6 +80,8 @@ export default async function LessonPage({ params }: Props) {
   const inPlace = (place: "try" | "breaks") => blocks(place).filter((b) => !lesson.placed[b.key]);
 
   const chain = chainFor(lesson.requires);
+  // Adults can open units 3 and 4 early (Brief #34): the note lists this lesson's own needed lessons, in course order.
+  const direct = chain.filter((c) => lesson.requires.includes(c.n)).map(({ n, label }) => ({ n, label }));
   // Drafts (test pages) aren't part of the lesson order, so they get no "Next" button.
   const next = lesson.draft ? null : nextAfter(lesson.order);
   // Lesson-end sheet: this lesson's vault words, its unit's badge progress, and the next step.
@@ -190,9 +192,10 @@ export default async function LessonPage({ params }: Props) {
         )}
         <h1 className="mt-1 text-[28px] font-extrabold leading-9 sm:text-3xl">{lesson.title}</h1>
         <DoneBanner lesson={lesson.order} className="mt-3" />
+        {direct.length > 0 && <SuggestedFirst lesson={lesson.order} direct={direct} className="mt-3" />}
         {lesson.intro &&
           (chain.length > 0 ? (
-            <OnlyWhenOpen chain={chain.map((c) => c.n)}>
+            <OnlyWhenOpen chain={chain.map((c) => c.n)} lesson={lesson.order}>
               <div className="mt-3"><Markdown widgets={placedNodes} html={lesson.intro} /></div>
             </OnlyWhenOpen>
           ) : (
@@ -201,7 +204,7 @@ export default async function LessonPage({ params }: Props) {
       </header>
 
       {chain.length > 0 ? (
-        <LockGate chain={chain} kind="lesson">
+        <LockGate chain={chain} kind="lesson" lesson={lesson.order}>
           {content}
         </LockGate>
       ) : (

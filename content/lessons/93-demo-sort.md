@@ -8,7 +8,7 @@ summary: "Test page for tryIt and breaksSort with more than 2 groups."
 
 tryIt:
   title: "Sense, decide or act?"
-  prompt: "Sort each robot vacuum part."
+  prompt: "Sort each robot vacuum part. <!-- audience: teen -->(Teen sample: think of the one in your kitchen.)<!-- /audience --><!-- audience: adult -->(Adult sample: think of the one in your office.)<!-- /audience -->"
   bins:
     sense: "Sense"
     decide: "Decide"
@@ -38,9 +38,21 @@ breaksSort:
 
 Test page for sorts with more than two groups.
 
+<!-- audience: teen -->
+Teen sample block (Brief #34): shown to 13 to 17 and to anyone with no age set.
+<!-- /audience -->
+
+<!-- audience: adult -->
+Adult sample block (Brief #34): shown to 18 to 24, 25 or older, and the old "18+".
+<!-- /audience -->
+
 ## How it breaks
 
 The four-group sort below is a `breaksSort`.
+
+- Everyone sees this item.
+- <!-- audience: teen -->Teen sample list item.<!-- /audience -->
+- <!-- audience: adult -->Adult sample list item.<!-- /audience -->
 
 ## After the quiz
 

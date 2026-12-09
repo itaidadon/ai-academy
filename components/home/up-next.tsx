@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight, BookOpen, Clock, Route } from "lucide-react";
-import { useDoneLessons } from "@/lib/progress-client";
+import { useLockView } from "@/lib/audience-client";
 import { nextUp, type CourseLesson } from "@/lib/progress";
 import { Progress } from "@/components/ui/progress";
 
@@ -18,10 +18,12 @@ const primary =
  * done, it points to the Word vault.
  */
 export function UpNext({ course, mapHref }: { course: UpNextLesson[]; mapHref: string }) {
-  const done = useDoneLessons();
+  // Same lock rule as the lessons: adults open units 3 and 4 early (Brief #34).
+  const view = useLockView();
+  const done = view?.done ?? null;
   const total = course.length;
   const count = done ? course.filter((l) => done.includes(l.n)).length : 0;
-  const next = done ? (nextUp(course, done) as UpNextLesson | null) : null;
+  const next = view ? (nextUp(course.map((l) => ({ ...l, chain: view.chainOf(l.n, l.chain) })), view.done) as UpNextLesson | null) : null;
   const started = !!done && course.some((l) => done.includes(l.n));
   const allDone = !!done && total > 0 && count === total;
 

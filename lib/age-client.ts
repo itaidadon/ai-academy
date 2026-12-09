@@ -3,6 +3,7 @@
 import * as React from "react";
 import { AGE_KEY, clearAppData, forgetAge, forgetEverything, readSavedAge, saveAge, type AgeDecision, type SavedAge } from "./age-gate";
 import { entryView, hasOtherAppData, type EntryView } from "./onboarding";
+import { audienceOf } from "./audience";
 
 export type AgeStatus = "unknown" | "ask" | SavedAge;
 
@@ -17,8 +18,25 @@ function dropDeviceViewSettings() {
   delete d.motion;
 }
 
+/**
+ * Keeps <html data-reader="adult"> in step with the saved age (Brief #34), so audience text switches
+ * at once after "Change" on Me, "Clear my progress" or another tab. The first value is set in <head>.
+ */
+function applyReader() {
+  try {
+    const d = document.documentElement.dataset;
+    if (audienceOf(readSavedAge(storage())) === "adult") d.reader = "adult";
+    else delete d.reader;
+  } catch {
+    /* no document */
+  }
+}
+
 const listeners = new Set<() => void>();
-const notify = () => listeners.forEach((l) => l());
+const notify = () => {
+  applyReader();
+  listeners.forEach((l) => l());
+};
 
 function storage(): Storage | null {
   try {
@@ -40,7 +58,10 @@ function subscribe(l: () => void) {
   listeners.add(l);
   // Another tab changed or cleared it.
   const onStorage = (e: StorageEvent) => {
-    if (e.key === null || e.key === AGE_KEY) l();
+    if (e.key === null || e.key === AGE_KEY) {
+      applyReader();
+      l();
+    }
   };
   window.addEventListener("storage", onStorage);
   return () => {
