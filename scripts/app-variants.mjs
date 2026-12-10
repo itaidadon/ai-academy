@@ -125,6 +125,60 @@ export const APP_MARKERS = [
   { what: "app copy (Home)", where: "index.html", text: "Your progress is saved in the app, on this phone." },
 ];
 
+/**
+ * QA L-A2: per-page markers, so losing ONE app version is caught too. Words from lib/app-strings.ts can't prove much
+ * in scripts (the whole word list ships in any script that uses one of them), so each marker is either
+ * - "html": words rendered into that page's built HTML, or
+ * - "scripts": code that only the app version has (a data attribute, or reading its own app words such as
+ *   `T.clearDone.app`), looked for in the scripts that page loads.
+ */
+export const PAGE_MARKERS = [
+  { page: "me.html", in: "html", what: "Me page app version (data list)", text: "Your reminder choices" },
+  { page: "me.html", in: "scripts", what: "Me page app version (reminders switch)", text: "data-me-reminders" },
+  { page: "me.html", in: "scripts", what: "Clear button app version (on Me)", text: ".clearDone.app" },
+  { page: "privacy.html", in: "scripts", what: "Clear button app version (on Privacy)", text: ".clearDone.app" },
+  { page: "lab/build-with-chatgpt.html", in: "html", what: "Project Lab app version (label)", text: "Open ChatGPT in Safari" },
+  { page: "lab/build-with-chatgpt.html", in: "scripts", what: "Project Lab app version (code)", text: ".chatgptLabel.app" },
+  { page: "projects/p1-scam-message-detector.html", in: "scripts", what: "Scam Tester app version", text: ".scamSaved.app" },
+  { page: "index.html", in: "scripts", what: "app-only file (Home's Remind me tomorrow)", text: "data-remind-tomorrow" },
+];
+
+/** A page's HTML, or the scripts it loads (its <script src> list). null if the page is missing. */
+function pageText(outDir, page, part) {
+  const f = path.join(outDir, page);
+  if (!fs.existsSync(f)) return null;
+  const html = fs.readFileSync(f, "utf8");
+  if (part === "html") return html;
+  return [...new Set([...html.matchAll(/\/_next\/static\/[^"'\s]+?\.js/g)].map((m) => m[0]))]
+    .map((src) => path.join(outDir, src))
+    .filter((p) => fs.existsSync(p))
+    .map((p) => fs.readFileSync(p, "utf8"))
+    .join("\n");
+}
+
+/**
+ * QA L-A2: the app versions replace imports written "@/components/…" only. Any other way of importing one of the 4
+ * shared components (a relative path such as "./clear-device-button") would quietly get the website version.
+ * Returns "file: specifier" for each such import in app/, components/ and lib/ (empty = none).
+ */
+export function strayImports(root) {
+  const names = VARIANTS.map((v) => path.basename(v.file, ".tsx"));
+  const keys = new Set(VARIANTS.map((v) => `@/${v.file.replace(/\.tsx$/, "")}`));
+  const out = [];
+  for (const dir of ["app", "components", "lib"]) {
+    for (const rel of fs.readdirSync(path.join(root, dir), { recursive: true })) {
+      const f = String(rel);
+      if (!/\.(ts|tsx|mjs|js)$/.test(f) || f.endsWith(".app-variant.tsx")) continue;
+      const src = fs.readFileSync(path.join(root, dir, f), "utf8");
+      for (const m of src.matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g)) {
+        const spec = m[1];
+        if (names.some((n) => spec === n || spec.endsWith(`/${n}`) || spec.endsWith(`/${n}.tsx`)) && !keys.has(spec)) out.push(`${dir}/${f}: ${spec}`);
+      }
+    }
+  }
+  return out;
+}
+
 /** Returns the markers missing from an app build's out/ folder (empty = all there). */
 export function missingMarkers(outDir) {
   const chunks = path.join(outDir, "_next", "static", "chunks");
@@ -133,5 +187,10 @@ export function missingMarkers(outDir) {
     : "";
   const indexPath = path.join(outDir, "index.html");
   const index = fs.existsSync(indexPath) ? fs.readFileSync(indexPath, "utf8") : "";
-  return APP_MARKERS.filter((m) => !(m.where === "js" ? js : index).includes(m.text));
+  const missing = APP_MARKERS.filter((m) => !(m.where === "js" ? js : index).includes(m.text));
+  for (const m of PAGE_MARKERS) {
+    const t = pageText(outDir, m.page, m.in);
+    if (t === null || !t.includes(m.text)) missing.push({ what: m.what, where: `${m.page} ${m.in === "html" ? "(HTML)" : "(its scripts)"}`, text: m.text });
+  }
+  return missing;
 }

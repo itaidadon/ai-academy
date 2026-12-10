@@ -2,6 +2,9 @@
 // phone-only helpers (lib/native.ts) and the app's config files (capacitor.config.ts, ios/).
 // Run: node --experimental-strip-types scripts/tests/reminders.test.ts
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   EMPTY_REMINDERS,
   ID_DAY2,
@@ -27,7 +30,7 @@ import {
 import { APP_COPY, APP_HTML_TEXT, APP_PAGE_TEXT, NOTIFICATION_BODY_MAX, NOTIFICATION_TITLE_MAX, appHtml } from "../../lib/app-strings.ts";
 import { APP_TEXT_CSS } from "../../lib/app-build.ts";
 // @ts-expect-error plain .mjs build helper, no types
-import { APP_MARKERS, VARIANTS, appAliases, makeVariant, missingMarkers } from "../app-variants.mjs";
+import { APP_MARKERS, PAGE_MARKERS, VARIANTS, appAliases, makeVariant, missingMarkers, strayImports } from "../app-variants.mjs";
 import { PRODUCT_NAME } from "../../lib/brand.ts";
 import { APP_PREFIX } from "../../lib/age-gate.ts";
 import { coldLoadScript, isExternalHref, safeColdRoute } from "../../lib/native.ts";
@@ -192,7 +195,22 @@ for (const [f, keys] of Object.entries(webIn)) {
 // L-A: build:app's after-build markers
 const copyNow = JSON.stringify([APP_COPY, APP_PAGE_TEXT]);
 for (const m of APP_MARKERS as { what: string; text: string }[]) if (m.what.startsWith("app copy") || m.what.includes("text")) eq(`build:app marker "${m.text}" is current app text`, copyNow.includes(m.text), true);
-eq("build:app markers: an empty folder misses every marker", missingMarkers("/nonexistent-out").length, APP_MARKERS.length);
+eq("build:app markers: an empty folder misses every marker", missingMarkers("/nonexistent-out").length, APP_MARKERS.length + PAGE_MARKERS.length);
+// QA L-A2: per-page markers are current app text; no shared component is imported a way the app build can't swap
+const variantCode = JSON.stringify(VARIANTS);
+const appOnlySrc = ["components/native/reminders-section.tsx", "components/native/remind-tomorrow.tsx"].map(read).join("\n");
+for (const m of PAGE_MARKERS as { in: string; what: string; text: string }[]) {
+  if (m.in === "html") eq(`page marker "${m.text}" (${m.what}) is current app text`, copyNow.includes(m.text), true);
+  else eq(`page marker "${m.text}" (${m.what}) is in the app-only code`, variantCode.includes(m.text.replace(/^\./, "T.")) || appOnlySrc.includes(m.text), true);
+}
+eq("no stray (non-@/) imports of the 4 shared components in app/, components/, lib/", strayImports(fileURLToPath(new URL("../..", import.meta.url))), []);
+{
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stray-"));
+  for (const d of ["app", "components/x", "lib"]) fs.mkdirSync(path.join(tmp, d), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "components/x/a.tsx"), 'import { ClearDeviceButton } from "../age/clear-device-button";\nimport { MePage } from "@/components/me/me-page";\n');
+  eq("a relative import of a shared component is caught (the @/ one is fine)", strayImports(tmp), ["components/x/a.tsx: ../age/clear-device-button"]);
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
 const cfg = read("next.config.ts");
 const aliasBlock = cfg.slice(cfg.indexOf("const APP_ALIASES"), cfg.indexOf("};", cfg.indexOf("const APP_ALIASES")));
 const aliases = Object.fromEntries([...aliasBlock.matchAll(/"([^"]+)":\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]));

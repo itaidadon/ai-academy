@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { missingMarkers, removeVariants, writeVariants } from "./app-variants.mjs";
+import { missingMarkers, removeVariants, strayImports, writeVariants } from "./app-variants.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const mw = path.join(root, "middleware.ts");
@@ -34,6 +34,16 @@ for (const sig of ["SIGINT", "SIGTERM"]) {
   });
 }
 
+// QA L-A2: the 4 app versions only replace "@/components/…" imports; stop on any other way of importing them.
+const stray = strayImports(root);
+if (stray.length) {
+  console.error(
+    "\nSTOP: these files import a shared component in a way the app build can't swap for its app version:\n" +
+      stray.map((x) => `  - ${x}`).join("\n") +
+      '\nWrite the import as "@/components/…" (as everywhere else), then build again.\n'
+  );
+  process.exit(1);
+}
 let status = 1;
 try {
   if (hadMw) fs.renameSync(mw, aside);
@@ -52,7 +62,7 @@ try {
       if (missing.length) {
         console.error(
           "\nSTOP: this app build is missing app-only parts, so it would act like the website:\n" +
-            missing.map((m) => `  - ${m.what}: [${m.text}] not found in out/${m.where === "js" ? "_next/static/chunks/*.js" : "index.html"}`).join("\n") +
+            missing.map((m) => `  - ${m.what}: [${m.text}] not found in out/${m.where === "js" ? "_next/static/chunks/*.js" : m.where === "index.html" ? "index.html" : m.where}`).join("\n") +
             "\nDon't sync or upload it. Send this message to the Lead.\n"
         );
         status = 1;
