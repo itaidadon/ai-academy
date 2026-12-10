@@ -10,6 +10,7 @@ import { MILESTONES, extraUnlocked, isWorn, shownWear, titleHint, titleName, tit
 import { saveProfile, setMotionReduced, useMotionReduced, useProfile } from "@/components/me/profile-client";
 import { ThemePicker } from "@/components/theme/theme-switch";
 import { ClearDeviceButton } from "@/components/age/clear-device-button";
+import { RemindersSection } from "@/components/native/reminders-section";
 import { ProgressRing } from "@/components/rewards/progress-ring";
 import { Flame2 } from "@/components/rewards/flame";
 import { ageLabel } from "@/lib/age-gate";
@@ -64,6 +65,9 @@ export function MePage({ badgeIds, maxXp, vaultLessons }: { badgeIds: string[]; 
             <ThemePicker />
             <MotionSwitch />
           </section>
+
+          {/* iPhone app only (Brief #36): the "Lesson reminders" switch. Renders nothing on the website. */}
+          <RemindersSection card={card} h2={h2} />
         </div>
 
         <div className="flex flex-col gap-5">

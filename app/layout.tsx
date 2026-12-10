@@ -7,6 +7,9 @@ import { AgeGate } from "@/components/age/age-gate";
 import { FooterAge } from "@/components/age/footer-age";
 import { RewardsHost } from "@/components/rewards/rewards-host";
 import { HomeScreenTip } from "@/components/day2/home-screen-tip";
+import { NativeHost } from "@/components/native/native-host";
+import { NudgeCard } from "@/components/native/nudge-card";
+import { APP_BUILD, coldLoadScript } from "@/lib/native";
 import { rewardUnits } from "@/lib/units";
 import { allBadges } from "@/lib/rewards";
 import { ageHeadScript } from "@/lib/age-gate";
@@ -59,6 +62,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     // (audit Dec 8: after "Next" on a phone the title ended under the header).
     <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
+        {/* iPhone app build only (Brief #36): a deep address loaded cold goes to Home first (lib/native.ts). */}
+        {APP_BUILD && <script dangerouslySetInnerHTML={{ __html: coldLoadScript() }} />}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: courseNavScript }} />
         <script dangerouslySetInnerHTML={{ __html: motionScript }} />
@@ -83,6 +88,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <AgeGate firstLesson={firstLesson} />
         <RewardsHost units={units} badges={allBadges(units)} />
         <HomeScreenTip firstLesson={l1.order} />
+        {/* iPhone app build only (Brief #36): storage sync, reminders, Safari links, and the "Want a nudge?" card. */}
+        {APP_BUILD && <NativeHost />}
+        {APP_BUILD && <NudgeCard firstLesson={l1.order} />}
         <div id="site-content">
           <main id="main" className="mx-auto max-w-5xl px-[var(--space-page)] pb-16 pt-6 sm:px-8 sm:pt-10">
             {children}
