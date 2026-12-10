@@ -3,13 +3,15 @@
 // Brief #36: everything the iPhone app does in the background. Renders nothing. Does nothing on the website
 // (isNativeApp() is false there, and in the web build it is false before any phone code loads).
 // 1. Storage: Preferences is the main copy; localStorage is kept in step (rules: lib/storage-sync.ts).
-// 2. Reminders: set again on every app open, return to the app and finished lesson; all cancelled by "Clear".
+// 2. Reminders: set again on every app open, return to the app and finished lesson; all cancelled by "Clear", an
+//    under-13 answer, or the saved age going away ("Change" on the age answer); set again when a 13+ age is saved.
 // 3. A tap on a reminder opens the Course page (Home if that fails).
 // 4. A deep address loaded "cold" (see coldLoadScript in lib/native.ts) is opened by the router from Home.
 // 5. Links to other sites open in Safari, not inside the app.
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { CLEARED_EVENT } from "@/lib/age-client";
+import { AGE_KEY } from "@/lib/age-gate";
 import { LESSON_DONE_EVENT } from "@/lib/progress-client";
 import { COLD_ROUTE_KEY, isExternalHref, isNativeApp, safeColdRoute } from "@/lib/native";
 import { cancelAll, reschedule } from "@/lib/reminders-client";
@@ -51,6 +53,15 @@ const apply = (o: Op) => {
 };
 const enqueue = (o: Op) => (ready ? apply(o) : buffer.push(o));
 
+// QA #36 L6: no saved 13+ age means no reminders. "Change" on the age answer removes the saved age (and an under-13
+// answer clears everything): cancel at once, so nothing arrives if the learner leaves without answering again.
+// A new 13+ answer sets them again by the usual rules. Only after start-up (the restore writes the age back itself).
+const onAgeChange = (o: Op) => {
+  if (!ready || o.k !== AGE_KEY) return;
+  if (o.op === "remove") void cancelAll();
+  else void reschedule();
+};
+
 let patched = false;
 function patchLocalStorage() {
   if (patched) return;
@@ -68,16 +79,25 @@ function patchLocalStorage() {
   };
   proto.setItem = function (this: Storage, k: string, v: string) {
     set.call(this, k, v);
-    if (isLocal(this) && isAppKey(k)) enqueue({ op: "set", k, v: String(v) });
+    if (isLocal(this) && isAppKey(k)) {
+      enqueue({ op: "set", k, v: String(v) });
+      onAgeChange({ op: "set", k, v: String(v) });
+    }
   };
   proto.removeItem = function (this: Storage, k: string) {
     remove.call(this, k);
-    if (isLocal(this) && isAppKey(k)) enqueue({ op: "remove", k });
+    if (isLocal(this) && isAppKey(k)) {
+      enqueue({ op: "remove", k });
+      onAgeChange({ op: "remove", k });
+    }
   };
   proto.clear = function (this: Storage) {
     const keys = isLocal(this) ? Object.keys(appEntries(this)) : [];
     clear.call(this);
-    keys.forEach((k) => enqueue({ op: "remove", k }));
+    keys.forEach((k) => {
+      enqueue({ op: "remove", k });
+      onAgeChange({ op: "remove", k });
+    });
   };
 }
 
