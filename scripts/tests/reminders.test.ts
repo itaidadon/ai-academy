@@ -24,7 +24,10 @@ import {
   tomorrowAt,
   type ReminderState,
 } from "../../lib/reminders.ts";
-import { APP_COPY, NOTIFICATION_BODY_MAX, NOTIFICATION_TITLE_MAX } from "../../lib/app-strings.ts";
+import { APP_COPY, APP_HTML_TEXT, APP_PAGE_TEXT, NOTIFICATION_BODY_MAX, NOTIFICATION_TITLE_MAX, appHtml } from "../../lib/app-strings.ts";
+import { APP_TEXT_CSS } from "../../lib/app-build.ts";
+// @ts-expect-error plain .mjs build helper, no types
+import { VARIANTS, appAliases, makeVariant } from "../app-variants.mjs";
 import { PRODUCT_NAME } from "../../lib/brand.ts";
 import { APP_PREFIX } from "../../lib/age-gate.ts";
 import { coldLoadScript, isExternalHref, safeColdRoute } from "../../lib/native.ts";
@@ -130,17 +133,72 @@ eq("cold route: in-app paths only", ["/lessons/x", "/course#unit-1-title", "/", 
 const cs = coldLoadScript();
 eq("cold-load script: only inside the app, keeps Home, remembers the page", [cs.includes("messageHandlers.bridge"), cs.includes('p!=="/"'), cs.includes('location.replace("/")'), cs.includes("sessionStorage.setItem")], [true, true, true, true]);
 // Run the script in a fake page: native + deep address → Home, page remembered. Website → nothing happens.
-function runCold(native: boolean, path: string) {
+function runCold(native: boolean, path: string, withDocument = false) {
   const ss = new Map<string, string>();
   let replaced: string | null = null;
   const w: Record<string, unknown> = native ? { webkit: { messageHandlers: { bridge: {} } } } : {};
   const loc = { pathname: path, search: "?a=1", hash: "", replace: (u: string) => (replaced = u) };
-  new Function("window", "location", "sessionStorage", cs.replace("var w=window", "var w=window"))(w, loc, { setItem: (k: string, v: string) => ss.set(k, v) });
-  return { replaced, saved: [...ss.values()][0] ?? null };
+  const attrs: string[] = [];
+  const styles: string[] = [];
+  const doc = withDocument
+    ? {
+        documentElement: { setAttribute: (k: string) => attrs.push(k) },
+        createElement: () => ({ textContent: "" }),
+        head: { appendChild: (el: { textContent: string }) => styles.push(el.textContent) },
+      }
+    : undefined;
+  new Function("window", "location", "sessionStorage", "document", cs)(w, loc, { setItem: (k: string, v: string) => ss.set(k, v) }, doc);
+  return withDocument ? { replaced, saved: [...ss.values()][0] ?? null, attrs, styles } : { replaced, saved: [...ss.values()][0] ?? null };
 }
 eq("cold load of /lessons/x in the app → Home, /lessons/x?a=1 remembered", runCold(true, "/lessons/x"), { replaced: "/", saved: "/lessons/x?a=1" });
 eq("cold load of / in the app → nothing", runCold(true, "/"), { replaced: null, saved: null });
 eq("deep page on the website → nothing", runCold(false, "/lessons/x"), { replaced: null, saved: null });
+eq("cold load without a document still goes Home", runCold(true, "/lessons/x"), { replaced: "/", saved: "/lessons/x?a=1" });
+eq("in the app: <html data-native> + the app-words CSS, then Home", runCold(true, "/lessons/x", true), { replaced: "/", saved: "/lessons/x?a=1", attrs: ["data-native"], styles: [APP_TEXT_CSS] });
+eq("not in the app (app build in a browser): no data-native, CSS still added (website words show)", runCold(false, "/", true), { replaced: null, saved: null, attrs: [], styles: [APP_TEXT_CSS] });
+eq("app-words CSS: app words hidden outside the app, website words hidden inside it", [APP_TEXT_CSS.includes('html:not([data-native]) [data-app-text="app"]{display:none'), APP_TEXT_CSS.includes('html[data-native] [data-app-text="web"]{display:none')], [true, true]);
+
+// --- Fix round (QA #36 M1 + M3): app words on shared pages
+const read = (f: string) => fs.readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
+eq("nudge card: 'on the Me page', not 'Settings'; 'any time' cut (L9)", [APP_COPY.nudge.body.includes("Turn them off on the Me page."), APP_COPY.nudge.body.includes("Settings"), APP_COPY.nudge.body.includes("any time")], [true, false, false]);
+eq("Writer §5: close 'Got it', heading 'Reminders', new test-mode line", [APP_COPY.nudge.close, APP_COPY.settings.heading, APP_COPY.settings.testMode.startsWith("Test mode is on.") && APP_COPY.settings.testMode.endsWith("Tap Reminders 7 times to turn it off.")], ["Got it", "Reminders", true]);
+for (const v of VARIANTS as { file: string; changes: { find: string; replace: string }[] }[]) {
+  let ok = true;
+  try {
+    makeVariant(read(v.file), v.changes, v.file);
+  } catch {
+    ok = false;
+  }
+  eq(`app version of ${v.file}: every change matches the website file exactly once`, ok, true);
+}
+const unq = (x: string) => x.replace(/&apos;/g, "'").replace(/&ldquo;/g, "\u201c").replace(/&rdquo;/g, "\u201d");
+const webIn = {
+  "components/me/me-page.tsx": ["meSentNote", "meClearNote"],
+  "components/age/clear-device-button.tsx": ["clearDone", "clearConfirm"],
+  "components/project/scam-tester.tsx": ["scamSaved"],
+  "components/lab/project-lab.tsx": ["chatgptLabel"],
+  "app/page.tsx": ["homeSaved"],
+  "app/privacy/page.tsx": ["privacyWhere", "privacyClear", "privacyClearAlt"],
+  "app/badges/page.tsx": ["badgesWhere"],
+  "app/projects/[slug]/page.tsx": ["projectChecklist"],
+  "app/about/page.tsx": ["opensCredit"],
+  "components/course/feedback-card.tsx": ["opensFeedback"],
+} as const;
+for (const [f, keys] of Object.entries(webIn)) {
+  const src = unq(read(f)).replace(/\s+/g, " ");
+  for (const k of keys) eq(`${k}: the website words are still in ${f}, unchanged`, src.includes((APP_PAGE_TEXT[k] as { web: string }).web), true);
+}
+const cfg = read("next.config.ts");
+const aliasBlock = cfg.slice(cfg.indexOf("const APP_ALIASES"), cfg.indexOf("};", cfg.indexOf("const APP_ALIASES")));
+const aliases = Object.fromEntries([...aliasBlock.matchAll(/"([^"]+)":\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]));
+eq("next.config.ts: app build aliases = app-only file + every app version", aliases, { "@/components/native/app-only": "./components/native/app-only.app.tsx", ...appAliases() });
+eq("next.config.ts: only the app build uses the aliases", /const webConfig: NextConfig = \{[^]*?\};/.exec(cfg)?.[0].includes("turbopack"), false);
+const gen = (f: string) => JSON.parse(read(`lib/${f}`));
+const lessonsHtml = JSON.stringify(gen("lessons.generated.json"));
+const aboutHtml = gen("about.generated.json").html as string;
+for (const t of APP_HTML_TEXT) eq(`markdown: "${t.web.slice(0, 30)}…" is in the built pages (so the app can swap it)`, lessonsHtml.includes(t.web) || aboutHtml.includes(t.web), true);
+eq("appHtml: both versions, marked", appHtml("<p>Open your AI assistant in another browser tab.</p>"), '<p><span data-app-text="app">Open your AI assistant in Safari or its own app.</span><span data-app-text="web">Open your AI assistant in another browser tab.</span></p>');
+eq("website build: no page imports app-only code directly (only via components/native/app-only)", ["app/layout.tsx", "app/page.tsx"].map((f) => /components\/native\/(native-host|nudge-card|day-two-reminder|home-screen-tip|remind-tomorrow|reminders-section)"/.test(read(f))), [false, false]);
 
 // --- App config in one place
 const cap = fs.readFileSync(new URL("../../capacitor.config.ts", import.meta.url), "utf8");

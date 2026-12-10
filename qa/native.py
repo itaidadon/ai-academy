@@ -5,6 +5,8 @@
 # The phone is faked under @capacitor/core: window.CapacitorCustomPlatform = ios, and every plugin call
 # (Preferences, LocalNotifications, App, Browser) goes to Python, which keeps the "phone's" state across page loads
 # and browser contexts (a new context = iOS wiped the web view's storage; Preferences survives).
+# Fix round (QA #36): the Writer's app words show only inside the app (sections 3, 8, 9), the card fits a 390 px
+# phone (3), and changing the age answer cancels reminders (10).
 # What it can't check (needs a real iPhone): Apple's real prompt, notifications actually arriving, Safari opening,
 # safe areas, UserDefaults. See claude/build/36-ios-app-build.md.
 import os as _os
@@ -133,6 +135,13 @@ def at_of(n):
 def quiet_rule(dt):
     return dt.replace(hour=17, minute=0, second=0, microsecond=0) if (dt.hour >= 21 or dt.hour < 8) else dt.replace(second=0, microsecond=0)
 
+# Fix round (QA #36 M3 / L9): words shown inside the app vs the website's words, and line counts at 390 px.
+def lines(loc):
+    return loc.evaluate("e => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].filter(x => x.width > 0).map(x => Math.round(x.top))).size }")
+def shows(pg, text): return pg.get_by_text(text, exact=False).first.is_visible() if pg.get_by_text(text, exact=False).count() else False
+def answer_age(pg, label):
+    pg.get_by_label(label, exact=True).check(); pg.get_by_role("button", name="Continue").click(); pg.wait_for_timeout(900)
+
 ADULT = {AGE: "25+"}
 L11 = BY["1.1"]
 
@@ -179,6 +188,9 @@ with sync_playwright() as p:
     pg.keyboard.press("Escape"); wait_card(pg)
     c = card(pg)
     check("card: shows after the sheet closes, Writer's text", c.count() == 1 and "Want a nudge?" in c.inner_text() and "Get up to 2 reminders for a short lesson." in c.inner_text())
+    check("card: says 'Turn them off on the Me page.' (Writer §1), not 'Settings'", "Turn them off on the Me page." in c.inner_text() and "Settings" not in c.inner_text())
+    nb, ny, nn = lines(c.locator("p").first), lines(c.get_by_role("button", name="Yes, remind me")), lines(c.get_by_role("button", name="No thanks"))
+    check(f"card at 390 px: body {nb} lines (max 3), 'Yes, remind me' {ny} line, 'No thanks' {nn} line (L9)", nb <= 3 and ny == 1 and nn == 1)
     c.screenshot(path=f"{SHOTS_DIR}/native-nudge-card.png")
     check("card: 'Yes, remind me' and 'No thanks'", c.get_by_role("button", name="Yes, remind me").count() == 1 and c.get_by_role("button", name="No thanks").count() == 1)
     before = datetime.datetime.now()
@@ -235,6 +247,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(800)
     a2 = at_of(phone.scheduled.get(2, {"schedule": {"at": "2000-01-01T00:00:00Z"}}))
     check("test mode: day 2 is ~1 minute away", a2 and abs((a2 - datetime.datetime.now(datetime.timezone.utc)).total_seconds() - 60) < 30 and pg.locator("[data-reminders-test]").count() == 1)
+    check("test mode line = Writer §5", pg.locator("[data-reminders-test]").inner_text().strip() == "Test mode is on. With reminders on, they come 1 and 2 minutes from now. Opening the app starts the clock again. Tap Reminders 7 times to turn it off.")
     for _ in range(7): pg.locator("#me-reminders").click()
     pg.wait_for_timeout(500)
     # Clear my progress → every reminder cancelled, Preferences emptied of app keys
@@ -248,16 +261,16 @@ with sync_playwright() as p:
     phone.reset(); ctx = app_ctx(b, seed={**ADULT, DONE: json.dumps([L11["order"]])}); pg = ctx.new_page()
     pg.goto(B + "/"); wait_card(pg)
     card(pg).get_by_role("button", name="No thanks").click(); pg.wait_for_timeout(400)
-    check("No thanks → 'No problem. Glimzu is here whenever you want it.' + OK", "No problem. Glimzu is here whenever you want it." in card(pg).inner_text())
+    check("No thanks → 'No problem. Glimzu is here whenever you want it.' + 'Got it'", "No problem. Glimzu is here whenever you want it." in card(pg).inner_text() and card(pg).get_by_role("button", name="Got it").count() == 1)
     check("No thanks → no prompt, nothing set", phone.prompts == 0 and phone.scheduled == {})
-    card(pg).get_by_role("button", name="OK").click(); pg.wait_for_timeout(300)
-    check("OK closes it; never again", card(pg).count() == 0 and json.loads(ls(pg)[REM])["asked"] == "no")
+    card(pg).get_by_role("button", name="Got it").click(); pg.wait_for_timeout(300)
+    check("'Got it' closes it; never again", card(pg).count() == 0 and json.loads(ls(pg)[REM])["asked"] == "no")
     ctx.close()
     phone.reset(answer="denied"); ctx = app_ctx(b, seed={**ADULT, DONE: json.dumps([L11["order"]])}); pg = ctx.new_page()
     pg.goto(B + "/"); wait_card(pg)
     card(pg).get_by_role("button", name="Yes, remind me").click(); pg.wait_for_timeout(800)
     check("Yes → Don't Allow → 'No problem…' line, nothing set", "No problem. Glimzu is here whenever you want it." in card(pg).inner_text() and phone.scheduled == {})
-    card(pg).get_by_role("button", name="OK").click()
+    card(pg).get_by_role("button", name="Got it").click()
     pg.evaluate("window.next.router.push('/me')"); pg.wait_for_url(re.compile("/me$")); settle(pg)
     check("Me after Don't Allow: switch off + 'Notifications for Glimzu are off in iPhone Settings.'", pg.get_by_role("switch", name="Lesson reminders").get_attribute("aria-checked") == "false" and "Notifications for Glimzu are off in iPhone Settings." in pg.locator("[data-me-reminders]").inner_text())
     pg.get_by_role("switch", name="Lesson reminders").click(); pg.wait_for_timeout(800)
@@ -328,6 +341,66 @@ with sync_playwright() as p:
     pg = ctx.new_page(); pg.goto(B + "/"); settle(pg, 1500)
     check("not in the app: calendar button, no 'Remind me tomorrow', no card", pg.get_by_role("button", name=re.compile("calendar", re.I)).count() == 1 and pg.get_by_role("button", name="Remind me tomorrow").count() == 0 and card(pg).count() == 0)
     check("not in the app: Capacitor says web", pg.evaluate("window.Capacitor.isNativePlatform()") is False)
+    check("not in the app: Home shows the website's 'saved in this browser' line, not the app's", shows(pg, "Your progress is saved in this browser.") and not shows(pg, "Your progress is saved in the app, on this phone."))
+    pg.evaluate("window.next.router.push('/privacy')"); pg.wait_for_url(re.compile("/privacy$")); settle(pg)
+    check("not in the app: Privacy has the website's words, no reminder lines", shows(pg, "All of this is saved only in this browser, on this device.") and not shows(pg, "Your reminder choices") and not shows(pg, "Reminders are set by your iPhone itself") and shows(pg, "Clearing your browser's data for this website does the same."))
+    ctx.close()
+
+    # 9. Fix round (QA #36 M3): the Writer's app words, shown only inside the app; the website's words hidden there
+    phone.reset(); ctx = app_ctx(b, seed={**ADULT, DONE: json.dumps(list(range(1, 21))), REM: json.dumps({"asked": "no"})}); pg = ctx.new_page()
+    pg.goto(B + "/"); settle(pg, 1200)
+    check("app: <html data-native> is set", pg.evaluate("document.documentElement.hasAttribute('data-native')"))
+    check("app Home: 'Your progress is saved in the app, on this phone. Deleting the app deletes it.' (browser line hidden)", shows(pg, "Your progress is saved in the app, on this phone. Deleting the app deletes it.") and not shows(pg, "Your progress is saved in this browser."))
+    def go(h):
+        pg.evaluate("h => window.next.router.push(h)", h); pg.wait_for_url(re.compile(re.escape(h) + "$")); settle(pg, 500)
+    go("/privacy")
+    m = pg.locator("main")
+    check("app Privacy: new last list item 'Your reminder choices, only if you answer the reminder card…'", m.locator("ul li", has_text="Your reminder choices").first.is_visible() and "only if you answer the reminder card, use the Lesson reminders switch or tap Remind me tomorrow." in m.inner_text())
+    check("app Privacy: 'saved only in the app, on this phone' (browser line hidden)", shows(pg, "All of this is saved only in the app, on this phone.") and not shows(pg, "All of this is saved only in this browser"))
+    check("app Privacy: reminders paragraph", shows(pg, "Reminders are set by your iPhone itself, on this phone."))
+    check("app Privacy: clear paragraph names reminder choices and cancelling; 'Deleting the app does the same.'", shows(pg, "It also cancels any reminders.") and shows(pg, "Deleting the app does the same.") and not shows(pg, "Clearing your browser's data"))
+    go("/me")
+    check("app Me: 'Your reminder choices' in 'Saved on this device only'", m.locator("ul li", has_text="Your reminder choices").first.is_visible())
+    check("app Me: 'reminders are set by this phone. Another phone, or the website, starts fresh.'", shows(pg, "Nothing is sent to us, and reminders are set by this phone. Another phone, or the website, starts fresh.") and not shows(pg, "Another device starts fresh."))
+    check("app Me: 'from this phone and cancels any reminders.'", shows(pg, "It removes everything in the list above from this phone and cancels any reminders.") and not shows(pg, "from this device."))
+    pg.get_by_role("button", name=re.compile("Clear my progress")).click(); pg.wait_for_timeout(300)
+    check("app Clear confirm: 'Clear everything on this phone? … reminder choices … any reminders are cancelled.'", shows(pg, "Clear everything on this phone?") and shows(pg, "any reminders are cancelled") and not shows(pg, "Clear everything on this device?"))
+    pg.get_by_role("button", name="Cancel").click(); pg.wait_for_timeout(200)
+    go("/badges")
+    check("app Badges: 'Rewards live on this phone only.'", shows(pg, "Rewards live on this phone only.") and not shows(pg, "Rewards live in this browser only."))
+    go("/projects/p1-scam-message-detector")
+    check("app Project: checklist 'Saved on this phone.' and tester 'saved on this phone only'", shows(pg, "Tick each one when you've done it. Saved on this phone.") and shows(pg, "Your work is saved on this phone only.") and not shows(pg, "Saved in this browser.") and not shows(pg, "saved in this browser only"))
+    go("/about")
+    check("app About: 'Your progress stays in the app, on your phone.'", shows(pg, "Your progress stays in the app, on your phone.") and not shows(pg, "Your progress stays in your browser"))
+    pg.locator("main details > summary").first.click(); pg.wait_for_timeout(200)
+    a1 = pg.locator("main details a[target=_blank]").first
+    check(f"app About: photo credit link is read as '… (opens in Safari)' ({a1.evaluate('e => e.innerText')!r})", a1.evaluate("e => e.innerText").endswith("(opens in Safari)"))
+    les = BY["5.2"]
+    go(f"/lessons/{les['slug']}")
+    check("app lesson 5.2: 'Open your AI assistant in Safari or its own app.'", pg.locator("main").get_by_text("Open your AI assistant in Safari or its own app.").count() >= 1 and not shows(pg, "Open your AI assistant in another browser tab."))
+    go("/lab/build-with-chatgpt")
+    gpt = pg.get_by_role("link", name=re.compile("Open ChatGPT")).first
+    check(f"app Project Lab: link reads 'Open ChatGPT in Safari' only ({gpt.evaluate('e => e.innerText').strip()!r})", gpt.evaluate("e => e.innerText").strip() == "Open ChatGPT in Safari")
+    go("/course")
+    fb = pg.get_by_role("link", name=re.compile("Open the feedback form"))
+    if fb.count(): check(f"app Course: feedback link read as '… (opens in Safari)' ({fb.evaluate('e => e.innerText').strip()!r})", fb.evaluate("e => e.innerText").strip().endswith("(opens in Safari)"))
+    else: check("feedback card has no link in this build (no form URL set): skipped", True)
+    ctx.close()
+
+    # 10. Fix round (QA #36 L6): changing the age answer cancels reminders; a new 13+ answer sets them again
+    phone.reset(perm="granted"); ctx = app_ctx(b, seed={**ADULT, DONE: json.dumps([L11["order"]]), REM: json.dumps({"asked": "yes", "on": True})}); pg = ctx.new_page()
+    pg.goto(B + "/me"); pg.wait_for_url(re.compile("/me$")); settle(pg, 1200)
+    check(f"set up: day 2 and day 5 set ({sorted(phone.scheduled)})", sorted(phone.scheduled) == [2, 5])
+    pg.get_by_role("button", name=re.compile("Change")).first.click(); pg.wait_for_timeout(900)
+    check(f"'Change' on the age answer → every reminder cancelled ({sorted(phone.scheduled)})", phone.scheduled == {})
+    answer_age(pg, "25 or older")
+    check(f"new 13+ answer → day 2 and day 5 set again ({sorted(phone.scheduled)})", sorted(phone.scheduled) == [2, 5])
+    pg.evaluate("window.next.router.push('/me')"); pg.wait_for_url(re.compile("/me$")); settle(pg)
+    pg.get_by_role("button", name=re.compile("Change")).first.click(); pg.wait_for_timeout(600)
+    answer_age(pg, "Under 13")
+    check(f"Under 13 → nothing scheduled, nothing saved ({sorted(phone.scheduled)}, {list(ls(pg))[:3]})", phone.scheduled == {} and not ls(pg))
+    pg.reload(); settle(pg, 1200)
+    check("Under 13 → still nothing scheduled after reopening", phone.scheduled == {})
     ctx.close()
     b.close()
 srv.shutdown()

@@ -53,7 +53,13 @@ python3 qa/native.py       # serves out/ itself like Capacitor's iPhone file ser
 It fakes the phone under `@capacitor/core` (Preferences, LocalNotifications, App, Browser) and checks: cold loads of deep
 addresses, the "Want a nudge?" card and permission lines, reminder times and IDs, "Remind me tomorrow", the Me switch,
 taps, storage sync (write-through, background copy, restore after iOS wipes storage), Safari links, and that the same
-build in a normal browser still behaves like the website. Real-phone checks are listed in `claude/build/36-ios-app-build.md`.
+build in a normal browser still behaves like the website. Fix round (QA #36): the Writer's app words show only inside
+the app (website words hidden there, and the other way round in a normal browser), the nudge card fits a 390 px phone,
+and changing the age answer cancels reminders.
+
+The website build must not change because of the app: it never loads app-only code or `@capacitor/*`. To prove it,
+build `main` and this branch for the web (`npm run build`) and compare `.next/static` and the pre-built pages in
+`.next/server/app`; apart from the build ID they are byte-for-byte the same. Real-phone checks are listed in `claude/build/36-ios-app-build.md`.
 
 ## What's here
 
