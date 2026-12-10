@@ -39,13 +39,30 @@ function unitRedirects() {
   }
 }
 
-const nextConfig: NextConfig = {
+/**
+ * The iPhone app build (Brief #36): `npm run build:app` sets GLIMZU_APP=1. It writes plain files to out/ for
+ * Capacitor (`output: "export"`), has no redirects (not allowed in an export; nobody has old links inside the
+ * app) and runs without middleware.ts (scripts/build-app.mjs moves it aside for that build only).
+ * Without GLIMZU_APP the web build below is exactly what it was.
+ */
+const APP_BUILD = process.env.GLIMZU_APP === "1";
+
+const webConfig: NextConfig = {
   // Cloudflare's free plan has no image-resizing service, so serve images as-is.
   images: { unoptimized: true },
   async redirects() {
     return [...p1Redirects(), ...unitRedirects()];
   },
 };
+
+const appConfig: NextConfig = {
+  images: { unoptimized: true },
+  output: "export",
+  // Read by lib/native.ts: phone-only code runs only in this build.
+  env: { NEXT_PUBLIC_GLIMZU_APP: "1" },
+};
+
+const nextConfig: NextConfig = APP_BUILD ? appConfig : webConfig;
 
 export default nextConfig;
 
