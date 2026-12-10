@@ -3,6 +3,10 @@
 @import "@fontsource-variable/bricolage-grotesque";
 @import "../styles/brand-tokens.css";
 
+/* Brief #36 (QA #36 M1): Tailwind reads every file in the repo for class names. The iPhone project (ios/) holds words
+   such as "container" that would add CSS the website doesn't use, so it is left out. */
+@source not "../ios";
+
 /* Connect the brand tokens to Tailwind class names (bg-primary, text-muted-foreground, rounded-lg ...) */
 @theme inline {
   --color-background: var(--background);

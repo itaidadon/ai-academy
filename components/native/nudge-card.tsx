@@ -41,7 +41,7 @@ export function NudgeCard({ firstLesson }: { firstLesson: number }) {
     if (line) lineRef.current?.focus();
   }, [line]);
 
-  // Once answered, the card stays only to show its "no" line, until "OK".
+  // Once answered, the card stays only to show its "no" line, until "Got it".
   if (!due && !line) return null;
   const close = () => setLine(null);
   const c = APP_COPY.nudge;
@@ -63,6 +63,7 @@ export function NudgeCard({ firstLesson }: { firstLesson: number }) {
         ) : (
           <>
             <p className="mt-1">{c.body}</p>
+            {/* px-2 on both buttons keeps "Yes, remind me" on one line on a 390 px phone (QA #36 L9). */}
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -75,7 +76,7 @@ export function NudgeCard({ firstLesson }: { firstLesson: number }) {
                   if (l) setLine(l);
                   else close();
                 }}
-                className="min-h-11 rounded-md bg-primary px-4 font-bold text-primary-foreground hover:bg-primary/90"
+                className="min-h-11 rounded-md bg-primary px-2 font-bold text-primary-foreground hover:bg-primary/90"
               >
                 {c.yes}
               </button>
@@ -84,7 +85,7 @@ export function NudgeCard({ firstLesson }: { firstLesson: number }) {
                 disabled={busy}
                 data-nudge-no
                 onClick={() => setLine(nudgeNo())}
-                className="min-h-11 rounded-md border-[1.5px] border-line-strong px-4 font-bold hover:bg-muted"
+                className="min-h-11 rounded-md border-[1.5px] border-line-strong px-2 font-bold hover:bg-muted"
               >
                 {c.no}
               </button>

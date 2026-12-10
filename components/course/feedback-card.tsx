@@ -1,4 +1,6 @@
 import { ExternalLink, MessageSquare } from "lucide-react";
+import { appText } from "@/components/native/app-text";
+import { APP_PAGE_TEXT as T } from "@/lib/app-strings";
 
 /** End of /course: the beta feedback form (opens in a new tab). Shown only when there's a real link. */
 export function FeedbackCard({ url }: { url: string | null }) {
@@ -16,7 +18,7 @@ export function FeedbackCard({ url }: { url: string | null }) {
         className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-md border-[1.5px] border-line-strong bg-surface-raised px-5 font-bold hover:bg-muted"
       >
         Open the feedback form <ExternalLink aria-hidden="true" className="size-4" />
-        <span className="sr-only">(opens in a new tab)</span>
+        <span className="sr-only">{appText("(opens in a new tab)", T.opensFeedback.app)}</span>
       </a>
     </section>
   );

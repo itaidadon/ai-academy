@@ -17,6 +17,8 @@ import { LessonEndSheet } from "@/components/lesson/lesson-end-sheet";
 import { upNextFor } from "@/lib/day2";
 import { getVaultWords } from "@/lib/glossary";
 import { allBadges, maxPoints } from "@/lib/rewards";
+import { APP_BUILD } from "@/lib/app-build";
+import { appHtml } from "@/lib/app-strings";
 
 // Every lesson page is built ahead of time. Unknown lesson addresses show "not found".
 export const dynamicParams = false;
@@ -36,7 +38,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * Lesson HTML comes from our own markdown files in the repo (trusted content).
  * A widget placed with a <!-- widget: ... --> line arrives as <!--placed:id--> and is shown right there.
  */
-function Markdown({ html, widgets }: { html: string; widgets?: Record<string, React.ReactNode> }) {
+function Markdown({ html: source, widgets }: { html: string; widgets?: Record<string, React.ReactNode> }) {
+  // iPhone app build only (Brief #36): a few words differ in the app (lib/app-strings.ts APP_HTML_TEXT).
+  const html = APP_BUILD ? appHtml(source) : source;
   const parts = html.split(/<!--placed:([^>]+?)-->/);
   if (parts.length === 1) return <div className="prose-lesson" dangerouslySetInnerHTML={{ __html: html }} />;
   return (

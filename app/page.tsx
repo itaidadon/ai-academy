@@ -3,7 +3,12 @@ import { Badge } from "@/components/ui/badge";
 import type { CourseLesson } from "@/lib/progress";
 import { UpNext, type UpNextLesson } from "@/components/home/up-next";
 import { StreakCard } from "@/components/home/streak-card";
-import { DayTwoReminder } from "@/components/day2/day-two-reminder";
+import { CalendarReminder } from "@/components/day2/calendar-reminder";
+// iPhone app build only (Brief #36): stand-ins on the website build (see components/native/app-only.tsx).
+import { DayTwoReminder } from "@/components/native/app-only";
+import { appText } from "@/components/native/app-text";
+import { APP_BUILD } from "@/lib/app-build";
+import { APP_PAGE_TEXT as T } from "@/lib/app-strings";
 import { HomeGreeting } from "@/components/me/me-button";
 import { HomeTiles } from "@/components/home/home-tiles";
 import { LabCardAction } from "@/components/home/lab-card-action";
@@ -50,12 +55,13 @@ export default function HomePage() {
             Short lessons that start with something to do, not a wall of text. {minMinutes} to {maxMinutes} minutes each.
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            Your progress is saved in this browser. Use the same browser on the same device to keep it.
+            {appText("Your progress is saved in this browser. Use the same browser on the same device to keep it.", T.homeSaved.app)}
           </p>
         </section>
         <UpNext course={upNext} mapHref="/course" />
         <StreakCard />
-        <DayTwoReminder />
+        {/* In the iPhone app: "Remind me tomorrow" instead of the calendar button (Brief #36). */}
+        {APP_BUILD ? <DayTwoReminder /> : <CalendarReminder />}
         <NewThisWeekBanner units={units.map((u) => ({ unit: u.position, title: u.title, releaseOn: u.releaseOn, href: `/course#unit-${u.unit}-title` }))} />
         {lab && labFirst && (
           <section aria-labelledby="lab-title" className="rounded-lg border-2 border-gold bg-card p-4 shadow-card sm:p-6">

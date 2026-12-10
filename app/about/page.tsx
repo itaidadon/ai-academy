@@ -5,6 +5,9 @@ import { getAbout } from "@/lib/about";
 import { SITE_URL } from "@/lib/brand";
 import { getAllLessons } from "@/lib/lessons";
 import credits from "@/lib/photo-credits.generated.json";
+import { appText } from "@/components/native/app-text";
+import { APP_PAGE_TEXT as T, appHtml } from "@/lib/app-strings";
+import { APP_BUILD } from "@/lib/app-build";
 
 // Public: no age question here (lib/age-gate.ts OPEN_PATHS), and open to search engines.
 export function generateMetadata(): Metadata {
@@ -25,7 +28,7 @@ export default function AboutPage() {
       <h1 className="text-2xl font-extrabold sm:text-3xl">{a.title}</h1>
       <p className="mt-2 text-lg text-muted-foreground">{a.summary}</p>
       {/* About text comes from our own markdown file in the repo (trusted content). */}
-      <div className="prose-lesson about-prose mt-6" dangerouslySetInnerHTML={{ __html: a.html }} />
+      <div className="prose-lesson about-prose mt-6" dangerouslySetInnerHTML={{ __html: APP_BUILD ? appHtml(a.html) : a.html }} />
       <p className="mt-8">
         <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-5 py-2.5 font-bold text-primary-foreground shadow-glow-brand hover:bg-primary/90">
           Start learning <ArrowRight aria-hidden="true" className="size-4" />
@@ -60,7 +63,7 @@ function ImageCredits() {
               <br />
               Photo by {c.photographer} on{" "}
               <a href={c.source} className="inline-flex min-h-11 items-center font-bold text-brand-ink underline underline-offset-4 hover:no-underline" rel="noopener" target="_blank">
-                {site(c.source)}<span className="sr-only"> (opens in a new tab)</span>
+                {site(c.source)}<span className="sr-only">{appText(" (opens in a new tab)", T.opensCredit.app)}</span>
               </a>
               , {c.license}
             </li>

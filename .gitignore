@@ -36,3 +36,8 @@ content-fixtures/
 lib/build-info.generated.json
 __pycache__/
 lib/adult-open.generated.json
+
+# iPhone app build (Brief #36): middleware.ts while build:app runs, and the app versions of 4 shared components
+# (scripts/app-variants.mjs). Both only exist during that build.
+middleware.ts.app-build-off
+*.app-variant.tsx

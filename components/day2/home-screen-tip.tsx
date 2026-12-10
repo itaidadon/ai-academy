@@ -9,7 +9,6 @@ import { Smartphone } from "lucide-react";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { HOME_TIP_KEY, shouldShowTip, tipCopy, tipPlatform, type TipPlatform, type TipSaved } from "@/lib/day2";
 import { useDoneLessons } from "@/lib/progress-client";
-import { isNativeApp } from "@/lib/native";
 import { useClientOnce } from "@/lib/use-client-once";
 
 const read = () => {
@@ -52,8 +51,6 @@ const subscribeBlocked = (l: () => void) => {
 const blockedSnapshot = () => !!document.querySelector("dialog[open]") || document.documentElement.dataset.age === "ask";
 
 function detect(): TipPlatform | null {
-  // Inside the iPhone app (Brief #36) there's no home screen to add: the app is already there.
-  if (isNativeApp()) return null;
   const nav = navigator as Navigator & { standalone?: boolean };
   const standalone = window.matchMedia?.("(display-mode: standalone)").matches || nav.standalone === true;
   return tipPlatform(nav.userAgent, nav.maxTouchPoints ?? 0, standalone);

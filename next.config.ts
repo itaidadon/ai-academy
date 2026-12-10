@@ -55,11 +55,26 @@ const webConfig: NextConfig = {
   },
 };
 
+/**
+ * The app build's own code (QA #36 M1). The website imports none of it, so glimzu.com gets no app code and no
+ * @capacitor/*: "@/components/native/app-only" is a file of empty stand-ins, and the 4 shared client components are
+ * the website's own files. Only this build swaps in the real app-only file and the app versions of those 4
+ * (made by scripts/app-variants.mjs; this list must match its appAliases(), checked in scripts/tests/reminders.test.ts).
+ */
+const APP_ALIASES: Record<string, string> = {
+  "@/components/native/app-only": "./components/native/app-only.app.tsx",
+  "@/components/me/me-page": "./components/me/me-page.app-variant.tsx",
+  "@/components/age/clear-device-button": "./components/age/clear-device-button.app-variant.tsx",
+  "@/components/lab/project-lab": "./components/lab/project-lab.app-variant.tsx",
+  "@/components/project/scam-tester": "./components/project/scam-tester.app-variant.tsx",
+};
+
 const appConfig: NextConfig = {
   images: { unoptimized: true },
   output: "export",
-  // Read by lib/native.ts: phone-only code runs only in this build.
+  // Read by lib/app-build.ts: phone-only code runs only in this build.
   env: { NEXT_PUBLIC_GLIMZU_APP: "1" },
+  turbopack: { resolveAlias: APP_ALIASES },
 };
 
 const nextConfig: NextConfig = APP_BUILD ? appConfig : webConfig;

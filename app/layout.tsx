@@ -7,9 +7,10 @@ import { AgeGate } from "@/components/age/age-gate";
 import { FooterAge } from "@/components/age/footer-age";
 import { RewardsHost } from "@/components/rewards/rewards-host";
 import { HomeScreenTip } from "@/components/day2/home-screen-tip";
-import { NativeHost } from "@/components/native/native-host";
-import { NudgeCard } from "@/components/native/nudge-card";
-import { APP_BUILD, coldLoadScript } from "@/lib/native";
+// iPhone app build only (Brief #36). On the website build "@/components/native/app-only" is a file of stand-ins that
+// render nothing and import nothing (next.config.ts swaps in the real one for the app build), so no app code ships.
+import { AppHomeScreenTip, NativeHost, NudgeCard } from "@/components/native/app-only";
+import { APP_BUILD, coldLoadScript } from "@/lib/app-build";
 import { rewardUnits } from "@/lib/units";
 import { allBadges } from "@/lib/rewards";
 import { ageHeadScript } from "@/lib/age-gate";
@@ -62,9 +63,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     // (audit Dec 8: after "Next" on a phone the title ended under the header).
     <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
-        {/* iPhone app build only (Brief #36): a deep address loaded cold goes to Home first (lib/native.ts). */}
-        {APP_BUILD && <script dangerouslySetInnerHTML={{ __html: coldLoadScript() }} />}
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* iPhone app build only (Brief #36): coldLoadScript() runs first, in the same tag (so the website's <head> is
+            unchanged). It marks <html data-native> inside the app, adds the CSS that swaps app words for website
+            words, and sends a deep address loaded cold to Home first (lib/app-build.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: APP_BUILD ? `${coldLoadScript()};${themeScript}` : themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: courseNavScript }} />
         <script dangerouslySetInnerHTML={{ __html: motionScript }} />
         <script dangerouslySetInnerHTML={{ __html: ageScript }} />
@@ -87,10 +89,17 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteHeader />
         <AgeGate firstLesson={firstLesson} />
         <RewardsHost units={units} badges={allBadges(units)} />
-        <HomeScreenTip firstLesson={l1.order} />
-        {/* iPhone app build only (Brief #36): storage sync, reminders, Safari links, and the "Want a nudge?" card. */}
-        {APP_BUILD && <NativeHost />}
-        {APP_BUILD && <NudgeCard firstLesson={l1.order} />}
+        {/* iPhone app build (Brief #36): no "add to home screen" tip inside the app; storage sync, reminders, Safari
+            links and the "Want a nudge?" card. One slot, so the website's page data is unchanged. */}
+        {APP_BUILD ? (
+          <>
+            <AppHomeScreenTip firstLesson={l1.order} />
+            <NativeHost />
+            <NudgeCard firstLesson={l1.order} />
+          </>
+        ) : (
+          <HomeScreenTip firstLesson={l1.order} />
+        )}
         <div id="site-content">
           <main id="main" className="mx-auto max-w-5xl px-[var(--space-page)] pb-16 pt-6 sm:px-8 sm:pt-10">
             {children}

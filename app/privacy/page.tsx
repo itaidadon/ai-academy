@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { ClearDeviceButton } from "@/components/age/clear-device-button";
 import { BackToIntro } from "@/components/onboarding/back-to-intro";
 import { PRODUCT_NAME } from "@/lib/brand";
+import { appAfter, appSwap, appText } from "@/components/native/app-text";
+import { APP_PAGE_TEXT as T } from "@/lib/app-strings";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -50,24 +52,37 @@ export default function PrivacyPage() {
         <li>
           <strong>Your nickname and avatar</strong>, only if you pick them in the intro or on the Me page.
         </li>
-        <li>
-          <strong>The avatar extras and title you wear</strong>, only if you pick them on the Me page. You unlock them with XP.
-        </li>
+        {/* The website's list is unchanged; the iPhone app adds its reminder choices (Brief #36, components/native/app-text.tsx). */}
+        {appAfter(
+          <li>
+            <strong>The avatar extras and title you wear</strong>, only if you pick them on the Me page. You unlock them with XP.
+          </li>,
+          <li>
+            <strong>{T.privacyReminders}</strong>
+            {T.privacyRemindersRest}
+          </li>
+        )}
       </ul>
-      <p>
-        All of this is saved only in this browser, on this device. It is not sent to us, and we can&apos;t see it. If you
-        use another device or browser, you start fresh there.
-      </p>
+      {appAfter(
+        appSwap(
+          <p>
+            All of this is saved only in this browser, on this device. It is not sent to us, and we can&apos;t see it. If you
+            use another device or browser, you start fresh there.
+          </p>,
+          <p>{T.privacyWhere.app}</p>
+        ),
+        <p>{T.privacyRemindersNote}</p>
+      )}
       <p>If you&apos;re under 13, we don&apos;t save your answer or anything else.</p>
 
       <p>The beta feedback form is optional and run by Google Forms. Anything you type there goes to Google and our team, not to the app.</p>
 
       <h2 className="mt-8 text-xl font-bold">How to clear it</h2>
-      <p>Press this button. It removes everything this app saved on this device: your finished lessons, project work, XP, badges, streak, nickname, avatar, extras and title, your theme, motion and unit list choices, and your age choice.</p>
+      <p>{appText("Press this button. It removes everything this app saved on this device: your finished lessons, project work, XP, badges, streak, nickname, avatar, extras and title, your theme, motion and unit list choices, and your age choice.", T.privacyClear.app)}</p>
       <div>
         <ClearDeviceButton />
       </div>
-      <p>Clearing your browser&apos;s data for this website does the same.</p>
+      <p>{appText("Clearing your browser's data for this website does the same.", T.privacyClearAlt.app)}</p>
 
       <h2 className="mt-8 text-xl font-bold">What we never do</h2>
       <ul>

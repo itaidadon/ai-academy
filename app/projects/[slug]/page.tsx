@@ -8,6 +8,8 @@ import { DoneChecklist, ScamTester, StepActions } from "@/components/project/sca
 import { Badge } from "@/components/ui/badge";
 import { LockGate } from "@/components/progress/lock";
 import { chainFor } from "@/lib/locks";
+import { appText } from "@/components/native/app-text";
+import { APP_PAGE_TEXT as T } from "@/lib/app-strings";
 
 export const dynamicParams = false;
 
@@ -54,7 +56,7 @@ export default async function ProjectPage({ params }: Props) {
           <h2 id="done-title" className="flex items-center gap-2 text-xl font-bold">
             <ListChecks aria-hidden="true" className="size-5 text-primary" /> Done checklist
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">Tick each one when you&apos;ve done it. Saved in this browser.</p>
+          <p className="mt-1 text-sm text-muted-foreground">{appText("Tick each one when you've done it. Saved in this browser.", T.projectChecklist.app)}</p>
           <div className="mt-3 max-w-[calc(var(--measure)+3rem)]">
             <DoneChecklist c={p.tester} done={p.done} />
           </div>
