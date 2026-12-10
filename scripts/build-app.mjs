@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { removeVariants, writeVariants } from "./app-variants.mjs";
+import { missingMarkers, removeVariants, writeVariants } from "./app-variants.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const mw = path.join(root, "middleware.ts");
@@ -46,6 +46,19 @@ try {
     if (!fs.existsSync(index)) {
       console.error("build:app: out/index.html is missing");
       status = 1;
+    } else {
+      // L-A: the app-only parts must be in the build, or it would just be the website in an app.
+      const missing = missingMarkers(path.join(root, "out"));
+      if (missing.length) {
+        console.error(
+          "\nSTOP: this app build is missing app-only parts, so it would act like the website:\n" +
+            missing.map((m) => `  - ${m.what}: [${m.text}] not found in out/${m.where === "js" ? "_next/static/chunks/*.js" : "index.html"}`).join("\n") +
+            "\nDon't sync or upload it. Send this message to the Lead.\n"
+        );
+        status = 1;
+      } else {
+        console.log("build:app: app-only parts found in out/ (reminders, storage sync, Safari links, app words).");
+      }
     }
   }
 } finally {

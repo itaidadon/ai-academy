@@ -67,8 +67,13 @@ export const VARIANTS = [
     // Writer "Also found"
     file: "components/project/scam-tester.tsx",
     changes: [
-      { find: `"use client";\n`, replace: `"use client";\n${T_IMPORTS}` },
+      { find: `"use client";\n`, replace: `"use client";\n${T_IMPORTS}import { isNativeApp } from "@/lib/native";\n` },
       { find: `>Your work is saved in this browser only. Nothing is posted or shared.<`, replace: `>{appText(T.scamSaved.web, T.scamSaved.app)}<` },
+      // Lead's L-D: the "Start over?" confirm (a browser dialog, so it picks its words when it opens)
+      {
+        find: `window.confirm("Start over? This clears your rules, examples, checklist and final-test runs in this browser.")`,
+        replace: `window.confirm(isNativeApp() ? T.scamStartOver.app : T.scamStartOver.web)`,
+      },
     ],
   },
 ];
@@ -101,4 +106,32 @@ export function removeVariants(root) {
 /** The app build's import aliases: "@/components/x" → "./components/x.app-variant.tsx". */
 export function appAliases() {
   return Object.fromEntries(VARIANTS.map((v) => [`@/${v.file.replace(/\.tsx$/, "")}`, `./${variantPath(v.file)}`]));
+}
+
+// Lead's L-A (QA recheck of 50b8cc4): after `next build`, build:app checks that the app-only parts really are in out/.
+// If the app build ever lost them (a broken alias, a missing app version), it would look like the website and still
+// "work", so it stops instead. Each marker is a plain string the minified files keep. The copy markers are tested
+// against lib/app-strings.ts (scripts/tests/reminders.test.ts).
+export const APP_MARKERS = [
+  { what: "reminders (tap on a reminder)", where: "js", text: "localNotificationActionPerformed" },
+  { what: "reminders (day-2 text)", where: "js", text: "Up for a short lesson?" },
+  { what: "storage sync (Preferences)", where: "js", text: '"Preferences"' },
+  { what: "storage sync (restore flag)", where: "js", text: "glimzu-app:restored" },
+  { what: "Safari links (Browser plugin)", where: "js", text: '"Browser"' },
+  { what: "app copy (nudge card)", where: "js", text: "Turn them off on the Me page." },
+  { what: "app copy (Me page list)", where: "js", text: "Your reminder choices" },
+  { what: "app copy (ChatGPT button)", where: "js", text: "Open ChatGPT in Safari" },
+  { what: "app head script (data-native)", where: "index.html", text: "data-native" },
+  { what: "app copy (Home)", where: "index.html", text: "Your progress is saved in the app, on this phone." },
+];
+
+/** Returns the markers missing from an app build's out/ folder (empty = all there). */
+export function missingMarkers(outDir) {
+  const chunks = path.join(outDir, "_next", "static", "chunks");
+  const js = fs.existsSync(chunks)
+    ? fs.readdirSync(chunks, { recursive: true }).filter((f) => String(f).endsWith(".js")).map((f) => fs.readFileSync(path.join(chunks, String(f)), "utf8")).join("\n")
+    : "";
+  const indexPath = path.join(outDir, "index.html");
+  const index = fs.existsSync(indexPath) ? fs.readFileSync(indexPath, "utf8") : "";
+  return APP_MARKERS.filter((m) => !(m.where === "js" ? js : index).includes(m.text));
 }

@@ -100,6 +100,13 @@ export const APP_PAGE_TEXT = {
   // "Also found"
   projectChecklist: { web: "Tick each one when you've done it. Saved in this browser.", app: "Tick each one when you've done it. Saved on this phone." },
   scamSaved: { web: "Your work is saved in this browser only. Nothing is posted or shared.", app: "Your work is saved on this phone only. Nothing is posted or shared." },
+  // Lead's L-D (QA recheck of 50b8cc4), same pattern as the Writer's "in this browser" → "on this phone"
+  scamStartOver: {
+    web: "Start over? This clears your rules, examples, checklist and final-test runs in this browser.",
+    app: "Start over? This clears your rules, examples, checklist and final-test runs on this phone.",
+  },
+  badgesMeta: { web: "Your XP, badges and day streak. Saved in this browser only.", app: "Your XP, badges and day streak. Saved on this phone only." },
+  buildsMeta: { web: "What you've built, your XP, streak and badges. Saved in this browser only.", app: "What you've built, your XP, streak and badges. Saved on this phone only." },
   badgesWhere: {
     web: "Rewards live in this browser only. Another browser starts at zero; \u201cClear my progress\u201d removes them.",
     app: "Rewards live on this phone only. Another phone starts at zero; \u201cClear my progress\u201d removes them.",

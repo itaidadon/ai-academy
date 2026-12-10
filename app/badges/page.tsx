@@ -7,8 +7,9 @@ import { getAllLessons } from "@/lib/lessons";
 import { BadgesList } from "@/components/rewards/badges-list";
 import { appText } from "@/components/native/app-text";
 import { APP_PAGE_TEXT as T } from "@/lib/app-strings";
+import { APP_BUILD } from "@/lib/app-build";
 
-export const metadata: Metadata = { title: "XP and badges", description: "Your XP, badges and day streak. Saved in this browser only.", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "XP and badges", description: APP_BUILD ? T.badgesMeta.app : "Your XP, badges and day streak. Saved in this browser only.", robots: { index: false, follow: false } };
 
 export default function BadgesPage() {
   const units = rewardUnits();

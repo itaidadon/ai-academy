@@ -27,7 +27,7 @@ import {
 import { APP_COPY, APP_HTML_TEXT, APP_PAGE_TEXT, NOTIFICATION_BODY_MAX, NOTIFICATION_TITLE_MAX, appHtml } from "../../lib/app-strings.ts";
 import { APP_TEXT_CSS } from "../../lib/app-build.ts";
 // @ts-expect-error plain .mjs build helper, no types
-import { VARIANTS, appAliases, makeVariant } from "../app-variants.mjs";
+import { APP_MARKERS, VARIANTS, appAliases, makeVariant, missingMarkers } from "../app-variants.mjs";
 import { PRODUCT_NAME } from "../../lib/brand.ts";
 import { APP_PREFIX } from "../../lib/age-gate.ts";
 import { coldLoadScript, isExternalHref, safeColdRoute } from "../../lib/native.ts";
@@ -175,11 +175,12 @@ const unq = (x: string) => x.replace(/&apos;/g, "'").replace(/&ldquo;/g, "\u201c
 const webIn = {
   "components/me/me-page.tsx": ["meSentNote", "meClearNote"],
   "components/age/clear-device-button.tsx": ["clearDone", "clearConfirm"],
-  "components/project/scam-tester.tsx": ["scamSaved"],
+  "components/project/scam-tester.tsx": ["scamSaved", "scamStartOver"],
+  "app/builds/page.tsx": ["buildsMeta"],
   "components/lab/project-lab.tsx": ["chatgptLabel"],
   "app/page.tsx": ["homeSaved"],
   "app/privacy/page.tsx": ["privacyWhere", "privacyClear", "privacyClearAlt"],
-  "app/badges/page.tsx": ["badgesWhere"],
+  "app/badges/page.tsx": ["badgesWhere", "badgesMeta"],
   "app/projects/[slug]/page.tsx": ["projectChecklist"],
   "app/about/page.tsx": ["opensCredit"],
   "components/course/feedback-card.tsx": ["opensFeedback"],
@@ -188,6 +189,10 @@ for (const [f, keys] of Object.entries(webIn)) {
   const src = unq(read(f)).replace(/\s+/g, " ");
   for (const k of keys) eq(`${k}: the website words are still in ${f}, unchanged`, src.includes((APP_PAGE_TEXT[k] as { web: string }).web), true);
 }
+// L-A: build:app's after-build markers
+const copyNow = JSON.stringify([APP_COPY, APP_PAGE_TEXT]);
+for (const m of APP_MARKERS as { what: string; text: string }[]) if (m.what.startsWith("app copy") || m.what.includes("text")) eq(`build:app marker "${m.text}" is current app text`, copyNow.includes(m.text), true);
+eq("build:app markers: an empty folder misses every marker", missingMarkers("/nonexistent-out").length, APP_MARKERS.length);
 const cfg = read("next.config.ts");
 const aliasBlock = cfg.slice(cfg.indexOf("const APP_ALIASES"), cfg.indexOf("};", cfg.indexOf("const APP_ALIASES")));
 const aliases = Object.fromEntries([...aliasBlock.matchAll(/"([^"]+)":\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]));

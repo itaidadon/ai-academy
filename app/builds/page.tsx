@@ -4,11 +4,14 @@ import { getAllLessons } from "@/lib/lessons";
 import { getVaultWords } from "@/lib/glossary";
 import { allBadges } from "@/lib/rewards";
 import { labUnits } from "@/lib/lab";
+import { APP_BUILD } from "@/lib/app-build";
+import { APP_PAGE_TEXT as T } from "@/lib/app-strings";
 import { BuildStats, BuildTrophies, PollBuild, ScamBuild, type BuildUnit } from "@/components/builds/my-builds";
 
 export const metadata: Metadata = {
   title: "My builds",
-  description: "What you've built, your XP, streak and badges. Saved in this browser only.",
+  // The iPhone app build has its own words (Brief #36); the website's stay as they are.
+  description: APP_BUILD ? T.buildsMeta.app : "What you've built, your XP, streak and badges. Saved in this browser only.",
   robots: { index: false, follow: false },
 };
 
