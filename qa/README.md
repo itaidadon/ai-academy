@@ -41,6 +41,20 @@ needed, rewards or tester work. Nothing needs to be set by hand, and nothing is 
   units 7–14); keys 7–8 stay free for the robot units.
 - Themes and sizes: most suites run dark and light at 375 and 1280 px by themselves.
 
+## iPhone app build (Brief #36)
+
+`qa/native.py` is separate: it checks the **app** build, not the website, and is not in `run_all.sh`.
+
+```bash
+npm run build:app          # writes out/ (the web build is not touched)
+python3 qa/native.py       # serves out/ itself like Capacitor's iPhone file server, on NATIVE_PORT (default 8796)
+```
+
+It fakes the phone under `@capacitor/core` (Preferences, LocalNotifications, App, Browser) and checks: cold loads of deep
+addresses, the "Want a nudge?" card and permission lines, reminder times and IDs, "Remind me tomorrow", the Me switch,
+taps, storage sync (write-through, background copy, restore after iOS wipes storage), Safari links, and that the same
+build in a normal browser still behaves like the website. Real-phone checks are listed in `claude/build/36-ios-app-build.md`.
+
 ## What's here
 
 | Suite | Checks |
