@@ -58,11 +58,11 @@ with sync_playwright() as p:
             pg.goto(B + f"/lessons/{by[27]['slug']}"); pg.wait_for_timeout(500)
             check(f"{t} 3.1 eyebrow 'UNIT 3 · 3.1'", pg.get_by_text("UNIT 3 · 3.1").count() == 1)
             fig = pg.locator("figure.lesson-diagram")
-            # 3.1 block 2 ("One neuron, one clue") sits under How it breaks, between the recap and the explanation;
+            # 3.1 block 2 ("One neuron, one clue") sits in the How it breaks box (heading "Back to the night-light"), between the recap and the explanation;
             # block 1 stays above it (Dec 4).
             pos = pg.evaluate("""(() => {
               const hs = [...document.querySelectorAll('main h2')];
-              const hb = hs.find(h => /how it breaks/i.test(h.innerText));
+              const hb = document.getElementById('breaks-title');  // the box heading: 'Back to the night-light' since the spoiler fix (Dec 14)
               const b2 = [...document.querySelectorAll('main section')].find(s => s.querySelector('h2,h3')?.innerText.trim() === 'One neuron, one clue');
               const sliders = [...document.querySelectorAll('main input[type=range]')];
               const after = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
