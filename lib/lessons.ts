@@ -32,6 +32,8 @@ export type Lesson = {
   summary: string;
   /** "Up next" line on this lesson's end sheet, about the next lesson in course order (Brief #35). Empty for drafts. */
   upNext: string;
+  /** Optional heading for the "How it breaks" box (spoiler fix). Empty: "How it breaks" with the warning icon and colour. */
+  breaksHeading: string;
   /** Drafts are hidden from the home page but their address still works (for QA). */
   draft: boolean;
   /** Lesson numbers to finish first (direct only; see lib/progress.ts for the full chain). */

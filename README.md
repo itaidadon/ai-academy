@@ -65,6 +65,7 @@ Lessons are plain text files. You don't need to touch any code.
    - `minutes` – roughly how long it takes
    - `order` – its place in the list (1, 2, 3…)
    - `summary` – one line for the home page
+   - `breaksHeading` (optional) – a heading for the "How it breaks" box, used instead of "How it breaks". One line, 30 characters or fewer. Use it when the box holds an activity and "How it breaks" would give away what the learner should find out. The box then gets a neutral icon and colour instead of the warning ones. Leave it out to keep "How it breaks".
    - `tryIt` – an optional `title`, the prompt, the groups (`bins`, 2 to 4) and the cards (`items`). Each card says which group is right (`answer`) and `why`.
    - `quiz` – three questions. A `choice` question lists options; mark the right one with `correct: true` and give every option a `why`. Write the `why` as the reason only (no "Correct" or "Not quite" at the start): the app adds those words itself. A `text` question lists every accepted answer under `answers` plus one `explanation`.
 3. Below the second `---`, write the three text sections under these exact headings:

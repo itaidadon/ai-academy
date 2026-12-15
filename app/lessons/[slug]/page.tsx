@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type * as React from "react";
-import { ArrowLeft, Clock, Crown, Footprints, TriangleAlert, Telescope } from "lucide-react";
+import { ArrowLeft, Clock, Compass, Crown, Footprints, TriangleAlert, Telescope } from "lucide-react";
 import { getAllLessons, getEveryLesson, getLesson } from "@/lib/lessons";
 import { TryItSort } from "@/components/lesson/try-it-sort";
 import { Quiz } from "@/components/lesson/quiz";
@@ -119,11 +119,24 @@ export default async function LessonPage({ params }: Props) {
         </section>
       )}
 
-      {/* (c) How it breaks */}
+      {/* (c) How it breaks. A lesson can give the box its own heading (breaksHeading) when "How it breaks" would
+          give away the activity inside it; then the box is neutral (no warning icon or colour). Otherwise as before. */}
       {lesson.howItBreaks && (
-        <section aria-labelledby="breaks-title" className="max-w-[calc(var(--measure)+3rem)] rounded-lg border-[1.5px] border-retry bg-retry-soft p-4 sm:p-6">
+        <section
+          aria-labelledby="breaks-title"
+          {...(lesson.breaksHeading ? { "data-breaks-neutral": "" } : {})}
+          className={lesson.breaksHeading ? "max-w-[calc(var(--measure)+3rem)] rounded-lg border-[1.5px] border-line-strong bg-card p-4 sm:p-6" : "max-w-[calc(var(--measure)+3rem)] rounded-lg border-[1.5px] border-retry bg-retry-soft p-4 sm:p-6"}
+        >
           <h2 id="breaks-title" className="flex items-center gap-2 text-[21px] font-bold leading-7">
-            <TriangleAlert aria-hidden="true" className="size-5 text-retry" /> How it breaks
+            {lesson.breaksHeading ? (
+              <>
+                <Compass aria-hidden="true" className="size-5 text-primary" /> {lesson.breaksHeading}
+              </>
+            ) : (
+              <>
+                <TriangleAlert aria-hidden="true" className="size-5 text-retry" /> How it breaks
+              </>
+            )}
           </h2>
           <div className="mt-3"><Markdown widgets={placedNodes} html={lesson.howItBreaks} /></div>
         </section>

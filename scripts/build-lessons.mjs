@@ -232,7 +232,11 @@ for (const { file, full } of contentFiles("lessons")) {
   // "Up next" line for the lesson-end sheet (Brief #35): about the next lesson in course order. Short and plain.
   need(data.upNext === undefined || (typeof data.upNext === "string" && data.upNext.trim().length > 0 && data.upNext.length <= 90 && !/[\r\n]/.test(data.upNext.trim())), file, '"upNext" must be one line of text, 90 characters or fewer');
   need(data.draft === true || typeof data.upNext === "string", file, 'needs "upNext": one line about the next lesson, for the lesson-end sheet');
-  lessons.push({ slug, file, unitField: data.unit, premiumField: data.premium, title: data.title, minutes: data.minutes, order: data.order, summary: data.summary ?? "", upNext: typeof data.upNext === "string" ? data.upNext.trim() : "", draft: data.draft === true, requires, placed, tryIt, breaksSort, widgets, quiz, labSteps, ...sections });
+  // Optional heading for the "How it breaks" box (spoiler fix, Dec 14). Set it when the box holds an activity
+  // and "How it breaks" would give away what the learner should find out. The box then gets a neutral icon and style.
+  need(data.breaksHeading === undefined || (typeof data.breaksHeading === "string" && data.breaksHeading.trim().length > 0 && data.breaksHeading.trim().length <= 30 && !/[\r\n]/.test(data.breaksHeading.trim())), file, '"breaksHeading" must be one line of text, 30 characters or fewer');
+  need(data.breaksHeading === undefined || typeof data.breaksHeading !== "string" || !!sections.howItBreaks, file, '"breaksHeading" is set, but the lesson has no "## How it breaks" section');
+  lessons.push({ slug, file, unitField: data.unit, premiumField: data.premium, title: data.title, minutes: data.minutes, order: data.order, summary: data.summary ?? "", upNext: typeof data.upNext === "string" ? data.upNext.trim() : "", breaksHeading: typeof data.breaksHeading === "string" ? data.breaksHeading.trim() : "", draft: data.draft === true, requires, placed, tryIt, breaksSort, widgets, quiz, labSteps, ...sections });
 }
 
 const units = buildUnits(lessons, need);
