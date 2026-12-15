@@ -6,6 +6,8 @@ requires: [6, 7]
 summary: "Some AI sorts things. Generative AI makes new text, pictures, sound and video. It's useful, and it can be used to fool people."
 # The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
 upNext: "A web page gives an AI agent an order. Should it obey?"
+# Heading for the "How it breaks" box, used instead of "How it breaks" (spoiler fix, Dec 15). Neutral icon and box.
+breaksHeading: "What would you do?"
 
 # Unit 4 "AI in the world" (free). Label 4.1. Points back to 3.3 ("the G in GPT"),
 # but "requires" lists only units 1-2 (brief). Every example is harmless: no real people.
@@ -134,6 +136,10 @@ There's a big debate too. Is it fair to train AI on people's work without asking
 - **Ownership.** A US court ruled that a picture made by an AI on its own, with no human author, can't be copyrighted. The Supreme Court declined to hear the case, so that ruling stands. How much human input is enough is still an open question ([Mayer Brown](https://www.mayerbrown.com/en/insights/publications/2026/03/supreme-court-denies-review-in-ai-authorship-case)).
 
 ## How it breaks
+
+Here are five things you might make, see or get sent. Decide what you'd do with each one.
+
+<!-- widget: breaksSort -->
 
 The tool wasn't the problem in any of these. What mattered was what people did with it.
 

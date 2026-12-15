@@ -6,6 +6,8 @@ requires: [6]
 summary: "Your prompt is all the AI gets. Learn the four parts of a clear prompt, see how the AI reads text as tokens, and set up an assistant safely."
 # The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
 upNext: "Why might an AI assistant not know last weekend's news?"
+# Heading for the "How it breaks" box, used instead of "How it breaks" (spoiler fix, Dec 15). Neutral icon and box.
+breaksHeading: "Ask about Mercury"
 
 # NOT YET BUILT: Next-Word Picker "Compare" mode. Data shape is documented in
 # the Writer's report. Two modes are used here:
@@ -141,11 +143,15 @@ Ideas to try: a first draft of an email to a client, a short summary of your mee
 
 ## How it breaks
 
+Here's one more prompt to try. Send it below and read the answer.
+
+<!-- widget: nextWordCompare 2 -->
+
 You asked "Tell me about Mercury", meaning the metal. You got the planet.
 
 The AI did nothing wrong with the words it got. "Mercury" has more than one meaning. Your prompt didn't say which one, so the AI went with the meaning that comes up most often in text.
 
-Then you pressed **Fix it**. The new prompt said which Mercury, asked one clear question, and set a length. The answer was short and on target.
+If you pressed **Fix it**, you saw a better prompt. It said which Mercury, asked one clear question, and set a length. The answer was short and on target.
 
 The lesson: **if you know something the AI needs, put it in the prompt.** It can't read your mind.
 

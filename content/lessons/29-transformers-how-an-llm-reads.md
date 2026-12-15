@@ -6,6 +6,8 @@ requires: [9, 10]
 summary: "The \"T\" in ChatGPT stands for transformer. Its trick is attention: each word looks back at the words before it to work out what it all means."
 # The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
 upNext: "AI can fake a real person's voice. What habits help you not get fooled?"
+# Heading for the "How it breaks" box, used instead of "How it breaks" (spoiler fix, Dec 15). Neutral icon and box.
+breaksHeading: "A very long chat"
 
 # Unit 3 "Inside modern AI" (free). Label 3.3. Builds on 3.1 (neurons) and 3.2 (all at once),
 # but "requires" lists only units 1-2 (brief). Icon "bat" exists but shows one kind of bat,
@@ -44,7 +46,7 @@ tryIt:
 # Next-Word Picker, chat mode (existing). Canned answers. The tiny window is made up for the demo.
 nextWord:
   place: breaks
-  title: "The forgotten cat"
+  title: "Pebble's party"
   prompt: "This made-up bot has a very small context window. Read message 1, then jump to message 40."
   chat:
     questions:
@@ -100,6 +102,10 @@ Two limits:
 - It's still a next-token predictor. Reading well doesn't mean its facts are right (lesson 1.7).
 
 ## How it breaks
+
+Now try a long chat with a made-up bot. Start with message 1 below.
+
+<!-- widget: nextWord -->
 
 Pebble's name was in message 1. By message 40, it had slid out of this bot's window, so attention couldn't reach it.
 

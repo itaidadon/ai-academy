@@ -48,7 +48,8 @@ tryIt:
       answer: database
       why: "Each report has to be kept somewhere safe and searchable: a database."
 
-# Second sort, after "How it breaks" (existing breaksSort).
+# Second sort, in "How it breaks": it shows at the <!-- widget: breaksSort --> marker there, so the learner
+# sorts the cards before reading which ones never go in a public repository (spoiler fix, Dec 15).
 breaksSort:
   title: "What goes in a public repository?"
   prompt: "Your repository is public: anyone on the internet can read it. Sort each item."
@@ -138,11 +139,17 @@ Many of these services have free tiers, but free tiers have limits and can chang
 
 Now sort what's safe to put in a public repository, one that anyone on the internet can read.
 
-The dangerous card is the **API key**. Public repositories can be searched by automated programs. Some of them look for keys. If yours is found, strangers can use the service as you, and the bill can land on your account.
+<!-- widget: breaksSort -->
 
-Some services scan for leaked keys and warn you. You can't rely on that. And deleting the key from your code later isn't enough: old versions in the repository can still show it. A leaked key has to be cancelled and replaced.
+Three cards never go there: the **API key**, **your password** and the **list of your users' email addresses**.
 
-The fix: keep keys in the hosting service's secret settings, never in your code or in a chat.
+Your password would let anyone log in as you. The email list is other people's personal data. It belongs in a protected database.
+
+The API key is the easiest one to leak by accident, because keys often get pasted straight into code. Public repositories can be searched by automated programs, and some of them look for keys. If yours is found, strangers can use the service as you, and the bill can land on your account.
+
+Some services scan for leaked keys and warn you. You can't rely on that. And deleting a secret from your code later isn't enough: old versions in the repository can still show it. A leaked key has to be cancelled and replaced. A leaked password has to be changed.
+
+The fix: keep keys in the hosting service's secret settings. Keep passwords out of your project. Keep users' data in a protected database. None of these go in your code or in a chat.
 
 ## Go deeper
 

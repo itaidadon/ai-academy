@@ -6,6 +6,8 @@ requires: [6]
 summary: "AI assistants run on large language models. Find out how one is built, why it may not know last weekend's news, and what \"open-weight\" means."
 # The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
 upNext: "How can an AI ace a test and still not understand the topic?"
+# Heading for the "How it breaks" box, used instead of "How it breaks" (spoiler fix, Dec 15). Neutral icon and box.
+breaksHeading: "Last weekend's match"
 
 # Sort that opens the lesson: 3 bins.
 tryIt:
@@ -118,9 +120,13 @@ At work, the cutoff matters too. Ask a chatbot about this year's tax rules or a 
 
 ## How it breaks
 
+Who won last weekend's big match? Ask two bots below and compare what they say.
+
+<!-- widget: nextWord -->
+
 The first bot answered with total confidence. But its training data stops more than a year ago. It had no way to know last weekend's result, so it described an older match as if it were new.
 
-The second bot searched the web first and pointed to a source. That's better, and you can check the source yourself, since sources can be wrong too.
+The second bot searched the web first and pointed to a source. That's better. Still, open the source and check it, since sources can be wrong too.
 
 The lesson: **know that every model has a cutoff.** For anything recent, like news, scores, prices or opening times, check a live source.
 

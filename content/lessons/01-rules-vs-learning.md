@@ -149,7 +149,7 @@ Let's try writing a rule for a fuzzy job. Here's the rule:
 
 > **If it has wings, it flies.**
 
-Every card below has wings, so the rule says they all fly. Sort each one by what's really true. Watch for the cards where the rule goes wrong.
+Every card below has wings, so the rule says they all fly. Sort each one by what's really true.
 
 <!-- widget: breaksSort -->
 

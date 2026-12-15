@@ -6,6 +6,8 @@ requires: [6]
 summary: "Sounding sure is not the same as being right. Ask a chatbot a trick question and learn two habits for checking its answers."
 # The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
 upNext: "A dog naps in front of a night-light's sensor. What does the light do?"
+# Heading for the "How it breaks" box, used instead of "How it breaks" (spoiler fix, Dec 15). Neutral icon and box.
+breaksHeading: "Questions for the chatbot"
 
 # Sort that opens the lesson: 3 bins, as in the spec.
 tryIt:
@@ -127,6 +129,10 @@ At work or college: before a chatbot's fact goes into a report, an essay, a clie
 <!-- /audience -->
 
 ## How it breaks
+
+Your turn. Ask this chatbot each of the three questions below, and read every answer.
+
+<!-- widget: nextWord -->
 
 Did you ask about Einstein and the World Cup? This chatbot didn't search the web, and it didn't stop to ask, "Wait, is that true?" It just picked likely words. "Einstein" was likely. "won the World Cup in" was likely. A year was likely. Each step looked fine. Put together, the whole answer is fluent and **completely made up**.
 

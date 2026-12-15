@@ -6,6 +6,8 @@ requires: [11]
 summary: "AGI means an AI that could do most thinking jobs about as well as people. Experts disagree on what exactly that means, whether it will happen, and when."
 # The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
 upNext: "How can a self-driving car practise a million times and crash safely?"
+# Heading for the "How it breaks" box, used instead of "How it breaks" (spoiler fix, Dec 15). Neutral icon and box.
+breaksHeading: "What counts as general?"
 
 # Unit 4 "AI in the world" (free). Label 4.3. Neutral by design: no predictions of our own,
 # no named companies or people in the body. Every "why" stays neutral.
@@ -124,7 +126,11 @@ At work, you'll meet AGI claims in sales pitches and in news about jobs. The sam
 
 ## How it breaks
 
-Being great at one test isn't the same as being general. Chess, an exam and an essay each show one skill. Only the imagined example, learning a brand-new job with no special training, fits what most definitions mean.
+Time to test the word "general". Sort the four examples below.
+
+<!-- widget: breaksSort -->
+
+Being great at one thing isn't the same as being general. Chess, an exam and an essay each show one skill. Only the imagined example, learning a brand-new job with no special training, fits what most definitions mean. And it's imagined: whether and when an AI could do that is what experts disagree on.
 
 So when you hear "AGI is here" or "AGI is impossible", go back to your three questions.
 
