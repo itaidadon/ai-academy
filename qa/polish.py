@@ -87,13 +87,13 @@ with sync_playwright() as p:
         order = page.evaluate("""() => {
           const s = document.querySelector('[role=slider], input[type=range]');
           const all = [...document.querySelectorAll('p')];
-          const a = all.find(p => p.innerText.startsWith('Time to break something'));
+          const a = all.find(p => p.innerText.startsWith('Time to test the night-light'));
           const b = all.find(p => p.innerText.startsWith('If you tried every line'));
           const pos = (x, y) => !!(x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING);
           const box = document.querySelector('section[aria-labelledby=breaks-title]');
           return { found: !!(a && b && s), afterIntro: a && pos(a, s), beforeAnswer: b && pos(s, b), inBreaks: box?.contains(s) };
         }""")
-        check(f"{tag} L8: slider right after 'Time to break something' and before the answer {order}", order["found"] and order["afterIntro"] and order["beforeAnswer"] and order["inBreaks"])
+        check(f"{tag} L8: slider right after 'Time to test the night-light' and before the answer {order}", order["found"] and order["afterIntro"] and order["beforeAnswer"] and order["inBreaks"])
         w = page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
         check(f"{tag} L8: no sideways scroll {w}", w[0] <= w[1])
         if W == 375:
