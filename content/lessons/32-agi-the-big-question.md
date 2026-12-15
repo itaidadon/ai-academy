@@ -23,7 +23,7 @@ tryIt:
     - text: "\"Surveys show AI researchers disagree about when AGI could arrive.\""
       icon: researcher-survey
       answer: fact
-      why: "You can check this one too, by reading the surveys."
+      why: "You can check it by reading the surveys."
     - text: "\"AGI will arrive in 2030.\""
       icon: agi-arrives-date
       answer: prediction

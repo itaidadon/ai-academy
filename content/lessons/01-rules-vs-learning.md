@@ -6,6 +6,8 @@ requires: []
 summary: "Some jobs need a fixed rule. Others are easier to learn from examples. Find out which is which."
 # The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
 upNext: "A model trained only on red apples meets a green one. What will it guess?"
+# Heading for the "How it breaks" box, used instead of "How it breaks" (spoiler fix, Dec 14). Neutral icon and box.
+breaksHeading: "A rule for flying"
 
 # Hands-on sort that opens the lesson (existing "tryIt" widget).
 tryIt:
@@ -66,7 +68,7 @@ breaksSort:
     - text: "Eagle"
       icon: bird-eagle
       answer: flies
-      why: "Wings, and it flies. The rule works again."
+      why: "Wings, and it flies. The rule works for this one."
     - text: "Penguin"
       icon: bird-penguin
       answer: noFly

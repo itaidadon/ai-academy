@@ -6,6 +6,8 @@ requires: [4, 8]
 summary: "Many AIs are built from tiny parts that add up clues and compare the total with a line. Be one of those parts, then see why they work in layers."
 # The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
 upNext: "Why does AI run on chips first made for video games?"
+# Heading for the "How it breaks" box, used instead of "How it breaks" (spoiler fix, Dec 14). Neutral icon and box.
+breaksHeading: "Back to the night-light"
 
 # Unit 3 "Inside modern AI" (free; key 5, position 3). Label 3.1.
 # Threshold Slider, messages view (existing schema). The learner is one neuron.

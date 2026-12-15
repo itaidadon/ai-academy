@@ -6,6 +6,8 @@ requires: []
 summary: "Physical AI senses the world, decides, then acts. Take apart a robot vacuum, then try to stop a night-light from being fooled."
 # The "Up next" line on this lesson's end sheet: about the NEXT lesson in course order (Brief #35).
 upNext: "Ask an AI about Mercury. Planet or metal? Your prompt decides."
+# Heading for the "How it breaks" box, used instead of "How it breaks" (spoiler fix, Dec 14). Neutral icon and box.
+breaksHeading: "Set the night-light"
 
 # Sort that opens the lesson: 3 bins, as in the spec.
 tryIt:
@@ -125,7 +127,7 @@ Here's the weak spot. The decide step only knows what the sensors tell it. And *
 
 ## How it breaks
 
-Time to break something.
+Time to test the night-light.
 
 The chart shows one day and night. The solid line is the room's light level, as measured by the night-light's light sensor: low means dark, high means bright. The dashed line is your setting. When the reading drops below it, the light turns on. The strip under the chart shows what the light did, and wrong hours are outlined in red.
 

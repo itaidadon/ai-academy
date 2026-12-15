@@ -30,7 +30,7 @@ tryIt:
     - text: "Your teacher, if a classmate shows them the link"
       icon: teacher-shown
       answer: can
-      why: "Same rule: whoever has the link can open it."
+      why: "Once they have the link, they can open it."
     - text: "Someone who never gets the link"
       icon: never-gets-link
       answer: cant
